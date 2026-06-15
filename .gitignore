@@ -11,6 +11,9 @@ backend/realtime/.env
 backend/realtime/.env.*
 !backend/realtime/.env.example
 
+# Husky
+.husky*
+
 # Dependencies
 node_modules/
 **/node_modules/
