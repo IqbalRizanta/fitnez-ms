@@ -16,6 +16,8 @@ export const adminAuthActivityReportApi = {
   },
 
   registrations(query: Record<string, unknown>) {
-    return http.get<RegistrationReportPage>(`/admin/auth-activity/registrations${toQueryString(query)}`)
+    return http.get<RegistrationReportPage>(
+      `/admin/auth-activity/registrations${toQueryString(query)}`,
+    )
   },
 }

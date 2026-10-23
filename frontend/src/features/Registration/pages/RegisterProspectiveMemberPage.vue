@@ -5,7 +5,11 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
 import { manualRegistrationApi } from '@/features/Registration/api/manualRegistrationApi'
-import type { ManualPaymentMethod, MembershipPackage, ProspectiveRegistration } from '@/features/Registration/types/membership'
+import type {
+  ManualPaymentMethod,
+  MembershipPackage,
+  ProspectiveRegistration,
+} from '@/features/Registration/types/membership'
 import StatusBadge from '@/shared/components/ui/StatusBadge.vue'
 import LandingPublicNav from '@/features/Landing/components/LandingPublicNav.vue'
 import LandingPublicFooter from '@/features/Landing/components/LandingPublicFooter.vue'
@@ -23,32 +27,46 @@ const proofFile = ref<File | null>(null)
 const loading = ref(false)
 const message = ref('')
 
-const selectedPackage = computed(() => packages.value.find((item) => item.id === selectedPackageId.value))
-const selectedMethod = computed(() => methods.value.find((item) => item.id === selectedMethodId.value))
+const selectedPackage = computed(() =>
+  packages.value.find((item) => item.id === selectedPackageId.value),
+)
+const selectedMethod = computed(() =>
+  methods.value.find((item) => item.id === selectedMethodId.value),
+)
 
 function formatCurrency(value: number) {
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value)
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value)
 }
 
 function monthlyCost(pkg: MembershipPackage) {
   return formatCurrency(Math.round(pkg.price / pkg.duration_months))
 }
 
-const schema = toTypedSchema(z.object({
-  fullName: z.string().min(3, 'Full name must be at least 3 characters.'),
-  email: z.string().email('Email format is not valid.'),
-  phone: z.string().optional().default(''),
-  birthDate: z.string().optional().default(''),
-  password: z.string()
-    .min(16, 'Password must be at least 16 characters.')
-    .regex(/[A-Z]/, 'Must contain one uppercase letter.')
-    .regex(/[a-z]/, 'Must contain one lowercase letter.')
-    .regex(/[^A-Za-z0-9]/, 'Must contain one special character.'),
-  passwordConfirmation: z.string(),
-}).refine(data => data.password === data.passwordConfirmation, {
-  message: 'Password confirmation does not match.',
-  path: ['passwordConfirmation'],
-}))
+const schema = toTypedSchema(
+  z
+    .object({
+      fullName: z.string().min(3, 'Full name must be at least 3 characters.'),
+      email: z.string().email('Email format is not valid.'),
+      phone: z.string().optional().default(''),
+      birthDate: z.string().optional().default(''),
+      password: z
+        .string()
+        .min(16, 'Password must be at least 16 characters.')
+        .regex(/[A-Z]/, 'Must contain one uppercase letter.')
+        .regex(/[a-z]/, 'Must contain one lowercase letter.')
+        .regex(/[^A-Za-z0-9]/, 'Must contain one special character.'),
+      passwordConfirmation: z.string(),
+    })
+    .refine((data) => data.password === data.passwordConfirmation, {
+      message: 'Password confirmation does not match.',
+      path: ['passwordConfirmation'],
+    }),
+)
 
 const { handleSubmit, errors, values, isSubmitting, setFieldError, defineField } = useForm({
   validationSchema: schema,
@@ -80,15 +98,17 @@ onMounted(async () => {
 
   const targetPackageCode = route.query.package as string | undefined
   if (targetPackageCode) {
-    const matched = packageResponse.data.find(p => p.code === targetPackageCode)
+    const matched = packageResponse.data.find((p) => p.code === targetPackageCode)
     if (matched) {
       selectedPackageId.value = matched.id
     } else {
-      const defaultPkg = packageResponse.data.find(p => p.code === 'PKG_1_MONTH') || packageResponse.data[0]
+      const defaultPkg =
+        packageResponse.data.find((p) => p.code === 'PKG_1_MONTH') || packageResponse.data[0]
       selectedPackageId.value = defaultPkg?.id || null
     }
   } else {
-    const defaultPkg = packageResponse.data.find(p => p.code === 'PKG_1_MONTH') || packageResponse.data[0]
+    const defaultPkg =
+      packageResponse.data.find((p) => p.code === 'PKG_1_MONTH') || packageResponse.data[0]
     selectedPackageId.value = defaultPkg?.id || null
   }
 
@@ -156,7 +176,8 @@ async function uploadProof() {
     registration.value = response.data
     localStorage.setItem('fitnez_last_registration_code', response.data.registration_code)
     localStorage.setItem('fitnez_last_registration_email', response.data.email)
-    message.value = 'Payment proof uploaded successfully! Redirecting to Check Status page in 3 seconds...'
+    message.value =
+      'Payment proof uploaded successfully! Redirecting to Check Status page in 3 seconds...'
     setTimeout(() => {
       router.push('/registration-status')
     }, 3000)
@@ -187,7 +208,6 @@ function copyCode() {
 
     <!-- Main Content -->
     <main class="reg-main">
-
       <!-- Step 1 Form Screen -->
       <div v-if="!registration">
         <!-- Header -->
@@ -195,11 +215,12 @@ function copyCode() {
           <div>
             <p class="reg-eyebrow">PROSPECTIVE MEMBER</p>
             <h1 class="reg-title">Create your Fitnez registration.</h1>
-            <p class="reg-subtitle">Fill personal data, select a package, choose QRIS or bank transfer, then upload payment proof.</p>
+            <p class="reg-subtitle">
+              Fill personal data, select a package, choose QRIS or bank transfer, then upload
+              payment proof.
+            </p>
           </div>
-          <RouterLink to="/registration-status" class="btn-outline-pill">
-            Check Status
-          </RouterLink>
+          <RouterLink to="/registration-status" class="btn-outline-pill"> Check Status </RouterLink>
         </div>
 
         <form @submit.prevent="startRegistration" class="reg-form-grid">
@@ -238,7 +259,9 @@ function copyCode() {
                 </div>
                 <!-- Phone (Optional) -->
                 <div class="field-group">
-                  <label class="field-label">Phone <span class="optional-mark">(Optional)</span></label>
+                  <label class="field-label"
+                    >Phone <span class="optional-mark">(Optional)</span></label
+                  >
                   <input
                     v-model="phone"
                     v-bind="phoneProps"
@@ -251,7 +274,9 @@ function copyCode() {
                 </div>
                 <!-- Birth Date (Optional) -->
                 <div class="field-group">
-                  <label class="field-label">Date of Birth <span class="optional-mark">(Optional)</span></label>
+                  <label class="field-label"
+                    >Date of Birth <span class="optional-mark">(Optional)</span></label
+                  >
                   <input
                     v-model="birthDate"
                     v-bind="birthDateProps"
@@ -275,7 +300,9 @@ function copyCode() {
                 </div>
                 <!-- Confirm Password (Required) -->
                 <div class="field-group">
-                  <label class="field-label">Confirm Password <span class="required-mark">*</span></label>
+                  <label class="field-label"
+                    >Confirm Password <span class="required-mark">*</span></label
+                  >
                   <input
                     v-model="passwordConfirmation"
                     v-bind="passwordConfirmationProps"
@@ -285,7 +312,9 @@ function copyCode() {
                     type="password"
                     placeholder="Confirm your password"
                   />
-                  <span v-if="errors.passwordConfirmation" class="error-text">{{ errors.passwordConfirmation }}</span>
+                  <span v-if="errors.passwordConfirmation" class="error-text">{{
+                    errors.passwordConfirmation
+                  }}</span>
                 </div>
               </div>
             </div>
@@ -298,17 +327,28 @@ function copyCode() {
               <h2 class="card-heading">Choose Membership Package</h2>
               <div class="pkg-grid">
                 <label v-for="item in packages" :key="item.id" class="pkg-label">
-                  <div v-if="item.code === 'PKG_12_MONTHS_PREMIUM'" class="pkg-badge">Best Value</div>
-                  <input type="radio" :value="item.id" v-model="selectedPackageId" class="sr-only" />
+                  <div v-if="item.code === 'PKG_12_MONTHS_PREMIUM'" class="pkg-badge">
+                    Best Value
+                  </div>
+                  <input
+                    type="radio"
+                    :value="item.id"
+                    v-model="selectedPackageId"
+                    class="sr-only"
+                  />
                   <div :class="['pkg-card', selectedPackageId === item.id && 'pkg-card-active']">
                     <div class="pkg-top">
                       <h3 class="pkg-name">{{ item.name }}</h3>
-                      <p class="pkg-duration">{{ item.duration_months }} month{{ item.duration_months > 1 ? 's' : '' }}</p>
+                      <p class="pkg-duration">
+                        {{ item.duration_months }} month{{ item.duration_months > 1 ? 's' : '' }}
+                      </p>
                     </div>
                     <div class="pkg-bottom">
                       <p class="pkg-price">{{ formatCurrency(item.price) }}</p>
                       <p class="pkg-monthly">{{ monthlyCost(item) }}/month</p>
-                      <span v-if="item.free_class_access" class="pkg-perk">✓ Free Class Access</span>
+                      <span v-if="item.free_class_access" class="pkg-perk"
+                        >✓ Free Class Access</span
+                      >
                     </div>
                   </div>
                 </label>
@@ -318,7 +358,12 @@ function copyCode() {
               <div v-if="selectedPackage" class="price-callout">
                 <div class="price-callout-label">Total amount to pay</div>
                 <div class="price-callout-value">{{ formatCurrency(selectedPackage.price) }}</div>
-                <div class="price-callout-info">{{ selectedPackage.name }} — {{ selectedPackage.duration_months }} month{{ selectedPackage.duration_months > 1 ? 's' : '' }} membership</div>
+                <div class="price-callout-info">
+                  {{ selectedPackage.name }} — {{ selectedPackage.duration_months }} month{{
+                    selectedPackage.duration_months > 1 ? 's' : ''
+                  }}
+                  membership
+                </div>
               </div>
             </div>
 
@@ -327,10 +372,19 @@ function copyCode() {
               <h2 class="card-heading">Payment Method</h2>
               <div class="method-grid">
                 <label v-for="method in methods" :key="method.id" class="method-label">
-                  <input type="radio" :value="method.id" v-model="selectedMethodId" class="sr-only" />
-                  <div :class="['method-card', selectedMethodId === method.id && 'method-card-active']">
+                  <input
+                    type="radio"
+                    :value="method.id"
+                    v-model="selectedMethodId"
+                    class="sr-only"
+                  />
+                  <div
+                    :class="['method-card', selectedMethodId === method.id && 'method-card-active']"
+                  >
                     <div class="method-icon">
-                      <span v-if="method.type === 'qris'" class="material-symbols-outlined">qr_code_2</span>
+                      <span v-if="method.type === 'qris'" class="material-symbols-outlined"
+                        >qr_code_2</span
+                      >
                       <span v-else class="material-symbols-outlined">account_balance</span>
                     </div>
                     <div>
@@ -347,12 +401,10 @@ function copyCode() {
               </div>
 
               <!-- Submit Button -->
-              <button
-                class="btn-primary-full"
-                type="submit"
-                :disabled="loading || isSubmitting"
-              >
-                {{ loading ? 'Creating Registration...' : 'Create Registration & Show Payment Info' }}
+              <button class="btn-primary-full" type="submit" :disabled="loading || isSubmitting">
+                {{
+                  loading ? 'Creating Registration...' : 'Create Registration & Show Payment Info'
+                }}
               </button>
             </div>
           </div>
@@ -366,11 +418,11 @@ function copyCode() {
           <div>
             <p class="reg-eyebrow">REGISTRATION PENDING</p>
             <h1 class="reg-title">Registration Created!</h1>
-            <p class="reg-subtitle">Please complete payment and upload your payment proof to activate your account.</p>
+            <p class="reg-subtitle">
+              Please complete payment and upload your payment proof to activate your account.
+            </p>
           </div>
-          <RouterLink to="/registration-status" class="btn-outline-pill">
-            Check Status
-          </RouterLink>
+          <RouterLink to="/registration-status" class="btn-outline-pill"> Check Status </RouterLink>
         </div>
 
         <div class="reg-form-grid">
@@ -393,18 +445,30 @@ function copyCode() {
               <!-- Price callout -->
               <div class="price-callout price-callout-lg">
                 <div class="price-callout-label">Amount to Pay</div>
-                <div class="price-callout-value">{{ formatCurrency(Number(registration.amount)) }}</div>
-                <div class="price-callout-info">Please enter exactly this amount when transferring.</div>
+                <div class="price-callout-value">
+                  {{ formatCurrency(Number(registration.amount)) }}
+                </div>
+                <div class="price-callout-info">
+                  Please enter exactly this amount when transferring.
+                </div>
               </div>
 
               <div class="summary-card">
                 <h3 class="summary-pkg-name">{{ selectedPackage?.name }}</h3>
-                <p class="summary-pkg-duration">{{ selectedPackage?.duration_months }} month{{ (selectedPackage?.duration_months ?? 0) > 1 ? 's' : '' }} Membership</p>
-                <span v-if="selectedPackage?.free_class_access" class="pkg-perk">✓ Free Class Access</span>
+                <p class="summary-pkg-duration">
+                  {{ selectedPackage?.duration_months }} month{{
+                    (selectedPackage?.duration_months ?? 0) > 1 ? 's' : ''
+                  }}
+                  Membership
+                </p>
+                <span v-if="selectedPackage?.free_class_access" class="pkg-perk"
+                  >✓ Free Class Access</span
+                >
               </div>
 
               <p class="reg-notice">
-                <span class="notice-bold">Important:</span> Save your registration code carefully. You can use it later to check if the admin has approved your membership request.
+                <span class="notice-bold">Important:</span> Save your registration code carefully.
+                You can use it later to check if the admin has approved your membership request.
               </p>
             </div>
           </div>
@@ -452,7 +516,9 @@ function copyCode() {
               <!-- Upload Section -->
               <div class="upload-section">
                 <h3 class="upload-title">Upload Payment Proof</h3>
-                <p class="upload-desc">Please upload transaction receipt in JPG, PNG, or WebP format.</p>
+                <p class="upload-desc">
+                  Please upload transaction receipt in JPG, PNG, or WebP format.
+                </p>
 
                 <div class="file-drop-zone">
                   <input
@@ -463,7 +529,9 @@ function copyCode() {
                   />
                   <div class="file-drop-content">
                     <span class="material-symbols-outlined file-icon">upload_file</span>
-                    <span class="file-text">{{ proofFile ? proofFile.name : 'Choose payment proof image' }}</span>
+                    <span class="file-text">{{
+                      proofFile ? proofFile.name : 'Choose payment proof image'
+                    }}</span>
                   </div>
                 </div>
 
@@ -582,8 +650,13 @@ function copyCode() {
   transition: all 0.2s;
   margin-top: 0.5rem;
 }
-.btn-primary-full:hover { background: #1e293b; }
-.btn-primary-full:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary-full:hover {
+  background: #1e293b;
+}
+.btn-primary-full:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 .btn-primary-flex {
   flex: 1;
@@ -597,8 +670,13 @@ function copyCode() {
   cursor: pointer;
   transition: all 0.2s;
 }
-.btn-primary-flex:hover { background: #1e293b; }
-.btn-primary-flex:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary-flex:hover {
+  background: #1e293b;
+}
+.btn-primary-flex:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 .btn-outline-inline {
   padding: 0.875rem 1.5rem;
@@ -611,7 +689,10 @@ function copyCode() {
   transition: all 0.2s;
   text-align: center;
 }
-.btn-outline-inline:hover { background: #d3e4fe; border-color: #0058be; }
+.btn-outline-inline:hover {
+  background: #d3e4fe;
+  border-color: #0058be;
+}
 
 /* ===== Form Grid ===== */
 .reg-form-grid {
@@ -702,7 +783,9 @@ function copyCode() {
   font-size: 15px;
   color: #0b1c30;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .field-input:focus {
@@ -784,7 +867,8 @@ function copyCode() {
   box-shadow: 0 0 0 3px rgba(0, 88, 190, 0.08);
 }
 
-.pkg-top { }
+.pkg-top {
+}
 
 .pkg-name {
   font-size: 18px;
@@ -800,7 +884,8 @@ function copyCode() {
   margin: 0;
 }
 
-.pkg-bottom { }
+.pkg-bottom {
+}
 
 .pkg-price {
   font-size: 20px;
@@ -989,7 +1074,9 @@ function copyCode() {
   justify-content: center;
   transition: background 0.15s;
 }
-.code-copy-btn:hover { background: #e0e7ff; }
+.code-copy-btn:hover {
+  background: #e0e7ff;
+}
 
 /* ===== Summary Card ===== */
 .summary-card {
@@ -1151,7 +1238,9 @@ function copyCode() {
   cursor: pointer;
   transition: border-color 0.2s;
 }
-.file-drop-zone:hover { border-color: #0058be; }
+.file-drop-zone:hover {
+  border-color: #0058be;
+}
 
 .file-input-hidden {
   position: absolute;
@@ -1169,7 +1258,9 @@ function copyCode() {
   color: #64748b;
 }
 
-.file-icon { font-size: 22px; }
+.file-icon {
+  font-size: 22px;
+}
 
 .file-text {
   font-size: 14px;

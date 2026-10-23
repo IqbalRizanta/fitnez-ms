@@ -44,7 +44,8 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: (state) => Boolean(state.user),
     isMember: (state) => state.user?.role === 'member',
     isAdmin: (state) => state.user?.role === 'admin',
-    isTrainer: (state) => state.user?.role === 'trainer' || Boolean(state.user?.can_access_trainer_workspace),
+    isTrainer: (state) =>
+      state.user?.role === 'trainer' || Boolean(state.user?.can_access_trainer_workspace),
   },
 
   actions: {
@@ -52,6 +53,10 @@ export const useAuthStore = defineStore('auth', {
       if (!this.user) {
         this.user = readCachedUser()
       }
+    },
+
+    persistSession() {
+      cacheUser(this.user)
     },
 
     clearSession() {
@@ -94,7 +99,11 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    async updateProfile(payload: { full_name: string; age?: number | null; phone?: string | null }) {
+    async updateProfile(payload: {
+      full_name: string
+      age?: number | null
+      phone?: string | null
+    }) {
       this.loading = true
 
       try {
@@ -107,16 +116,15 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    logout() {
+    async logout() {
       const token = localStorage.getItem(AUTH_TOKEN_KEY)
-      const serverLogout = authService.logout(token)
-      const pushCleanup = this.unregisterPushSubscription()
 
-      this.clearSession()
-      this.initialized = true
-
-      void serverLogout
-      void pushCleanup
+      try {
+        await Promise.allSettled([this.unregisterPushSubscription(), authService.logout(token)])
+      } finally {
+        this.clearSession()
+        this.initialized = true
+      }
     },
 
     async registerPushSubscription() {

@@ -15,7 +15,7 @@ class VerifyLoginOtpAction
 
     public function handle(array $data, Request $request): array
     {
-        $user = $this->otpManager->verify($data['email'], $data['otp'], 'password_reset');
+        $user = $this->otpManager->verify($data['email'], $data['otp'], 'password_reset', false);
 
         return [
             'user' => $this->authService->userPayload($user),

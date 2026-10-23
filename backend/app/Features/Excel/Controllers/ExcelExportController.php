@@ -3,14 +3,13 @@
 namespace App\Features\Excel\Controllers;
 
 use App\Http\Controllers\Controller;
-
-use App\Models\LandingPageVisit;
-use App\Models\SystemLog;
-use App\Models\Payment;
 use App\Models\Attendance;
-use App\Models\User;
 use App\Models\FoodLog;
+use App\Models\LandingPageVisit;
 use App\Models\MealPlan;
+use App\Models\Payment;
+use App\Models\SystemLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +33,7 @@ class ExcelExportController extends Controller
         $response->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         $response->headers->set('Content-Disposition', "attachment; filename=\"$filename\"");
         $response->headers->set('Cache-Control', 'max-age=0');
+
         return $response;
     }
 
@@ -41,19 +41,22 @@ class ExcelExportController extends Controller
     {
         $cols = $this->cols();
         foreach ($values as $i => $val) {
-            $sheet->setCellValue($cols[$i] . $row, $val);
+            if (is_string($val) && $val !== '' && in_array($val[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                $val = "'".$val;
+            }
+            $sheet->setCellValue($cols[$i].$row, $val);
         }
     }
 
     public function landingVisits(Request $request)
     {
         $rows = LandingPageVisit::query()
-            ->when($request->start_date, fn($q, $d) => $q->whereDate('visit_date', '>=', $d))
-            ->when($request->end_date, fn($q, $d) => $q->whereDate('visit_date', '<=', $d))
+            ->when($request->start_date, fn ($q, $d) => $q->whereDate('visit_date', '>=', $d))
+            ->when($request->end_date, fn ($q, $d) => $q->whereDate('visit_date', '<=', $d))
             ->orderByDesc('last_seen_at')
             ->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Landing Visitors');
 
@@ -80,13 +83,13 @@ class ExcelExportController extends Controller
     {
         $logs = SystemLog::query()
             ->with('user')
-            ->when($request->action_type, fn($q, $a) => $q->where('action_type', $a))
-            ->when($request->start_date, fn($q, $d) => $q->whereDate('created_at', '>=', $d))
-            ->when($request->end_date, fn($q, $d) => $q->whereDate('created_at', '<=', $d))
+            ->when($request->action_type, fn ($q, $a) => $q->where('action_type', $a))
+            ->when($request->start_date, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when($request->end_date, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->orderByDesc('created_at')
             ->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Auth Activity');
 
@@ -112,14 +115,14 @@ class ExcelExportController extends Controller
     {
         $payments = Payment::query()
             ->with('user')
-            ->when($request->payment_status, fn($q, $s) => $q->where('payment_status', $s))
-            ->when($request->payment_type, fn($q, $t) => $q->where('payment_type', $t))
-            ->when($request->start_date, fn($q, $d) => $q->whereDate('payment_date', '>=', $d))
-            ->when($request->end_date, fn($q, $d) => $q->whereDate('payment_date', '<=', $d))
+            ->when($request->payment_status, fn ($q, $s) => $q->where('payment_status', $s))
+            ->when($request->payment_type, fn ($q, $t) => $q->where('payment_type', $t))
+            ->when($request->start_date, fn ($q, $d) => $q->whereDate('payment_date', '>=', $d))
+            ->when($request->end_date, fn ($q, $d) => $q->whereDate('payment_date', '<=', $d))
             ->orderByDesc('payment_date')
             ->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Payments');
 
@@ -146,13 +149,13 @@ class ExcelExportController extends Controller
     {
         $rows = Attendance::query()
             ->with('user')
-            ->when($request->attendance_type, fn($q, $t) => $q->where('attendance_type', $t))
-            ->when($request->start_date, fn($q, $d) => $q->whereDate('check_in_time', '>=', $d))
-            ->when($request->end_date, fn($q, $d) => $q->whereDate('check_in_time', '<=', $d))
+            ->when($request->attendance_type, fn ($q, $t) => $q->where('attendance_type', $t))
+            ->when($request->start_date, fn ($q, $d) => $q->whereDate('check_in_time', '>=', $d))
+            ->when($request->end_date, fn ($q, $d) => $q->whereDate('check_in_time', '<=', $d))
             ->orderByDesc('check_in_time')
             ->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Attendance');
 
@@ -182,31 +185,31 @@ class ExcelExportController extends Controller
         $response = new StreamedResponse(function () use ($jobId, $startDate, $endDate) {
             $this->writeSseProgress($jobId, 5, 'processing', 'Starting report generation...');
 
-            $payments = \App\Models\Payment::query()
+            $payments = Payment::query()
                 ->with('user')
                 ->whereBetween('payment_date', [$startDate, $endDate])
                 ->orderByDesc('payment_date')
                 ->get();
             $this->writeSseProgress($jobId, 20, 'processing', 'Payments data loaded.');
 
-            $attendance = \App\Models\Attendance::query()
+            $attendance = Attendance::query()
                 ->with(['user', 'booking.trainer'])
                 ->whereBetween('check_in_time', [$startDate, $endDate])
                 ->orderByDesc('check_in_time')
                 ->get();
             $this->writeSseProgress($jobId, 40, 'processing', 'Attendance data loaded.');
 
-            $spreadsheet = new Spreadsheet();
+            $spreadsheet = new Spreadsheet;
             $summarySheet = $spreadsheet->getActiveSheet();
             $summarySheet->setTitle('Summary');
             $this->writeRow($summarySheet, 1, ['Fitnez Admin Report']);
-            $this->writeRow($summarySheet, 3, ['Period', $startDate->toDateString() . ' to ' . $endDate->toDateString()]);
+            $this->writeRow($summarySheet, 3, ['Period', $startDate->toDateString().' to '.$endDate->toDateString()]);
             $this->writeRow($summarySheet, 4, ['Total Revenue', (float) $payments->sum('amount')]);
             $this->writeRow($summarySheet, 5, ['Total Transactions', $payments->count()]);
             $this->writeRow($summarySheet, 6, ['Successful Transactions', $payments->where('payment_status', 'paid')->count()]);
             $this->writeRow($summarySheet, 7, ['Pending Transactions', $payments->where('payment_status', 'pending')->count()]);
             $this->writeRow($summarySheet, 8, ['Total Attendance', $attendance->count()]);
-            $this->writeRow($summarySheet, 9, ['Attendance Today', $attendance->filter(fn($row) => optional($row->check_in_time)->isToday())->count()]);
+            $this->writeRow($summarySheet, 9, ['Attendance Today', $attendance->filter(fn ($row) => optional($row->check_in_time)->isToday())->count()]);
             $this->writeSseProgress($jobId, 60, 'processing', 'Summary sheet built.');
 
             $paymentSheet = $spreadsheet->createSheet();
@@ -230,18 +233,18 @@ class ExcelExportController extends Controller
                 $this->writeRow($attendanceSheet, $r++, [
                     $row->user->full_name ?? '-', $row->user->email ?? '-', $row->attendance_type,
                     $row->check_in_time ?? '', $row->check_out_time ?? '',
-                    $row->booking ? (($row->booking->start_date ?? '') . ' ' . ($row->booking->session_time ?? '')) : '', $row->booking->trainer->full_name ?? '',
+                    $row->booking ? (($row->booking->start_date ?? '').' '.($row->booking->session_time ?? '')) : '', $row->booking->trainer->full_name ?? '',
                     $row->check_out_time ? 'Completed' : 'Active',
                 ]);
             }
             $this->writeSseProgress($jobId, 90, 'processing', 'Attendance sheet built, finalizing...');
 
-            $filename = 'member-reports-' . $jobId . '.xlsx';
-            $tempPath = sys_get_temp_dir() . '/' . $filename;
+            $filename = 'member-reports-'.$jobId.'.xlsx';
+            $tempPath = sys_get_temp_dir().'/'.$filename;
             $writer = new Xlsx($spreadsheet);
             $writer->save($tempPath);
 
-            $downloadUrl = url('/admin/export/member-reports/download/' . $filename);
+            $downloadUrl = url('/api/admin/export/member-reports/download/'.$filename);
             Cache::put("sse_download_{$jobId}", $tempPath, 300);
             Cache::put("sse_download_url_{$jobId}", $downloadUrl, 300);
 
@@ -264,18 +267,24 @@ class ExcelExportController extends Controller
 
         $data = array_merge(['progress' => $progress, 'status' => $status, 'message' => $message], $extra);
         echo "event: progress\n";
-        echo 'data: ' . json_encode($data) . "\n\n";
-        ob_flush();
+        echo 'data: '.json_encode($data)."\n\n";
+        @ob_flush();
         flush();
     }
 
     public function memberReportsDownload(string $filename)
     {
-        $tempPath = sys_get_temp_dir() . '/' . basename($filename);
-        if (!file_exists($tempPath)) {
+        $safeName = basename($filename);
+        if (! preg_match('/^member-reports-[a-f0-9\-]+\.xlsx$/i', $safeName)) {
+            abort(404, 'Invalid report file requested.');
+        }
+
+        $tempPath = sys_get_temp_dir().'/'.$safeName;
+        if (! file_exists($tempPath)) {
             abort(404, 'Report file not found or expired.');
         }
-        return response()->download($tempPath, $filename, [
+
+        return response()->download($tempPath, $safeName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
@@ -297,17 +306,17 @@ class ExcelExportController extends Controller
             ->orderByDesc('check_in_time')
             ->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $summarySheet = $spreadsheet->getActiveSheet();
         $summarySheet->setTitle('Summary');
         $this->writeRow($summarySheet, 1, ['Fitnez Admin Report']);
-        $this->writeRow($summarySheet, 3, ['Period', $startDate->toDateString() . ' to ' . $endDate->toDateString()]);
+        $this->writeRow($summarySheet, 3, ['Period', $startDate->toDateString().' to '.$endDate->toDateString()]);
         $this->writeRow($summarySheet, 4, ['Total Revenue', (float) $payments->sum('amount')]);
         $this->writeRow($summarySheet, 5, ['Total Transactions', $payments->count()]);
         $this->writeRow($summarySheet, 6, ['Successful Transactions', $payments->where('payment_status', 'paid')->count()]);
         $this->writeRow($summarySheet, 7, ['Pending Transactions', $payments->where('payment_status', 'pending')->count()]);
         $this->writeRow($summarySheet, 8, ['Total Attendance', $attendance->count()]);
-        $this->writeRow($summarySheet, 9, ['Attendance Today', $attendance->filter(fn($row) => optional($row->check_in_time)->isToday())->count()]);
+        $this->writeRow($summarySheet, 9, ['Attendance Today', $attendance->filter(fn ($row) => optional($row->check_in_time)->isToday())->count()]);
 
         $paymentSheet = $spreadsheet->createSheet();
         $paymentSheet->setTitle('Payments');
@@ -337,7 +346,7 @@ class ExcelExportController extends Controller
                 $row->attendance_type,
                 $row->check_in_time ?? '',
                 $row->check_out_time ?? '',
-                $row->booking ? (($row->booking->start_date ?? '') . ' ' . ($row->booking->session_time ?? '')) : '',
+                $row->booking ? (($row->booking->start_date ?? '').' '.($row->booking->session_time ?? '')) : '',
                 $row->booking->trainer->full_name ?? '',
                 $row->check_out_time ? 'Completed' : 'Active',
             ]);
@@ -359,7 +368,7 @@ class ExcelExportController extends Controller
             ->get()
             ->keyBy('user_id');
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Nutrition Monitoring');
 
@@ -390,13 +399,13 @@ class ExcelExportController extends Controller
     {
         $users = User::query()
             ->with('role')
-            ->when($request->role, fn($q, $r) => $q->whereHas('role', fn($qr) => $qr->where('name', $r)))
-            ->when($request->status === 'active', fn($q) => $q->where('is_active', true))
-            ->when($request->status === 'inactive', fn($q) => $q->where('is_active', false))
+            ->when($request->role, fn ($q, $r) => $q->whereHas('role', fn ($qr) => $qr->where('name', $r)))
+            ->when($request->status === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($request->status === 'inactive', fn ($q) => $q->where('is_active', false))
             ->orderByDesc('created_at')
             ->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Users');
 

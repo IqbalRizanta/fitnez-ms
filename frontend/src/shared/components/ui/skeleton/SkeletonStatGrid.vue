@@ -3,7 +3,14 @@ withDefaults(defineProps<{ count?: number }>(), { count: 4 })
 </script>
 
 <template>
-  <div class="skeleton-stat-grid" :style="{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }">
+  <div
+    class="skeleton-stat-grid"
+    :style="{
+      display: 'grid',
+      gap: '1rem',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+    }"
+  >
     <div
       v-for="i in count"
       :key="i"
@@ -15,9 +22,15 @@ withDefaults(defineProps<{ count?: number }>(), { count: 4 })
         padding: '1.25rem 1.5rem',
       }"
     >
-      <div class="skeleton-block skeleton-shimmer" style="height: 0.65rem; width: 55%; margin-bottom: 0.75rem"></div>
+      <div
+        class="skeleton-block skeleton-shimmer"
+        style="height: 0.65rem; width: 55%; margin-bottom: 0.75rem"
+      ></div>
       <div class="skeleton-block skeleton-shimmer" style="height: 1.75rem; width: 40%"></div>
-      <div class="skeleton-block skeleton-shimmer" style="height: 0.6rem; width: 70%; margin-top: 0.5rem"></div>
+      <div
+        class="skeleton-block skeleton-shimmer"
+        style="height: 0.6rem; width: 70%; margin-top: 0.5rem"
+      ></div>
     </div>
   </div>
 </template>

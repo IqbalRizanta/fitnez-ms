@@ -17,8 +17,10 @@ class EnsureActiveMembership
             return $next($request);
         }
 
-        $user->activateDueMembershipRenewal();
-        $user->refresh()->loadMissing('role');
+        if ($user->renewal_package_id !== null) {
+            $user->activateDueMembershipRenewal();
+            $user->refresh()->loadMissing('role');
+        }
 
         if ($user->isPastMembershipRenewalGracePeriod()) {
             $user->delete();
@@ -26,8 +28,8 @@ class EnsureActiveMembership
             return ApiResponse::error('This membership account has passed the renewal deadline and has been removed.', [], 410);
         }
 
-        if ($user->isMembershipExpired()) {
-            return ApiResponse::error('Your membership has expired. Please renew your package before using this feature.', [
+        if ($user->isMembershipExpired() || $user->membershipStatus() === 'no_package' || ! $user->membership_expires_at) {
+            return ApiResponse::error('Your membership is inactive or has expired. Please purchase or renew your package before using this feature.', [
                 'membership_expires_at' => optional($user->membership_expires_at)->toISOString(),
                 'renewal_deadline_at' => optional($user->membershipRenewalDeadline())->toISOString(),
             ], 402);

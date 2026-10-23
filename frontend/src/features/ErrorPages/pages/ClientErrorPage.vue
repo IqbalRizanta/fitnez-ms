@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import LandingPublicNav from '@/features/Landing/components/LandingPublicNav.vue'
 import LandingPublicFooter from '@/features/Landing/components/LandingPublicFooter.vue'
 
@@ -73,8 +73,8 @@ watchEffect(() => {
           <h1>{{ statusCode }}</h1>
           <h2>{{ errorContent.heading }}</h2>
           <div class="not-found-actions">
-            <RouterLink class="not-found-primary" to="/">Go back to Landing Page</RouterLink>
-            <RouterLink class="not-found-secondary" to="/login/member">Or, log in to your account</RouterLink>
+            <a class="not-found-primary" href="/">Go back to Landing Page</a>
+            <a class="not-found-secondary" href="/login/member">Or, log in to your account</a>
           </div>
         </div>
 
@@ -106,11 +106,21 @@ watchEffect(() => {
   font-family: 'Outfit', sans-serif !important;
   font-weight: 700 !important;
 }
-.bg-background { background-color: #f8f9ff !important; }
-.text-on-background { color: #0b1c30 !important; }
-.bg-on-background { background-color: #0b1c30 !important; }
-.bg-primary { background-color: #0058be !important; }
-.text-primary { color: #0058be !important; }
+.bg-background {
+  background-color: #f8f9ff !important;
+}
+.text-on-background {
+  color: #0b1c30 !important;
+}
+.bg-on-background {
+  background-color: #0b1c30 !important;
+}
+.bg-primary {
+  background-color: #0058be !important;
+}
+.text-primary {
+  color: #0058be !important;
+}
 
 .not-found-page {
   background:

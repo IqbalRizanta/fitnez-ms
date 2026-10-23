@@ -10,7 +10,9 @@ class AuthCookie
 
     public function attach(Response $response, string $token): Response
     {
-        return $response->cookie(self::NAME, $token, 60 * 24 * 7, '/', null, false, true, false, 'Lax');
+        $secure = request()->isSecure() || config('app.env') === 'production';
+
+        return $response->cookie(self::NAME, $token, 60 * 24 * 7, '/', null, $secure, true, false, 'Lax');
     }
 
     public function forget(Response $response): Response

@@ -45,10 +45,36 @@ const route = useRoute()
 const authStore = useAuthStore()
 const showExpiredMembershipConfirm = ref(false)
 const deletingAccount = ref(false)
-const expiredMembershipVisible = computed(() => props.role === 'member' && route.path !== '/member/memberships' && Boolean(authStore.user?.membership_is_expired))
-const expiringSoonVisible = computed(() => props.role === 'member' && Boolean(authStore.user?.membership_expires_within_3_days) && !authStore.user?.membership_is_expired)
-const membershipExpiryDate = computed(() => authStore.user?.membership_expires_at ? new Date(authStore.user.membership_expires_at).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : '-')
-const membershipRenewalDeadline = computed(() => authStore.user?.membership_renewal_deadline_at ? new Date(authStore.user.membership_renewal_deadline_at).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : '-')
+const expiredMembershipVisible = computed(
+  () =>
+    props.role === 'member' &&
+    route.path !== '/member/memberships' &&
+    Boolean(authStore.user?.membership_is_expired),
+)
+const expiringSoonVisible = computed(
+  () =>
+    props.role === 'member' &&
+    Boolean(authStore.user?.membership_expires_within_3_days) &&
+    !authStore.user?.membership_is_expired,
+)
+const membershipExpiryDate = computed(() =>
+  authStore.user?.membership_expires_at
+    ? new Date(authStore.user.membership_expires_at).toLocaleDateString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : '-',
+)
+const membershipRenewalDeadline = computed(() =>
+  authStore.user?.membership_renewal_deadline_at
+    ? new Date(authStore.user.membership_renewal_deadline_at).toLocaleDateString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : '-',
+)
 
 function goToMembershipRenewal() {
   router.push('/member/memberships')
@@ -69,17 +95,23 @@ async function deleteCurrentAccount() {
 
 const notificationLink = computed(() => {
   switch (props.role) {
-    case 'admin': return '/admin/notifications'
-    case 'trainer': return '/trainer/notifications'
-    default: return '/member/notifications'
+    case 'admin':
+      return '/admin/notifications'
+    case 'trainer':
+      return '/trainer/notifications'
+    default:
+      return '/member/notifications'
   }
 })
 
 const roleLabel = computed(() => {
   switch (props.role) {
-    case 'admin': return 'Administrator'
-    case 'trainer': return 'Fitness Trainer'
-    default: return 'Gym Member'
+    case 'admin':
+      return 'Administrator'
+    case 'trainer':
+      return 'Fitness Trainer'
+    default:
+      return 'Gym Member'
   }
 })
 
@@ -121,7 +153,7 @@ const requestPermission = async () => {
     const permission = await Notification.requestPermission()
     localStorage.setItem('fitnez_notif_asked', 'true')
     showPermissionPrompt.value = false
-    
+
     if (permission === 'granted') {
       try {
         await push.subscribe()
@@ -155,10 +187,12 @@ const hasUnread = ref(false)
 let seenNotifIds = loadSeenNotifIds()
 const pollNotifications = async () => {
   try {
-    const resp = await api.get<NotificationListResponse | NotificationItem[]>('/notifications?perPage=5')
+    const resp = await api.get<NotificationListResponse | NotificationItem[]>(
+      '/notifications?perPage=5',
+    )
     const items = Array.isArray(resp.data) ? resp.data : (resp.data.data ?? [])
 
-    const unreadExists = items.some(item => !item.is_read)
+    const unreadExists = items.some((item) => !item.is_read)
     hasUnread.value = unreadExists
 
     for (const item of items) {
@@ -181,6 +215,13 @@ let previousBodyOverflow = ''
 
 function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') mobileOpen.value = false
+}
+
+function handleUpdateUnread(e: Event) {
+  const customEvent = e as CustomEvent
+  if (customEvent.detail && typeof customEvent.detail.hasUnread === 'boolean') {
+    hasUnread.value = customEvent.detail.hasUnread
+  }
 }
 
 watch(mobileOpen, (open) => {
@@ -212,11 +253,17 @@ onMounted(() => {
 
   push.init()
 
-  authStore.loadMe().then(() => {
-    if (expiringSoonVisible.value) {
-      window.showFitnezToast('Your membership will expire within three days. Please renew soon.', 'info')
-    }
-  }).catch(() => null)
+  authStore
+    .loadMe()
+    .then(() => {
+      if (expiringSoonVisible.value) {
+        window.showFitnezToast(
+          'Your membership will expire within three days. Please renew soon.',
+          'info',
+        )
+      }
+    })
+    .catch(() => null)
 
   const userId = authStore.user?.id
   const token = localStorage.getItem('fitnez_access_token')
@@ -242,10 +289,7 @@ onMounted(() => {
     }
   }
 
-  window.addEventListener('fitnez-update-unread', (e: Event) => {
-    const customEvent = e as CustomEvent
-    hasUnread.value = customEvent.detail.hasUnread
-  })
+  window.addEventListener('fitnez-update-unread', handleUpdateUnread)
 })
 
 onUnmounted(() => {
@@ -253,36 +297,66 @@ onUnmounted(() => {
   if (socketIoCleanup) socketIoCleanup()
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', handleKeydown)
-    window.removeEventListener('fitnez-update-unread', () => {})
+    window.removeEventListener('fitnez-update-unread', handleUpdateUnread)
   }
   if (typeof document !== 'undefined') {
     document.body.style.overflow = previousBodyOverflow
   }
 })
-
 </script>
 
 <template>
-  <div class="flex min-h-[100dvh] overflow-hidden text-gray-800 admin-workspace w-full md:gap-4 xl:gap-5" :class="{ 'sidebar-collapsed': isCollapsed }">
+  <div
+    class="flex min-h-[100dvh] overflow-hidden text-gray-800 admin-workspace w-full md:gap-4 xl:gap-5"
+    :class="{ 'sidebar-collapsed': isCollapsed }"
+  >
     <!-- Desktop Sidebar (Unified Floating Style) -->
     <aside
-      :class="['text-gray-300 flex flex-col justify-between hidden md:flex flex-shrink-0 z-20 shadow-xl my-4 ml-4 transition-all duration-300', isCollapsed ? 'w-0 ml-0 overflow-hidden' : 'w-[280px]']">
-      <WorkspaceSidebar :role="role" :title="sidebarTitle" :items="sidebarItems" :collapsed="isCollapsed" @close="mobileOpen = false" />
+      :class="[
+        'text-gray-300 flex flex-col justify-between hidden md:flex flex-shrink-0 z-20 shadow-xl my-4 ml-4 transition-all duration-300',
+        isCollapsed ? 'w-0 ml-0 overflow-hidden' : 'w-[280px]',
+      ]"
+    >
+      <WorkspaceSidebar
+        :role="role"
+        :title="sidebarTitle"
+        :items="sidebarItems"
+        :collapsed="isCollapsed"
+        @close="mobileOpen = false"
+      />
     </aside>
 
     <!-- Mobile Drawer -->
-    <div v-if="mobileOpen" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Workspace navigation">
-      <button class="mobile-overlay" type="button" aria-label="Close menu" @click="mobileOpen = false" />
+    <div
+      v-if="mobileOpen"
+      class="mobile-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Workspace navigation"
+    >
+      <button
+        class="mobile-overlay"
+        type="button"
+        aria-label="Close menu"
+        @click="mobileOpen = false"
+      />
       <aside class="mobile-sidebar bg-[#0B1120] p-4 h-full">
-        <WorkspaceSidebar :role="role" :title="sidebarTitle" :items="sidebarItems" @close="mobileOpen = false" />
+        <WorkspaceSidebar
+          :role="role"
+          :title="sidebarTitle"
+          :items="sidebarItems"
+          @close="mobileOpen = false"
+        />
       </aside>
     </div>
 
     <!-- Main Workspace Container (Unified Style) -->
-    <main class="workspace-main flex-1 flex flex-col h-[100dvh] overflow-y-auto p-4 md:py-6 md:pl-0 md:pr-6 xl:py-7 xl:pr-7">
+    <main
+      class="workspace-main flex-1 flex flex-col h-[100dvh] overflow-y-auto p-4 md:py-6 md:pl-0 md:pr-6 xl:py-7 xl:pr-7"
+    >
       <!-- Toast Notification -->
       <transition name="fade">
-        <div v-if="activeToast" :class="['toast-popup', activeToast.type]" style="z-index: 9999;">
+        <div v-if="activeToast" :class="['toast-popup', activeToast.type]" style="z-index: 9999">
           <div class="toast-content">
             <span class="toast-icon">{{ toastDisplayIcon }}</span>
             <p>{{ toastDisplayMessage }}</p>
@@ -297,26 +371,75 @@ onUnmounted(() => {
           :has-unread="hasUnread"
           :notification-link="notificationLink"
           :role-label="roleLabel"
-          :open-mobile-menu="() => mobileOpen = true"
+          :open-mobile-menu="() => (mobileOpen = true)"
         >
-          <header v-if="!hideHeader" class="workspace-header bg-white rounded-3xl p-6 md:px-8 md:py-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 border border-gray-100 flex-shrink-0">
+          <header
+            v-if="!hideHeader"
+            class="workspace-header bg-white rounded-3xl p-6 md:px-8 md:py-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 border border-gray-100 flex-shrink-0"
+          >
             <div class="flex min-w-0 items-center gap-4">
               <!-- Hamburger Menu for Mobile -->
-              <button class="bg-[#111827] text-white p-2.5 rounded-full flex-shrink-0 md:hidden" type="button" aria-label="Open menu" @click="mobileOpen = true">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <button
+                class="bg-[#111827] text-white p-2.5 rounded-full flex-shrink-0 md:hidden"
+                type="button"
+                aria-label="Open menu"
+                @click="mobileOpen = true"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M4 6h16M4 12h16M4 18h16"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
               </button>
               <div class="min-w-0">
-                <div class="text-xs font-bold tracking-[0.15em] text-blue-600/70 uppercase mb-1">{{ roleLabel }}</div>
-                <h1 class="text-3xl md:text-4xl font-black text-[#111827] tracking-tight mb-1.5">{{ title }}</h1>
+                <div class="text-xs font-bold tracking-[0.15em] text-blue-600/70 uppercase mb-1">
+                  {{ roleLabel }}
+                </div>
+                <h1 class="text-3xl md:text-4xl font-black text-[#111827] tracking-tight mb-1.5">
+                  {{ title }}
+                </h1>
                 <p v-if="subtitle" class="text-sm font-medium text-gray-500">{{ subtitle }}</p>
               </div>
             </div>
             <div class="flex items-center gap-5 w-full md:w-auto justify-end">
               <!-- Notification Bell -->
-              <RouterLink :to="notificationLink" class="relative grid min-h-11 min-w-11 place-items-center rounded-full border border-gray-200 bg-white p-3 shadow-sm transition-colors hover:bg-gray-50" aria-label="Open notifications">
-                <span v-if="hasUnread" class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-ping"></span>
-                <span v-if="hasUnread" class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
-                <svg class="w-5 h-5" :class="hasUnread ? 'text-red-500 animate-pulse' : 'text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              <RouterLink
+                :to="notificationLink"
+                class="relative grid min-h-11 min-w-11 place-items-center rounded-full border border-gray-200 bg-white p-3 shadow-sm transition-colors hover:bg-gray-50"
+                aria-label="Open notifications"
+              >
+                <span
+                  v-if="hasUnread"
+                  class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-ping"
+                ></span>
+                <span
+                  v-if="hasUnread"
+                  class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"
+                ></span>
+                <svg
+                  class="w-5 h-5"
+                  :class="hasUnread ? 'text-red-500 animate-pulse' : 'text-gray-400'"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
               </RouterLink>
             </div>
           </header>
@@ -329,28 +452,60 @@ onUnmounted(() => {
 
     <!-- Expired Membership Renewal Prompt -->
     <transition name="fade">
-      <div v-if="expiredMembershipVisible" class="membership-lock-overlay" role="dialog" aria-modal="true" aria-label="Membership renewal required">
+      <div
+        v-if="expiredMembershipVisible"
+        class="membership-lock-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Membership renewal required"
+      >
         <div class="membership-lock-card">
           <div v-if="!showExpiredMembershipConfirm">
             <span class="membership-lock-icon material-symbols-outlined">lock_clock</span>
             <h3>Membership Renewal Required</h3>
             <p>
-              Your membership expired on {{ membershipExpiryDate }}. You can still log in during the one-month grace period, but member features stay locked until you renew your package.
+              Your membership expired on {{ membershipExpiryDate }}. You can still log in during the
+              one-month grace period, but member features stay locked until you renew your package.
             </p>
             <p class="membership-lock-note">Renewal deadline: {{ membershipRenewalDeadline }}</p>
             <div class="membership-lock-actions">
-              <button class="membership-primary" type="button" @click="goToMembershipRenewal">Renew Membership</button>
-              <button class="membership-danger" type="button" @click="showExpiredMembershipConfirm = true">Delete Account</button>
+              <button class="membership-primary" type="button" @click="goToMembershipRenewal">
+                Renew Membership
+              </button>
+              <button
+                class="membership-danger"
+                type="button"
+                @click="showExpiredMembershipConfirm = true"
+              >
+                Delete Account
+              </button>
             </div>
           </div>
 
           <div v-else>
             <span class="membership-lock-icon danger material-symbols-outlined">warning</span>
             <h3>Are you sure you want to delete your account?</h3>
-            <p>This action removes your current member account from the database and returns you to the landing page.</p>
+            <p>
+              This action removes your current member account from the database and returns you to
+              the landing page.
+            </p>
             <div class="membership-lock-actions">
-              <button class="membership-secondary" type="button" :disabled="deletingAccount" @click="showExpiredMembershipConfirm = false">Back</button>
-              <button class="membership-danger" type="button" :disabled="deletingAccount" @click="deleteCurrentAccount">{{ deletingAccount ? 'Deleting...' : 'Yes, Delete Account' }}</button>
+              <button
+                class="membership-secondary"
+                type="button"
+                :disabled="deletingAccount"
+                @click="showExpiredMembershipConfirm = false"
+              >
+                Back
+              </button>
+              <button
+                class="membership-danger"
+                type="button"
+                :disabled="deletingAccount"
+                @click="deleteCurrentAccount"
+              >
+                {{ deletingAccount ? 'Deleting...' : 'Yes, Delete Account' }}
+              </button>
             </div>
           </div>
         </div>
@@ -364,7 +519,9 @@ onUnmounted(() => {
           <div class="notif-prompt-icon">🔔</div>
           <div class="flex-1">
             <h4 class="font-bold text-sm">Enable Notifications?</h4>
-            <p class="text-xs text-muted mt-1">Don't miss workout reminders and updates from your trainer.</p>
+            <p class="text-xs text-muted mt-1">
+              Don't miss workout reminders and updates from your trainer.
+            </p>
             <div class="flex gap-2 mt-3">
               <button @click="requestPermission" class="button button-small">Allow</button>
               <button @click="dismissPrompt" class="button button-small button-ghost">Later</button>
@@ -392,7 +549,9 @@ onUnmounted(() => {
   background: #ffffff !important;
   border: 1px solid #f1f5f9 !important;
   border-radius: 1.5rem !important; /* rounded-3xl */
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05) !important; /* shadow-sm */
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px -1px rgba(0, 0, 0, 0.05) !important; /* shadow-sm */
   padding: 1.5rem !important;
 }
 
@@ -400,13 +559,18 @@ onUnmounted(() => {
   background: #ffffff !important;
   border: 1px solid #f1f5f9 !important;
   border-radius: 1.5rem !important; /* rounded-3xl */
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05) !important; /* shadow-sm */
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px -1px rgba(0, 0, 0, 0.05) !important; /* shadow-sm */
   padding: 1.5rem !important;
 }
 
 /* Primary buttons in all workspaces */
 .admin-workspace .button-primary,
-.admin-workspace .button:not(.button-ghost):not(.button-danger):not(.button-danger-ghost):not(.cookie-settings-button) {
+.admin-workspace
+  .button:not(.button-ghost):not(.button-danger):not(.button-danger-ghost):not(
+    .cookie-settings-button
+  ) {
   background: #2563eb !important; /* blue-600 */
   color: #ffffff !important;
   border-radius: 0.75rem !important; /* rounded-xl */
@@ -416,7 +580,10 @@ onUnmounted(() => {
 }
 
 .admin-workspace .button-primary:hover,
-.admin-workspace .button:not(.button-ghost):not(.button-danger):not(.button-danger-ghost):not(.cookie-settings-button):hover {
+.admin-workspace
+  .button:not(.button-ghost):not(.button-danger):not(.button-danger-ghost):not(
+    .cookie-settings-button
+  ):hover {
   background: #1d4ed8 !important; /* blue-700 */
 }
 
@@ -440,10 +607,10 @@ onUnmounted(() => {
 
 /* Form fields & inputs */
 .admin-workspace .form-input,
-.admin-workspace input[type="text"],
-.admin-workspace input[type="email"],
-.admin-workspace input[type="password"],
-.admin-workspace input[type="number"],
+.admin-workspace input[type='text'],
+.admin-workspace input[type='email'],
+.admin-workspace input[type='password'],
+.admin-workspace input[type='number'],
 .admin-workspace select,
 .admin-workspace textarea {
   background-color: #f8fafc !important; /* bg-gray-50 */
@@ -582,8 +749,8 @@ onUnmounted(() => {
   min-width: 720px;
 }
 
-.admin-workspace [class*="grid-cols-4"],
-.admin-workspace [class*="grid-cols-5"] {
+.admin-workspace [class*='grid-cols-4'],
+.admin-workspace [class*='grid-cols-5'] {
   min-width: 0;
 }
 
@@ -684,8 +851,8 @@ onUnmounted(() => {
   }
 
   .admin-workspace .data-table-wrapper,
-  .admin-workspace [class*="table"],
-  .admin-workspace [class*="overflow-x-auto"] {
+  .admin-workspace [class*='table'],
+  .admin-workspace [class*='overflow-x-auto'] {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
   }
@@ -791,5 +958,4 @@ onUnmounted(() => {
   cursor: not-allowed;
   opacity: 0.6;
 }
-
 </style>

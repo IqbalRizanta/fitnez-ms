@@ -3,13 +3,14 @@
 namespace App\Features\Schedule\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\TrainerBooking;
 use App\Shared\Requests\Admin\IndexTableRequest;
 use App\Shared\Requests\Admin\StoreScheduleRequest;
 use App\Shared\Requests\Admin\UpdateScheduleRequest;
-use App\Models\TrainerBooking;
 use App\Support\ApiResponse;
 use App\Support\RequiresConfirmation;
 use App\Support\SearchTerm;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ScheduleManagementController extends Controller
@@ -39,9 +40,16 @@ class ScheduleManagementController extends Controller
 
     public function store(StoreScheduleRequest $request)
     {
-        $data = $request->validated();
+        $data = $this->normalizeSchedulePayload($request->validated());
         $data['status'] = $data['status'] ?? TrainerBooking::STATUS_PENDING;
-        $data['total_sessions'] = $data['total_sessions'] ?? (($data['sessions_per_week'] ?? 0) * 4);
+        $data['sessions_per_week'] = (int) ($data['sessions_per_week'] ?? 3);
+        $data['session_days'] = $data['session_days'] ?? ['monday', 'wednesday', 'friday'];
+        $data['session_time'] = $data['session_time'] ?? '09:00';
+        $data['total_sessions'] = (int) ($data['total_sessions'] ?? ($data['sessions_per_week'] * 4));
+        $data['base_price_per_session'] = (float) ($data['base_price_per_session'] ?? 0);
+        $data['member_price_per_session'] = (float) ($data['member_price_per_session'] ?? ($data['base_price_per_session'] * 1.5));
+        $data['total_member_price'] = (float) ($data['total_member_price'] ?? ($data['member_price_per_session'] * $data['total_sessions']));
+        $data['total_trainer_price'] = (float) ($data['total_trainer_price'] ?? ($data['base_price_per_session'] * $data['total_sessions']));
 
         $schedule = TrainerBooking::query()->create($data);
 
@@ -50,7 +58,8 @@ class ScheduleManagementController extends Controller
 
     public function update(UpdateScheduleRequest $request, TrainerBooking $schedule)
     {
-        $schedule->update($request->validated());
+        $data = $this->normalizeSchedulePayload($request->validated(), true);
+        $schedule->update($data);
 
         return ApiResponse::success('Schedule updated.', $schedule->fresh(['member', 'trainer']));
     }
@@ -64,5 +73,28 @@ class ScheduleManagementController extends Controller
         $schedule->delete();
 
         return ApiResponse::success('Schedule deleted.');
+    }
+
+    private function normalizeSchedulePayload(array $data, bool $isUpdate = false): array
+    {
+        if (! isset($data['start_date']) && isset($data['scheduled_at'])) {
+            $parsed = Carbon::parse($data['scheduled_at']);
+            $data['start_date'] = $parsed->toDateString();
+            $data['session_time'] = $data['session_time'] ?? $parsed->format('H:i');
+        } elseif (! isset($data['start_date']) && isset($data['session_date'])) {
+            $data['start_date'] = Carbon::parse($data['session_date'])->toDateString();
+        }
+
+        if (isset($data['start_date']) && ! isset($data['end_date']) && ! $isUpdate) {
+            $data['end_date'] = Carbon::parse($data['start_date'])->addWeeks(4)->subDay()->toDateString();
+        }
+
+        if (! isset($data['member_notes']) && array_key_exists('notes', $data)) {
+            $data['member_notes'] = $data['notes'];
+        }
+
+        unset($data['scheduled_at'], $data['session_date'], $data['notes']);
+
+        return $data;
     }
 }

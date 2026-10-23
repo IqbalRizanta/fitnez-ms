@@ -8,20 +8,23 @@ type DataTableColumn = {
   hideOnMobile?: boolean
 }
 
-const props = withDefaults(defineProps<{
-  title: string
-  columns: DataTableColumn[]
-  rows: Record<string, any>[]
-  loading?: boolean
-  page: number
-  lastPage: number
-  total: number
-  mobileTitleKey?: string
-  mobileSubtitleKey?: string
-  mobileEmptyLabel?: string
-}>(), {
-  mobileEmptyLabel: 'No records found.',
-})
+const props = withDefaults(
+  defineProps<{
+    title: string
+    columns: DataTableColumn[]
+    rows: Record<string, any>[]
+    loading?: boolean
+    page: number
+    lastPage: number
+    total: number
+    mobileTitleKey?: string
+    mobileSubtitleKey?: string
+    mobileEmptyLabel?: string
+  }>(),
+  {
+    mobileEmptyLabel: 'No records found.',
+  },
+)
 
 const emit = defineEmits<{
   search: [value: string]
@@ -79,7 +82,9 @@ const mobileDetailColumns = computed(() =>
 
 <template>
   <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div class="flex flex-col gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center md:justify-between">
+    <div
+      class="flex flex-col gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center md:justify-between"
+    >
       <div>
         <h2 class="text-lg font-bold text-slate-900">{{ title }}</h2>
         <p class="text-sm text-slate-500">{{ total }} total records</p>
@@ -174,13 +179,18 @@ const mobileDetailColumns = computed(() =>
           </slot>
         </article>
 
-        <p v-if="rows.length === 0" class="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm font-semibold text-slate-500">
+        <p
+          v-if="rows.length === 0"
+          class="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm font-semibold text-slate-500"
+        >
           {{ mobileEmptyLabel }}
         </p>
       </div>
     </template>
 
-    <div class="flex flex-col gap-3 border-t border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      class="flex flex-col gap-3 border-t border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"
+    >
       <p class="text-sm text-slate-500">Page {{ page }} of {{ lastPage }}</p>
       <div class="flex gap-1 items-center">
         <button
@@ -194,7 +204,11 @@ const mobileDetailColumns = computed(() =>
           v-for="p in visiblePages"
           :key="p"
           class="rounded-lg border px-3 py-2 text-sm disabled:opacity-50 min-w-[32px] h-[32px] flex items-center justify-center"
-          :class="Number(p) === Number(page) ? 'bg-slate-900 border-slate-900 text-white font-semibold' : 'border-slate-300 bg-white text-slate-700'"
+          :class="
+            Number(p) === Number(page)
+              ? 'bg-slate-900 border-slate-900 text-white font-semibold'
+              : 'border-slate-300 bg-white text-slate-700'
+          "
           :disabled="p === '...'"
           @click="p !== '...' && emit('goto', p as number)"
         >

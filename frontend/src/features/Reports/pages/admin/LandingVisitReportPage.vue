@@ -88,86 +88,131 @@ function formatLastSeen(value?: string | null) {
 </script>
 
 <template>
-  <WorkspaceLayout role="admin" sidebar-title="Admin" title="Landing Visitors" subtitle="Monitor visitors opening the landing page." :sidebar-items="adminSidebarItems">
+  <WorkspaceLayout
+    role="admin"
+    sidebar-title="Admin"
+    title="Landing Visitors"
+    subtitle="Monitor visitors opening the landing page."
+    :sidebar-items="adminSidebarItems"
+  >
     <div v-if="loading && !store.items.length" :style="shimmerStyle">
       <SkeletonStatGrid :count="4" />
       <div style="margin-top: 1.25rem"><SkeletonTable :columns="7" :rows="8" /></div>
     </div>
     <template v-else>
-    <div class="landing-visitors-page">
-      <div class="stat-grid">
-        <StatCard label="Active Now" :value="formatNumber(store.summary?.active_visitors_now)" hint="Last 60 seconds" />
-        <StatCard label="Unique Today" :value="formatNumber(store.summary?.unique_visitors_today)" hint="One visitor/day" />
-        <StatCard label="Page Views" :value="formatNumber(store.summary?.total_page_views)" hint="Refresh included" />
-        <StatCard label="Records" :value="formatNumber(store.summary?.total_visit_rows)" hint="Database rows" />
+      <div class="landing-visitors-page">
+        <div class="stat-grid">
+          <StatCard
+            label="Active Now"
+            :value="formatNumber(store.summary?.active_visitors_now)"
+            hint="Last 60 seconds"
+          />
+          <StatCard
+            label="Unique Today"
+            :value="formatNumber(store.summary?.unique_visitors_today)"
+            hint="One visitor/day"
+          />
+          <StatCard
+            label="Page Views"
+            :value="formatNumber(store.summary?.total_page_views)"
+            hint="Refresh included"
+          />
+          <StatCard
+            label="Records"
+            :value="formatNumber(store.summary?.total_visit_rows)"
+            hint="Database rows"
+          />
+        </div>
+
+        <FitnezCard>
+          <div class="table-header">
+            <div>
+              <h2 class="title-md">Visitor Records</h2>
+              <p class="text-muted">
+                Private/incognito detection is best-effort. Browser privacy rules can limit exact
+                detection.
+              </p>
+            </div>
+          </div>
+
+          <div class="data-table-wrapper">
+            <table class="data-table visitor-table">
+              <thead>
+                <tr>
+                  <th>Visitor</th>
+                  <th>Browser</th>
+                  <th>Context</th>
+                  <th>Device</th>
+                  <th>IP</th>
+                  <th>Views</th>
+                  <th>Last Seen</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr v-for="row in store.items" :key="row.id">
+                  <td class="visitor-id">{{ row.visitor_uuid }}</td>
+                  <td>
+                    <p class="cell-primary">{{ row.browser_name || 'Unknown browser' }}</p>
+                    <p class="cell-secondary">
+                      {{ row.client_browser_engine || 'Unknown engine' }}
+                    </p>
+                  </td>
+                  <td>
+                    <p class="cell-primary">
+                      {{ row.browser_context_label || 'Detection limited' }}
+                    </p>
+                    <p class="cell-secondary">
+                      {{ row.private_mode_confidence || 'unknown confidence' }}
+                    </p>
+                  </td>
+                  <td>{{ row.device_type || '-' }}</td>
+                  <td>{{ row.ip_address || '-' }}</td>
+                  <td class="views-cell">{{ formatNumber(row.page_view_count) }}</td>
+                  <td class="last-seen-cell">{{ formatLastSeen(row.last_seen_at) }}</td>
+                </tr>
+
+                <tr v-if="!store.items.length">
+                  <td colspan="7" class="empty-cell">
+                    No visitor data yet. Open the landing page to generate tracking data.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager-bar">
+            <p>Page {{ store.page }} of {{ store.lastPage }}</p>
+            <div class="pagination">
+              <button
+                type="button"
+                class="pagination-arrow"
+                :disabled="store.page <= 1"
+                @click="goToPage(store.page - 1)"
+              >
+                ‹
+              </button>
+              <button
+                v-for="p in visiblePages"
+                :key="p"
+                :class="{ active: Number(p) === Number(store.page), disabled: p === '...' }"
+                :disabled="p === '...'"
+                type="button"
+                @click="goToPage(p)"
+              >
+                {{ p }}
+              </button>
+              <button
+                type="button"
+                class="pagination-arrow"
+                :disabled="store.page >= store.lastPage"
+                @click="goToPage(store.page + 1)"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+        </FitnezCard>
       </div>
-
-      <FitnezCard>
-        <div class="table-header">
-          <div>
-            <h2 class="title-md">Visitor Records</h2>
-            <p class="text-muted">
-              Private/incognito detection is best-effort. Browser privacy rules can limit exact detection.
-            </p>
-          </div>
-        </div>
-
-        <div class="data-table-wrapper">
-          <table class="data-table visitor-table">
-            <thead>
-              <tr>
-                <th>Visitor</th>
-                <th>Browser</th>
-                <th>Context</th>
-                <th>Device</th>
-                <th>IP</th>
-                <th>Views</th>
-                <th>Last Seen</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              <tr v-for="row in store.items" :key="row.id">
-                <td class="visitor-id">{{ row.visitor_uuid }}</td>
-                <td>
-                  <p class="cell-primary">{{ row.browser_name || 'Unknown browser' }}</p>
-                  <p class="cell-secondary">{{ row.client_browser_engine || 'Unknown engine' }}</p>
-                </td>
-                <td>
-                  <p class="cell-primary">{{ row.browser_context_label || 'Detection limited' }}</p>
-                  <p class="cell-secondary">{{ row.private_mode_confidence || 'unknown confidence' }}</p>
-                </td>
-                <td>{{ row.device_type || '-' }}</td>
-                <td>{{ row.ip_address || '-' }}</td>
-                <td class="views-cell">{{ formatNumber(row.page_view_count) }}</td>
-                <td class="last-seen-cell">{{ formatLastSeen(row.last_seen_at) }}</td>
-              </tr>
-
-              <tr v-if="!store.items.length">
-                <td colspan="7" class="empty-cell">No visitor data yet. Open the landing page to generate tracking data.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="pager-bar">
-          <p>Page {{ store.page }} of {{ store.lastPage }}</p>
-          <div class="pagination">
-            <button type="button" class="pagination-arrow" :disabled="store.page <= 1" @click="goToPage(store.page - 1)">‹</button>
-            <button
-              v-for="p in visiblePages"
-              :key="p"
-              :class="{ active: Number(p) === Number(store.page), disabled: p === '...' }"
-              :disabled="p === '...'"
-              type="button"
-              @click="goToPage(p)"
-            >
-              {{ p }}
-            </button>
-            <button type="button" class="pagination-arrow" :disabled="store.page >= store.lastPage" @click="goToPage(store.page + 1)">›</button>
-          </div>
-        </div>
-      </FitnezCard>
-    </div>
     </template>
   </WorkspaceLayout>
 </template>
@@ -223,7 +268,7 @@ function formatLastSeen(value?: string | null) {
 
 .pager-bar {
   align-items: center;
-  border-top: 1px solid rgba(0, 0, 0, 0.10);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: space-between;
   padding: 0.9rem 1.25rem;

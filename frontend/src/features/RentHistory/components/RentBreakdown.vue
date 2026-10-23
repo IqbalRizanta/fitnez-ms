@@ -21,15 +21,21 @@ function currency(value?: string | number | null) {
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <div class="mentoring-stat">
         <span class="mentoring-stat-label">Mentoring Income</span>
-        <span class="mentoring-stat-value accent-purple">{{ currency(breakdown.mentoring_income) }}</span>
+        <span class="mentoring-stat-value accent-purple">{{
+          currency(breakdown.mentoring_income)
+        }}</span>
       </div>
       <div class="mentoring-stat">
         <span class="mentoring-stat-label">Session Income</span>
-        <span class="mentoring-stat-value accent-blue">{{ currency(breakdown.session_income) }}</span>
+        <span class="mentoring-stat-value accent-blue">{{
+          currency(breakdown.session_income)
+        }}</span>
       </div>
       <div class="mentoring-stat">
         <span class="mentoring-stat-label">This Month</span>
-        <span class="mentoring-stat-value accent-green">{{ currency(breakdown.this_month_income) }}</span>
+        <span class="mentoring-stat-value accent-green">{{
+          currency(breakdown.this_month_income)
+        }}</span>
       </div>
       <div class="mentoring-stat">
         <span class="mentoring-stat-label">Total Income</span>
@@ -63,8 +69,16 @@ function currency(value?: string | number | null) {
   font-size: 1.35rem;
   font-weight: 900;
 }
-.accent-purple { color: #9333ea; }
-.accent-blue { color: #0284c7; }
-.accent-green { color: #16a34a; }
-.accent-dark { color: #111827; }
+.accent-purple {
+  color: #9333ea;
+}
+.accent-blue {
+  color: #0284c7;
+}
+.accent-green {
+  color: #16a34a;
+}
+.accent-dark {
+  color: #111827;
+}
 </style>

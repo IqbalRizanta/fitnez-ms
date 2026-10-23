@@ -40,4 +40,15 @@ return [
         'private_key' => env('VAPID_PRIVATE_KEY'),
     ],
 
+    'jwt' => [
+        'secret' => env('JWT_SECRET'),
+        'ttl_minutes' => (int) env('JWT_TTL_MINUTES', 60 * 24 * 7),
+        'ttl_seconds' => (int) env('JWT_TTL_SECONDS', 60 * 60 * 24 * 7),
+    ],
+
+    'socketio' => [
+        'url' => env('SOCKETIO_INTERNAL_URL', 'http://socketio:6001'),
+        'secret' => env('SOCKETIO_INTERNAL_SECRET', env('JWT_SECRET', 'fitnez-local-jwt-secret')),
+    ],
+
 ];

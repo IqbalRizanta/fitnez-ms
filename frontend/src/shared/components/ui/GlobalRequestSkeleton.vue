@@ -17,7 +17,13 @@ const overlayStyle = computed(() => ({
 
 <template>
   <Transition name="loader-fade">
-    <div v-if="loading.visible" class="global-loader" :style="overlayStyle" aria-live="polite" aria-busy="true">
+    <div
+      v-if="loading.visible"
+      class="global-loader"
+      :style="overlayStyle"
+      aria-live="polite"
+      aria-busy="true"
+    >
       <div class="global-loader__backdrop"></div>
       <div class="global-loader__panel">
         <div class="global-loader__bar shimmer-block global-loader__brand"></div>
@@ -178,8 +184,12 @@ const overlayStyle = computed(() => ({
 }
 
 .shimmer-block {
-  background:
-    linear-gradient(110deg, rgba(226, 232, 240, 0.9) 8%, rgba(255, 255, 255, 0.98) 18%, rgba(226, 232, 240, 0.9) 33%);
+  background: linear-gradient(
+    110deg,
+    rgba(226, 232, 240, 0.9) 8%,
+    rgba(255, 255, 255, 0.98) 18%,
+    rgba(226, 232, 240, 0.9) 33%
+  );
   background-size: 220% 100%;
   animation: shimmer var(--loader-shimmer-ms) linear infinite;
 }
@@ -201,7 +211,8 @@ const overlayStyle = computed(() => ({
 }
 
 @keyframes loader-pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.5;
     transform: scale(0.95);
   }

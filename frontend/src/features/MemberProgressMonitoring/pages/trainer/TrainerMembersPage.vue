@@ -18,7 +18,7 @@ const currentPlan = computed(() => {
   const plans = store.selected.workout_plans
   const latest = plans[0]
   const total = plans.length
-  const completed = plans.filter(p => p.completed).length
+  const completed = plans.filter((p) => p.completed).length
   const pct = total > 0 ? Math.min(100, Math.round((completed / total) * 100)) : 0
   return {
     title: latest.name,
@@ -27,16 +27,18 @@ const currentPlan = computed(() => {
     status: latest.completed ? 'completed' : 'pending',
     completedCount: completed,
     totalCount: total,
-    percentage: pct
+    percentage: pct,
   }
 })
 
 const recentSessions = computed(() => {
   const plans = store.selected?.workout_plans || []
-  const completedWorkouts = plans.filter(p => p.completed)
-  return completedWorkouts.slice(0, 3).map(p => ({
+  const completedWorkouts = plans.filter((p) => p.completed)
+  return completedWorkouts.slice(0, 3).map((p) => ({
     name: p.name || 'Workout Session',
-    date: p.date ? new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Recent'
+    date: p.date
+      ? new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      : 'Recent',
   }))
 })
 
@@ -45,19 +47,22 @@ const nutritionStats = computed(() => {
   const nutrition = store.selected?.nutrition
 
   // Get target calories
-  const targetCal = Number(mealPlan?.target_kal || mealPlan?.daily_limit || nutrition?.target_calories || 2000)
+  const targetCal = Number(
+    mealPlan?.target_kal || mealPlan?.daily_limit || nutrition?.target_calories || 2000,
+  )
 
-  // Get assigned calories (today's eaten calories from food logs!)
-  const todayStr = new Date().toISOString().split('T')[0]
+  // Get assigned calories (today's eaten calories from food logs using local date)
+  const now = new Date()
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   const foodLogs = store.selected?.food_logs || []
-  
+
   // Sum calories of food logs for today
   const assignedCal = foodLogs
-    .filter(log => log.logged_date && log.logged_date.startsWith(todayStr))
+    .filter((log) => log.logged_date && log.logged_date.startsWith(todayStr))
     .reduce((sum, log) => sum + Number(log.calories || 0), 0)
 
   const calPct = targetCal > 0 ? Math.min(100, Math.round((assignedCal / targetCal) * 100)) : 0
-  const calOffset = 276 - (276 * calPct / 100)
+  const calOffset = 276 - (276 * calPct) / 100
 
   // BMR, TDEE
   const bmr = Number(mealPlan?.bmr || nutrition?.bmr || 0)
@@ -69,7 +74,7 @@ const nutritionStats = computed(() => {
     calPct,
     calOffset,
     bmr,
-    tdee
+    tdee,
   }
 })
 
@@ -102,10 +107,7 @@ function getAge(birthDate?: string | null) {
 }
 
 async function refreshData() {
-  await Promise.all([
-    store.loadSummary(true),
-    store.loadMembers(true)
-  ])
+  await Promise.all([store.loadSummary(true), store.loadMembers(true)])
   if (store.selected?.member?.id) {
     await store.loadDetail(store.selected.member.id, true)
   }
@@ -127,7 +129,6 @@ useAutoRefresh(refreshData, 8000)
     :sidebar-items="trainerSidebarItems"
   >
     <div class="trainer-members-page">
-      
       <!-- TOP METRIC CARDS -->
       <section class="metrics-grid">
         <!-- Card 1: Members -->
@@ -136,9 +137,25 @@ useAutoRefresh(refreshData, 8000)
             <div class="icon-wrapper bg-blue-dim text-blue">
               <span class="material-symbols-outlined">group</span>
             </div>
-            <span :class="['trend-badge', (store.summary?.total_members_trend ?? 0) > 0 ? 'bg-green-dim text-green' : (store.summary?.total_members_trend ?? 0) < 0 ? 'bg-red-dim text-red' : 'bg-gray-dim text-gray']">
-              <span class="material-symbols-outlined trend-arrow">{{ (store.summary?.total_members_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.total_members_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-              {{ (store.summary?.total_members_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.total_members_trend ?? 0 }}%
+            <span
+              :class="[
+                'trend-badge',
+                (store.summary?.total_members_trend ?? 0) > 0
+                  ? 'bg-green-dim text-green'
+                  : (store.summary?.total_members_trend ?? 0) < 0
+                    ? 'bg-red-dim text-red'
+                    : 'bg-gray-dim text-gray',
+              ]"
+            >
+              <span class="material-symbols-outlined trend-arrow">{{
+                (store.summary?.total_members_trend ?? 0) > 0
+                  ? 'trending_up'
+                  : (store.summary?.total_members_trend ?? 0) < 0
+                    ? 'trending_down'
+                    : 'trending_flat'
+              }}</span>
+              {{ (store.summary?.total_members_trend ?? 0) > 0 ? '+' : ''
+              }}{{ store.summary?.total_members_trend ?? 0 }}%
             </span>
           </div>
           <div class="card-bottom">
@@ -153,9 +170,25 @@ useAutoRefresh(refreshData, 8000)
             <div class="icon-wrapper bg-purple-dim text-purple">
               <span class="material-symbols-outlined">assignment</span>
             </div>
-            <span :class="['trend-badge', (store.summary?.active_workout_plans_trend ?? 0) > 0 ? 'bg-green-dim text-green' : (store.summary?.active_workout_plans_trend ?? 0) < 0 ? 'bg-red-dim text-red' : 'bg-gray-dim text-gray']">
-              <span class="material-symbols-outlined trend-arrow">{{ (store.summary?.active_workout_plans_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.active_workout_plans_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-              {{ (store.summary?.active_workout_plans_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.active_workout_plans_trend ?? 0 }}%
+            <span
+              :class="[
+                'trend-badge',
+                (store.summary?.active_workout_plans_trend ?? 0) > 0
+                  ? 'bg-green-dim text-green'
+                  : (store.summary?.active_workout_plans_trend ?? 0) < 0
+                    ? 'bg-red-dim text-red'
+                    : 'bg-gray-dim text-gray',
+              ]"
+            >
+              <span class="material-symbols-outlined trend-arrow">{{
+                (store.summary?.active_workout_plans_trend ?? 0) > 0
+                  ? 'trending_up'
+                  : (store.summary?.active_workout_plans_trend ?? 0) < 0
+                    ? 'trending_down'
+                    : 'trending_flat'
+              }}</span>
+              {{ (store.summary?.active_workout_plans_trend ?? 0) > 0 ? '+' : ''
+              }}{{ store.summary?.active_workout_plans_trend ?? 0 }}%
             </span>
           </div>
           <div class="card-bottom">
@@ -170,9 +203,25 @@ useAutoRefresh(refreshData, 8000)
             <div class="icon-wrapper bg-green-dim text-green">
               <span class="material-symbols-outlined">checklist</span>
             </div>
-            <span :class="['trend-badge', (store.summary?.completed_trackings_trend ?? 0) > 0 ? 'bg-green-dim text-green' : (store.summary?.completed_trackings_trend ?? 0) < 0 ? 'bg-red-dim text-red' : 'bg-gray-dim text-gray']">
-              <span class="material-symbols-outlined trend-arrow">{{ (store.summary?.completed_trackings_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.completed_trackings_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-              {{ (store.summary?.completed_trackings_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.completed_trackings_trend ?? 0 }}%
+            <span
+              :class="[
+                'trend-badge',
+                (store.summary?.completed_trackings_trend ?? 0) > 0
+                  ? 'bg-green-dim text-green'
+                  : (store.summary?.completed_trackings_trend ?? 0) < 0
+                    ? 'bg-red-dim text-red'
+                    : 'bg-gray-dim text-gray',
+              ]"
+            >
+              <span class="material-symbols-outlined trend-arrow">{{
+                (store.summary?.completed_trackings_trend ?? 0) > 0
+                  ? 'trending_up'
+                  : (store.summary?.completed_trackings_trend ?? 0) < 0
+                    ? 'trending_down'
+                    : 'trending_flat'
+              }}</span>
+              {{ (store.summary?.completed_trackings_trend ?? 0) > 0 ? '+' : ''
+              }}{{ store.summary?.completed_trackings_trend ?? 0 }}%
             </span>
           </div>
           <div class="card-bottom">
@@ -187,9 +236,25 @@ useAutoRefresh(refreshData, 8000)
             <div class="icon-wrapper bg-orange-dim text-orange">
               <span class="material-symbols-outlined">restaurant</span>
             </div>
-            <span :class="['trend-badge', (store.summary?.meal_plans_trend ?? 0) > 0 ? 'bg-green-dim text-green' : (store.summary?.meal_plans_trend ?? 0) < 0 ? 'bg-red-dim text-red' : 'bg-gray-dim text-gray']">
-              <span class="material-symbols-outlined trend-arrow">{{ (store.summary?.meal_plans_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.meal_plans_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-              {{ (store.summary?.meal_plans_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.meal_plans_trend ?? 0 }}%
+            <span
+              :class="[
+                'trend-badge',
+                (store.summary?.meal_plans_trend ?? 0) > 0
+                  ? 'bg-green-dim text-green'
+                  : (store.summary?.meal_plans_trend ?? 0) < 0
+                    ? 'bg-red-dim text-red'
+                    : 'bg-gray-dim text-gray',
+              ]"
+            >
+              <span class="material-symbols-outlined trend-arrow">{{
+                (store.summary?.meal_plans_trend ?? 0) > 0
+                  ? 'trending_up'
+                  : (store.summary?.meal_plans_trend ?? 0) < 0
+                    ? 'trending_down'
+                    : 'trending_flat'
+              }}</span>
+              {{ (store.summary?.meal_plans_trend ?? 0) > 0 ? '+' : ''
+              }}{{ store.summary?.meal_plans_trend ?? 0 }}%
             </span>
           </div>
           <div class="card-bottom">
@@ -201,7 +266,6 @@ useAutoRefresh(refreshData, 8000)
 
       <!-- MAIN SPLIT WORKSPACE -->
       <div class="split-layout">
-        
         <!-- LEFT COLUMN: MEMBER LIST -->
         <div class="left-panel">
           <div class="panel-header">
@@ -211,7 +275,7 @@ useAutoRefresh(refreshData, 8000)
               <input
                 type="text"
                 class="search-input"
-                style="padding-left: 2.75rem !important;"
+                style="padding-left: 2.75rem !important"
                 placeholder="Search members..."
                 @input="store.setSearch(($event.target as HTMLInputElement).value)"
               />
@@ -219,13 +283,20 @@ useAutoRefresh(refreshData, 8000)
           </div>
 
           <div class="member-list-scroller">
-            <SkeletonList v-if="store.loadingMembers && !store.members.length" :rows="8" :avatar="true" />
+            <SkeletonList
+              v-if="store.loadingMembers && !store.members.length"
+              :rows="8"
+              :avatar="true"
+            />
 
             <button
               v-for="member in store.members"
               :key="member.id"
               type="button"
-              :class="['member-row-btn', { 'row-btn-active': store.selected?.member.id === member.id }]"
+              :class="[
+                'member-row-btn',
+                { 'row-btn-active': store.selected?.member.id === member.id },
+              ]"
               @click="store.loadDetail(member.id)"
             >
               <div class="avatar-ring">
@@ -234,7 +305,10 @@ useAutoRefresh(refreshData, 8000)
               </div>
               <div class="member-row-copy">
                 <span class="member-name">{{ member.full_name }}</span>
-                <span class="member-sub">{{ member.workout_plans_count || 0 }} plans - {{ member.workout_trackings_count || 0 }} logs</span>
+                <span class="member-sub"
+                  >{{ member.workout_plans_count || 0 }} plans -
+                  {{ member.workout_trackings_count || 0 }} logs</span
+                >
               </div>
               <span class="material-symbols-outlined chevron-icon">chevron_right</span>
             </button>
@@ -249,11 +323,7 @@ useAutoRefresh(refreshData, 8000)
           <div class="pager-footer">
             <span class="pager-text">Page {{ store.page }} of {{ store.lastPage }}</span>
             <div class="pager-buttons">
-              <button
-                class="pager-btn"
-                :disabled="store.page <= 1"
-                @click="store.previousPage"
-              >
+              <button class="pager-btn" :disabled="store.page <= 1" @click="store.previousPage">
                 Previous
               </button>
               <button
@@ -275,26 +345,39 @@ useAutoRefresh(refreshData, 8000)
           </div>
 
           <div v-else-if="store.selected" class="detail-content">
-            
             <!-- PROFILE HEADER -->
             <div class="detail-hero-card">
               <div class="avatar-ring-large">
-                <div class="avatar-letter-large">{{ store.selected.member.full_name?.charAt(0) || 'M' }}</div>
+                <div class="avatar-letter-large">
+                  {{ store.selected.member.full_name?.charAt(0) || 'M' }}
+                </div>
                 <span class="online-indicator-large"></span>
               </div>
               <div class="hero-text-block">
                 <h2>{{ store.selected.member.full_name }}</h2>
                 <div class="hero-meta-row">
-                  <span class="meta-item"><span class="material-symbols-outlined">mail</span> {{ store.selected.member.email }}</span>
+                  <span class="meta-item"
+                    ><span class="material-symbols-outlined">mail</span>
+                    {{ store.selected.member.email }}</span
+                  >
                   <span class="meta-dot" v-if="store.selected.member.phone">-</span>
-                  <span class="meta-item" v-if="store.selected.member.phone"><span class="material-symbols-outlined">call</span> {{ store.selected.member.phone }}</span>
+                  <span class="meta-item" v-if="store.selected.member.phone"
+                    ><span class="material-symbols-outlined">call</span>
+                    {{ store.selected.member.phone }}</span
+                  >
                 </div>
                 <div class="hero-chip-row">
                   <span class="info-chip">Age: {{ getAge(store.selected.member.birth_date) }}</span>
                 </div>
               </div>
               <div class="hero-actions">
-                <button type="button" class="btn-secondary" @click="router.push('/trainer/chat?userId=' + store.selected.member.id)">Message</button>
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  @click="router.push('/trainer/chat?userId=' + store.selected.member.id)"
+                >
+                  Message
+                </button>
               </div>
             </div>
 
@@ -312,7 +395,6 @@ useAutoRefresh(refreshData, 8000)
 
             <!-- TAB PAGES -->
             <div class="tab-page-content">
-              
               <!-- TAB 1: OVERVIEW -->
               <div v-if="activeTab === 'Overview'" class="overview-grid">
                 <!-- Workout Phase Card -->
@@ -321,19 +403,29 @@ useAutoRefresh(refreshData, 8000)
                     <h3>Current Workout Plan</h3>
                     <button class="text-btn" @click="activeTab = 'Workout Plans'">View All</button>
                   </div>
-                  
+
                   <div v-if="currentPlan" class="progress-block">
                     <div class="progress-meta">
                       <div>
                         <h4>{{ currentPlan.title }}</h4>
                         <p v-if="currentPlan.date">{{ formatDate(currentPlan.date) }}</p>
                       </div>
-                      <span :class="statusClass(currentPlan.status)">{{ currentPlan.status || 'Active' }}</span>
+                      <span :class="statusClass(currentPlan.status)">{{
+                        currentPlan.status || 'Active'
+                      }}</span>
                     </div>
                     <div class="progress-bar-container">
-                      <div class="progress-fill" :style="{ width: currentPlan.percentage + '%' }"></div>
+                      <div
+                        class="progress-fill"
+                        :style="{ width: currentPlan.percentage + '%' }"
+                      ></div>
                     </div>
-                    <p class="progress-percentage-label">{{ currentPlan.percentage }}% Completed ({{ currentPlan.completedCount }}/{{ currentPlan.totalCount }} exercises)</p>
+                    <p class="progress-percentage-label">
+                      {{ currentPlan.percentage }}% Completed ({{ currentPlan.completedCount }}/{{
+                        currentPlan.totalCount
+                      }}
+                      exercises)
+                    </p>
                   </div>
                   <div v-else class="empty-placeholder">
                     <p>No active workout plan</p>
@@ -341,7 +433,11 @@ useAutoRefresh(refreshData, 8000)
 
                   <div class="recent-sessions-block">
                     <h5>Recent Sessions</h5>
-                    <div v-for="session in recentSessions" :key="session.name" class="session-log-row">
+                    <div
+                      v-for="session in recentSessions"
+                      :key="session.name"
+                      class="session-log-row"
+                    >
                       <span class="session-label">
                         <span class="material-symbols-outlined check-icon">check_circle</span>
                         {{ session.name }}
@@ -358,26 +454,59 @@ useAutoRefresh(refreshData, 8000)
                 <div class="inner-detail-card">
                   <div class="inner-card-head">
                     <h3>Nutrition Goals</h3>
-                    <button class="text-btn" @click="activeTab = 'Nutrition & Meals'">View Detail</button>
+                    <button class="text-btn" @click="activeTab = 'Nutrition & Meals'">
+                      View Detail
+                    </button>
                   </div>
 
                   <div class="nutrition-circular-display">
                     <div class="circle-container">
                       <svg class="circle-svg" viewBox="0 0 100 100">
-                        <circle class="circle-bg" cx="50" cy="50" r="44" stroke-width="8" fill="transparent"></circle>
-                        <circle class="circle-progress" cx="50" cy="50" r="44" stroke-width="8" :stroke-dasharray="276" :stroke-dashoffset="nutritionStats.calOffset" fill="transparent" stroke-linecap="round"></circle>
+                        <circle
+                          class="circle-bg"
+                          cx="50"
+                          cy="50"
+                          r="44"
+                          stroke-width="8"
+                          fill="transparent"
+                        ></circle>
+                        <circle
+                          class="circle-progress"
+                          cx="50"
+                          cy="50"
+                          r="44"
+                          stroke-width="8"
+                          :stroke-dasharray="276"
+                          :stroke-dashoffset="nutritionStats.calOffset"
+                          fill="transparent"
+                          stroke-linecap="round"
+                        ></circle>
                       </svg>
                       <div class="circle-center-text">
-                        <strong style="font-size: 1.6rem;">{{ nutritionStats.calPct }}%</strong>
-                        <span class="text-dim" style="font-size: 0.6rem; text-transform: uppercase;">eaten today</span>
+                        <strong style="font-size: 1.6rem">{{ nutritionStats.calPct }}%</strong>
+                        <span class="text-dim" style="font-size: 0.6rem; text-transform: uppercase"
+                          >eaten today</span
+                        >
                       </div>
                     </div>
                   </div>
 
-                  <div class="nutrition-details-list" style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; padding: 0 0.5rem;">
+                  <div
+                    class="nutrition-details-list"
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      gap: 0.75rem;
+                      margin-top: 1rem;
+                      padding: 0 0.5rem;
+                    "
+                  >
                     <div class="nutrition-details-row">
                       <span class="text-dim">Today's Calories</span>
-                      <strong class="text-white">{{ nutritionStats.assignedCal }} / {{ nutritionStats.targetCal }} kcal</strong>
+                      <strong class="text-white"
+                        >{{ nutritionStats.assignedCal }} /
+                        {{ nutritionStats.targetCal }} kcal</strong
+                      >
                     </div>
                     <div class="nutrition-details-row">
                       <span class="text-dim">BMR Target</span>
@@ -417,7 +546,10 @@ useAutoRefresh(refreshData, 8000)
                           <td>
                             <span class="status-badge status-blue">{{ plan.category }}</span>
                           </td>
-                          <td>{{ formatDate(plan.date) }} <span v-if="plan.day">({{ plan.day }})</span></td>
+                          <td>
+                            {{ formatDate(plan.date) }}
+                            <span v-if="plan.day">({{ plan.day }})</span>
+                          </td>
                           <td>
                             <div class="exercise-mini-log">
                               <strong>{{ plan.set }} sets × {{ plan.reps }} reps</strong>
@@ -426,7 +558,12 @@ useAutoRefresh(refreshData, 8000)
                             </div>
                           </td>
                           <td>
-                            <span :class="['status-badge', plan.completed ? 'status-green' : 'status-orange']">
+                            <span
+                              :class="[
+                                'status-badge',
+                                plan.completed ? 'status-green' : 'status-orange',
+                              ]"
+                            >
                               {{ plan.completed ? 'Completed' : 'Pending' }}
                             </span>
                           </td>
@@ -447,18 +584,39 @@ useAutoRefresh(refreshData, 8000)
                     <h3>Nutrition Calculator Targets</h3>
                   </div>
 
-                  <div v-if="store.selected.meal_plan || store.selected.nutrition" class="calculator-values-grid">
+                  <div
+                    v-if="store.selected.meal_plan || store.selected.nutrition"
+                    class="calculator-values-grid"
+                  >
                     <div class="calc-tile">
                       <span>BMR (Basal Metabolic Rate)</span>
-                      <strong>{{ store.selected.meal_plan?.bmr || store.selected.nutrition?.bmr || '-' }} kcal</strong>
+                      <strong
+                        >{{
+                          store.selected.meal_plan?.bmr || store.selected.nutrition?.bmr || '-'
+                        }}
+                        kcal</strong
+                      >
                     </div>
                     <div class="calc-tile">
                       <span>TDEE (Daily Energy Estimate)</span>
-                      <strong>{{ store.selected.meal_plan?.tdee || store.selected.nutrition?.tdee || '-' }} kcal</strong>
+                      <strong
+                        >{{
+                          store.selected.meal_plan?.tdee || store.selected.nutrition?.tdee || '-'
+                        }}
+                        kcal</strong
+                      >
                     </div>
                     <div class="calc-tile highlight-blue">
                       <span>Target Calorie Intake</span>
-                      <strong>{{ store.selected.meal_plan?.target_kal || store.selected.meal_plan?.daily_limit || store.selected.nutrition?.target_calories || '-' }} kcal</strong>
+                      <strong
+                        >{{
+                          store.selected.meal_plan?.target_kal ||
+                          store.selected.meal_plan?.daily_limit ||
+                          store.selected.nutrition?.target_calories ||
+                          '-'
+                        }}
+                        kcal</strong
+                      >
                     </div>
                   </div>
                   <div v-else class="empty-placeholder">
@@ -483,8 +641,12 @@ useAutoRefresh(refreshData, 8000)
                       <tbody>
                         <tr v-for="log in store.selected.food_logs" :key="log.id">
                           <td>{{ formatDate(log.logged_date) }}</td>
-                          <td><strong class="text-white">{{ log.food_name }}</strong></td>
-                          <td class="text-orange" style="font-weight: 800;">{{ log.calories }} kcal</td>
+                          <td>
+                            <strong class="text-white">{{ log.food_name }}</strong>
+                          </td>
+                          <td class="text-orange" style="font-weight: 800">
+                            {{ log.calories }} kcal
+                          </td>
                         </tr>
                         <tr v-if="!store.selected.food_logs?.length">
                           <td colspan="3" class="empty-cell">No food logs recorded yet.</td>
@@ -501,7 +663,7 @@ useAutoRefresh(refreshData, 8000)
                   <div class="inner-card-head mb-4">
                     <h3>Workout Progress Summary</h3>
                   </div>
-                  
+
                   <div class="progress-stats-grid">
                     <div class="stat-tile">
                       <span>Total Scheduled Exercises</span>
@@ -509,14 +671,22 @@ useAutoRefresh(refreshData, 8000)
                     </div>
                     <div class="stat-tile highlight-green">
                       <span>Completed Exercises</span>
-                      <strong>{{ store.selected.workout_plans.filter(p => p.completed).length }}</strong>
+                      <strong>{{
+                        store.selected.workout_plans.filter((p) => p.completed).length
+                      }}</strong>
                     </div>
                     <div class="stat-tile highlight-blue">
                       <span>Completion Rate</span>
                       <strong>
-                        {{ store.selected.workout_plans.length > 0 
-                          ? Math.round((store.selected.workout_plans.filter(p => p.completed).length / store.selected.workout_plans.length) * 100) 
-                          : 0 }}%
+                        {{
+                          store.selected.workout_plans.length > 0
+                            ? Math.round(
+                                (store.selected.workout_plans.filter((p) => p.completed).length /
+                                  store.selected.workout_plans.length) *
+                                  100,
+                              )
+                            : 0
+                        }}%
                       </strong>
                     </div>
                   </div>
@@ -539,14 +709,26 @@ useAutoRefresh(refreshData, 8000)
                         </tr>
                       </thead>
                       <tbody>
-                        <tr v-for="plan in store.selected.workout_plans.filter(p => p.completed)" :key="plan.id">
-                          <td>{{ formatDate(plan.date) }} <span v-if="plan.day" class="text-dim">({{ plan.day }})</span></td>
-                          <td><strong class="text-white">{{ plan.name }}</strong></td>
-                          <td><span class="status-badge status-blue">{{ plan.category }}</span></td>
+                        <tr
+                          v-for="plan in store.selected.workout_plans.filter((p) => p.completed)"
+                          :key="plan.id"
+                        >
+                          <td>
+                            {{ formatDate(plan.date) }}
+                            <span v-if="plan.day" class="text-dim">({{ plan.day }})</span>
+                          </td>
+                          <td>
+                            <strong class="text-white">{{ plan.name }}</strong>
+                          </td>
+                          <td>
+                            <span class="status-badge status-blue">{{ plan.category }}</span>
+                          </td>
                           <td>
                             <div class="exercise-mini-log">
                               <strong>{{ plan.set }} sets × {{ plan.reps }} reps</strong>
-                              <span v-if="plan.weight > 0" class="text-dim">@ {{ plan.weight }} kg</span>
+                              <span v-if="plan.weight > 0" class="text-dim"
+                                >@ {{ plan.weight }} kg</span
+                              >
                             </div>
                           </td>
                           <td>
@@ -554,25 +736,28 @@ useAutoRefresh(refreshData, 8000)
                             <span v-else class="text-dim">-</span>
                           </td>
                         </tr>
-                        <tr v-if="!store.selected.workout_plans.filter(p => p.completed).length">
-                          <td colspan="5" class="empty-cell">No completed workouts recorded yet.</td>
+                        <tr v-if="!store.selected.workout_plans.filter((p) => p.completed).length">
+                          <td colspan="5" class="empty-cell">
+                            No completed workouts recorded yet.
+                          </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
 
           <div v-else class="detail-empty-state">
             <span class="material-symbols-outlined large-empty-icon">account_box</span>
             <h3>Choose a member</h3>
-            <p>Member fitness details and monitoring charts will appear here after a member is selected.</p>
+            <p>
+              Member fitness details and monitoring charts will appear here after a member is
+              selected.
+            </p>
           </div>
         </div>
-
       </div>
     </div>
   </WorkspaceLayout>
@@ -589,7 +774,11 @@ useAutoRefresh(refreshData, 8000)
   font-feature-settings: 'liga';
   font-size: 1.25rem;
   font-style: normal;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   font-weight: normal;
   letter-spacing: normal;
   line-height: 1;
@@ -624,7 +813,7 @@ useAutoRefresh(refreshData, 8000)
   flex-direction: column;
   justify-content: space-between;
   min-height: 8.5rem;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
   transition: all 0.2s ease;
 }
 
@@ -652,23 +841,47 @@ useAutoRefresh(refreshData, 8000)
   font-size: 1.25rem;
 }
 
-.bg-blue-dim { background-color: rgba(59, 130, 246, 0.1); }
-.text-blue { color: #3b82f6; }
+.bg-blue-dim {
+  background-color: rgba(59, 130, 246, 0.1);
+}
+.text-blue {
+  color: #3b82f6;
+}
 
-.bg-purple-dim { background-color: rgba(139, 92, 246, 0.1); }
-.text-purple { color: #8b5cf6; }
+.bg-purple-dim {
+  background-color: rgba(139, 92, 246, 0.1);
+}
+.text-purple {
+  color: #8b5cf6;
+}
 
-.bg-green-dim { background-color: rgba(16, 185, 129, 0.1); }
-.text-green { color: #10b981; }
+.bg-green-dim {
+  background-color: rgba(16, 185, 129, 0.1);
+}
+.text-green {
+  color: #10b981;
+}
 
-.bg-red-dim { background-color: rgba(239, 68, 68, 0.1); }
-.text-red { color: #ef4444; }
+.bg-red-dim {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+.text-red {
+  color: #ef4444;
+}
 
-.bg-gray-dim { background-color: rgba(148, 163, 184, 0.1); }
-.text-gray { color: #94a3b8; }
+.bg-gray-dim {
+  background-color: rgba(148, 163, 184, 0.1);
+}
+.text-gray {
+  color: #94a3b8;
+}
 
-.bg-orange-dim { background-color: rgba(245, 158, 11, 0.1); }
-.text-orange { color: #f59e0b; }
+.bg-orange-dim {
+  background-color: rgba(245, 158, 11, 0.1);
+}
+.text-orange {
+  color: #f59e0b;
+}
 
 .trend-badge {
   display: inline-flex;
@@ -779,8 +992,13 @@ useAutoRefresh(refreshData, 8000)
 }
 
 /* SCROLLBAR HIDE */
-.member-list-scroller::-webkit-scrollbar { display: none; }
-.member-list-scroller { -ms-overflow-style: none; scrollbar-width: none; }
+.member-list-scroller::-webkit-scrollbar {
+  display: none;
+}
+.member-list-scroller {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
 .member-row-btn {
   display: flex;
@@ -1139,8 +1357,13 @@ useAutoRefresh(refreshData, 8000)
   gap: 1.5rem;
 }
 
-.tabs-nav-bar::-webkit-scrollbar { display: none; }
-.tabs-nav-bar { -ms-overflow-style: none; scrollbar-width: none; }
+.tabs-nav-bar::-webkit-scrollbar {
+  display: none;
+}
+.tabs-nav-bar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
 .tab-link-btn {
   background: transparent;
@@ -1262,10 +1485,26 @@ useAutoRefresh(refreshData, 8000)
   display: inline-flex;
 }
 
-.status-green { background-color: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
-.status-orange { background-color: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
-.status-red { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
-.status-blue { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); }
+.status-green {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+.status-orange {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+.status-red {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+.status-blue {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
 
 .progress-bar-container {
   width: 100%;
@@ -1430,9 +1669,15 @@ useAutoRefresh(refreshData, 8000)
   border-radius: 999px;
 }
 
-.bg-blue { background-color: #3b82f6; }
-.bg-orange { background-color: #f59e0b; }
-.bg-purple { background-color: #8b5cf6; }
+.bg-blue {
+  background-color: #3b82f6;
+}
+.bg-orange {
+  background-color: #f59e0b;
+}
+.bg-purple {
+  background-color: #8b5cf6;
+}
 
 /* TABLES COMMON DESIGN */
 .table-wrapper {
@@ -1588,11 +1833,21 @@ useAutoRefresh(refreshData, 8000)
   color: #3b82f6 !important;
 }
 
-.text-white { color: #ffffff; }
-.text-dim { color: #848e9c; }
-.mt-1 { margin-top: 0.25rem; }
-.mb-4 { margin-bottom: 1rem; }
-.mb-6 { margin-bottom: 1.5rem; }
+.text-white {
+  color: #ffffff;
+}
+.text-dim {
+  color: #848e9c;
+}
+.mt-1 {
+  margin-top: 0.25rem;
+}
+.mb-4 {
+  margin-bottom: 1rem;
+}
+.mb-6 {
+  margin-bottom: 1.5rem;
+}
 
 /* Light workspace override to match the rest of the trainer/admin pages. */
 .trainer-members-page {

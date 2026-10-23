@@ -26,7 +26,6 @@ let countryChartInstance: Chart | null = null
 let cityChartInstance: Chart | null = null
 
 const visitsData = ref<LandingVisit[]>([])
-const ipCache = ref<Record<string, { country: string; city: string }>>({})
 const ANALYTICS_VISIT_SAMPLE_SIZE = 100
 
 onMounted(async () => {
@@ -35,61 +34,8 @@ onMounted(async () => {
     // Backend caps per_page at 100, so keep chart sampling within that limit.
     const res = await landingVisitApi.list({ per_page: ANALYTICS_VISIT_SAMPLE_SIZE })
     visitsData.value = res.data.data || []
-    
-    // Resolve unique IPs geolocation asynchronously
-    const uniqueIps = Array.from(new Set(visitsData.value.map(v => v.ip_address).filter(Boolean))) as string[]
-    
-    await Promise.all(
-      uniqueIps.map(async (ip) => {
-        let cleanIp = ip.trim()
-        if (cleanIp.startsWith('::ffff:')) {
-          cleanIp = cleanIp.substring(7)
-        }
-        
-        // Skip API request for local/private IPs and static map IPs
-        const isLocal = cleanIp === '127.0.0.1' || 
-                        cleanIp === '::1' || 
-                        cleanIp === 'localhost' || 
-                        cleanIp.startsWith('172.') || 
-                        cleanIp.startsWith('192.168.') || 
-                        cleanIp.startsWith('10.')
-                        
-        const staticIpMap: Record<string, { country: string; city: string }> = {
-          '182.253.0.1': { country: 'Indonesia', city: 'Jakarta' },
-          '202.130.96.1': { country: 'Indonesia', city: 'Jakarta' },
-          '111.95.0.1': { country: 'Indonesia', city: 'Jakarta' },
-          '8.8.8.8': { country: 'United States', city: 'Mountain View' },
-          '45.32.0.1': { country: 'Singapore', city: 'Singapore City' },
-          '118.189.0.1': { country: 'Singapore', city: 'Singapore City' },
-          '210.140.0.1': { country: 'Japan', city: 'Tokyo' },
-          '195.154.0.1': { country: 'France', city: 'Paris' },
-          '82.165.0.1': { country: 'Germany', city: 'Berlin' },
-          '1.1.1.1': { country: 'Australia', city: 'Sydney' }
-        }
-        
-        if (isLocal || staticIpMap[cleanIp]) {
-          return // will fall back to static logic synchronously
-        }
-        
-        // Try live api lookup for other public IPs
-        try {
-          const apiRes = await fetch(`https://ipapi.co/${cleanIp}/json/`)
-          if (apiRes.ok) {
-            const geo = await apiRes.json()
-            if (geo.country_name && geo.city) {
-              ipCache.value[cleanIp] = {
-                country: geo.country_name,
-                city: geo.city
-              }
-            }
-          }
-        } catch (err) {
-          console.warn(`Failed to resolve geo for ${cleanIp}`, err)
-        }
-      })
-    )
   })
-  
+
   // Render charts after loading is finished and canvas elements are in the DOM
   await nextTick()
   renderCharts(visitsData.value)
@@ -101,86 +47,58 @@ onBeforeUnmount(() => {
   if (cityChartInstance) cityChartInstance.destroy()
 })
 
-// Deterministic IP to Location mapping function
-function getIPLocation(ip?: string | null): { country: string; city: string } {
-  if (!ip) {
-    return { country: 'Unknown', city: 'Unknown' }
-  }
-  
-  // Clean IP
-  let cleanIp = ip.trim()
-  if (cleanIp.startsWith('::ffff:')) {
-    cleanIp = cleanIp.substring(7)
-  }
+const staticIpMap: Record<string, { country: string; city: string }> = {
+  '182.253.0.1': { country: 'Indonesia', city: 'Jakarta' },
+  '202.130.96.1': { country: 'Indonesia', city: 'Jakarta' },
+  '111.95.0.1': { country: 'Indonesia', city: 'Jakarta' },
+  '8.8.8.8': { country: 'United States', city: 'Mountain View' },
+  '45.32.0.1': { country: 'Singapore', city: 'Singapore City' },
+  '118.189.0.1': { country: 'Singapore', city: 'Singapore City' },
+  '210.140.0.1': { country: 'Japan', city: 'Tokyo' },
+  '195.154.0.1': { country: 'France', city: 'Paris' },
+  '82.165.0.1': { country: 'Germany', city: 'Berlin' },
+  '1.1.1.1': { country: 'Australia', city: 'Sydney' },
+}
 
-  // 1. Check reactive cache first
-  if (ipCache.value[cleanIp]) {
-    return ipCache.value[cleanIp]
-  }
-
-  // 2. Check local/private subnets
-  if (
-    cleanIp === '127.0.0.1' || 
-    cleanIp === '::1' || 
-    cleanIp === 'localhost' || 
-    cleanIp.startsWith('172.') || 
-    cleanIp.startsWith('192.168.') || 
-    cleanIp.startsWith('10.')
-  ) {
-    return { country: 'Indonesia', city: 'Jakarta' }
-  }
-
-  // 3. Check hardcoded dictionary for seed/public IPs
-  const staticIpMap: Record<string, { country: string; city: string }> = {
-    '182.253.0.1': { country: 'Indonesia', city: 'Jakarta' },
-    '202.130.96.1': { country: 'Indonesia', city: 'Jakarta' },
-    '111.95.0.1': { country: 'Indonesia', city: 'Jakarta' },
-    '8.8.8.8': { country: 'United States', city: 'Mountain View' },
-    '45.32.0.1': { country: 'Singapore', city: 'Singapore City' },
-    '118.189.0.1': { country: 'Singapore', city: 'Singapore City' },
-    '210.140.0.1': { country: 'Japan', city: 'Tokyo' },
-    '195.154.0.1': { country: 'France', city: 'Paris' },
-    '82.165.0.1': { country: 'Germany', city: 'Berlin' },
-    '1.1.1.1': { country: 'Australia', city: 'Sydney' }
+function getVisitLocation(visit: LandingVisit): { country: string; city: string } {
+  const ip = visit.ip_address?.trim()
+  if (ip) {
+    const cleanIp = ip.startsWith('::ffff:') ? ip.substring(7) : ip
+    if (
+      cleanIp === '127.0.0.1' ||
+      cleanIp === '::1' ||
+      cleanIp === 'localhost' ||
+      cleanIp.startsWith('172.') ||
+      cleanIp.startsWith('192.168.') ||
+      cleanIp.startsWith('10.')
+    ) {
+      return { country: 'Local Network', city: 'Localhost' }
+    }
+    if (staticIpMap[cleanIp]) {
+      return staticIpMap[cleanIp]
+    }
   }
 
-  if (staticIpMap[cleanIp]) {
-    return staticIpMap[cleanIp]
+  const tz = visit.timezone || ''
+  if (tz.includes('/')) {
+    const [region, rawCity] = tz.split('/')
+    return {
+      country: region || 'Unknown',
+      city: (rawCity || 'Unknown').replace(/_/g, ' '),
+    }
   }
 
-  // 4. Deterministic hash fallback
-  let hash = 0
-  for (let i = 0; i < cleanIp.length; i++) {
-    hash = cleanIp.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  hash = Math.abs(hash)
-
-  const countries = ['Indonesia', 'United States', 'Singapore', 'Japan', 'France', 'Germany', 'Australia']
-  const citiesMap: Record<string, string[]> = {
-    'Indonesia': ['Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Bali'],
-    'United States': ['New York', 'Los Angeles', 'San Francisco', 'Chicago', 'Miami'],
-    'Singapore': ['Singapore City', 'Changi', 'Jurong', 'Bedok'],
-    'Japan': ['Tokyo', 'Osaka', 'Kyoto', 'Yokohama', 'Nagoya'],
-    'France': ['Paris', 'Marseille', 'Lyon', 'Toulouse'],
-    'Germany': ['Berlin', 'Munich', 'Frankfurt', 'Hamburg'],
-    'Australia': ['Sydney', 'Melbourne', 'Brisbane', 'Perth']
-  }
-
-  const country = countries[hash % countries.length]
-  const cities = citiesMap[country] || ['Unknown']
-  const city = cities[hash % cities.length]
-
-  return { country, city }
+  return { country: 'Unknown', city: 'Unknown' }
 }
 
 const topCountry = computed(() => {
   if (!visitsData.value.length) return 'Unknown'
   const counts: Record<string, number> = {}
-  visitsData.value.forEach(v => {
-    const loc = getIPLocation(v.ip_address)
+  visitsData.value.forEach((v) => {
+    const loc = getVisitLocation(v)
     counts[loc.country] = (counts[loc.country] || 0) + 1
   })
-  
+
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Unknown'
 })
 
@@ -191,53 +109,57 @@ function renderCharts(visits: LandingVisit[]) {
 
   // 1. Line Chart: Trends Over Time
   const visitsByDate: Record<string, number> = {}
-  visits.forEach(v => {
-    const dStr = v.visited_at ? v.visited_at.substring(0, 10) : new Date().toISOString().substring(0, 10)
+  visits.forEach((v) => {
+    const dStr = v.visited_at
+      ? v.visited_at.substring(0, 10)
+      : new Date().toISOString().substring(0, 10)
     visitsByDate[dStr] = (visitsByDate[dStr] || 0) + (v.page_view_count || 1)
   })
 
   const sortedDates = Object.keys(visitsByDate).sort()
-  const trendLabels = sortedDates.map(d => {
+  const trendLabels = sortedDates.map((d) => {
     const dateObj = new Date(d)
     return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   })
-  const trendCounts = sortedDates.map(d => visitsByDate[d])
+  const trendCounts = sortedDates.map((d) => visitsByDate[d])
 
   if (trendCanvas.value) {
     trendChartInstance = new Chart(trendCanvas.value, {
       type: 'line',
       data: {
         labels: trendLabels.length ? trendLabels : ['Today'],
-        datasets: [{
-          label: 'Page Views',
-          data: trendCounts.length ? trendCounts : [0],
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.08)',
-          fill: true,
-          tension: 0.3,
-          borderWidth: 3,
-        }]
+        datasets: [
+          {
+            label: 'Page Views',
+            data: trendCounts.length ? trendCounts : [0],
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 3,
+          },
+        ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { display: false }
+          legend: { display: false },
         },
         scales: {
           y: {
             beginAtZero: true,
-            ticks: { stepSize: 1 }
-          }
-        }
-      }
+            ticks: { stepSize: 1 },
+          },
+        },
+      },
     })
   }
 
   // 2. Doughnut Chart: Countries
   const countriesCount: Record<string, number> = {}
-  visits.forEach(v => {
-    const loc = getIPLocation(v.ip_address)
+  visits.forEach((v) => {
+    const loc = getVisitLocation(v)
     countriesCount[loc.country] = (countriesCount[loc.country] || 0) + (v.page_view_count || 1)
   })
 
@@ -250,10 +172,12 @@ function renderCharts(visits: LandingVisit[]) {
       type: 'doughnut',
       data: {
         labels: countryLabels.length ? countryLabels : ['No Data'],
-        datasets: [{
-          data: countryCounts.length ? countryCounts : [0],
-          backgroundColor: countryLabels.map((_, index) => palette[index % palette.length]),
-        }]
+        datasets: [
+          {
+            data: countryCounts.length ? countryCounts : [0],
+            backgroundColor: countryLabels.map((_, index) => palette[index % palette.length]),
+          },
+        ],
       },
       options: {
         responsive: true,
@@ -264,18 +188,18 @@ function renderCharts(visits: LandingVisit[]) {
             onClick: () => {}, // Disable legend click filtering
             labels: {
               boxWidth: 12,
-              font: { weight: 'bold' }
-            }
-          }
-        }
-      }
+              font: { weight: 'bold' },
+            },
+          },
+        },
+      },
     })
   }
 
   // 3. Horizontal Bar Chart: Cities
   const citiesCount: Record<string, number> = {}
-  visits.forEach(v => {
-    const loc = getIPLocation(v.ip_address)
+  visits.forEach((v) => {
+    const loc = getVisitLocation(v)
     citiesCount[loc.city] = (citiesCount[loc.city] || 0) + (v.page_view_count || 1)
   })
 
@@ -283,35 +207,37 @@ function renderCharts(visits: LandingVisit[]) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 7)
 
-  const cityLabels = sortedCities.map(c => c[0])
-  const cityCounts = sortedCities.map(c => c[1])
+  const cityLabels = sortedCities.map((c) => c[0])
+  const cityCounts = sortedCities.map((c) => c[1])
 
   if (cityCanvas.value) {
     cityChartInstance = new Chart(cityCanvas.value, {
       type: 'bar',
       data: {
         labels: cityLabels.length ? cityLabels : ['No Data'],
-        datasets: [{
-          label: 'Visits',
-          data: cityCounts.length ? cityCounts : [0],
-          backgroundColor: '#3b82f6',
-          borderRadius: 8,
-        }]
+        datasets: [
+          {
+            label: 'Visits',
+            data: cityCounts.length ? cityCounts : [0],
+            backgroundColor: '#3b82f6',
+            borderRadius: 8,
+          },
+        ],
       },
       options: {
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { display: false }
+          legend: { display: false },
         },
         scales: {
           x: {
             beginAtZero: true,
-            ticks: { stepSize: 1 }
-          }
-        }
-      }
+            ticks: { stepSize: 1 },
+          },
+        },
+      },
     })
   }
 }
@@ -337,17 +263,31 @@ function renderCharts(visits: LandingVisit[]) {
       <template v-else>
         <!-- Stats Row -->
         <div class="analytics-grid">
-          <StatCard label="Total Page Views" :value="store.summary?.total_page_views || 0" hint="Aggregated views" />
-          <StatCard label="Unique Today" :value="store.summary?.unique_visitors_today || 0" hint="Daily unique visitors" />
-          <StatCard label="Active Now" :value="store.summary?.active_visitors_now || 0" hint="Within last 60 seconds" />
-          <StatCard label="Top Location" :value="topCountry" hint="By visitor IP mapping" />
+          <StatCard
+            label="Total Page Views"
+            :value="store.summary?.total_page_views || 0"
+            hint="Aggregated views"
+          />
+          <StatCard
+            label="Unique Today"
+            :value="store.summary?.unique_visitors_today || 0"
+            hint="Daily unique visitors"
+          />
+          <StatCard
+            label="Active Now"
+            :value="store.summary?.active_visitors_now || 0"
+            hint="Within last 60 seconds"
+          />
+          <StatCard label="Top Location" :value="topCountry" hint="By visitor IP / timezone" />
         </div>
 
         <!-- Charts Layout Grid -->
         <div class="charts-layout">
           <!-- Trend Graph (Span 8) -->
           <FitnezCard class="span-8">
-            <h3 class="chart-title" style="margin-top: 0; margin-bottom: 1.25rem;">Visitor Trends Over Time</h3>
+            <h3 class="chart-title" style="margin-top: 0; margin-bottom: 1.25rem">
+              Visitor Trends Over Time
+            </h3>
             <div class="chart-container">
               <canvas ref="trendCanvas"></canvas>
             </div>
@@ -355,7 +295,9 @@ function renderCharts(visits: LandingVisit[]) {
 
           <!-- Countries Doughnut (Span 4) -->
           <FitnezCard class="span-4">
-            <h3 class="chart-title" style="margin-top: 0; margin-bottom: 1.25rem;">Visits by Country</h3>
+            <h3 class="chart-title" style="margin-top: 0; margin-bottom: 1.25rem">
+              Visits by Country
+            </h3>
             <div class="chart-container">
               <canvas ref="countryCanvas"></canvas>
             </div>
@@ -363,7 +305,9 @@ function renderCharts(visits: LandingVisit[]) {
 
           <!-- Cities Bar Chart (Span 12) -->
           <FitnezCard class="span-12">
-            <h3 class="chart-title" style="margin-top: 0; margin-bottom: 1.25rem;">Top 7 Cities of Origin</h3>
+            <h3 class="chart-title" style="margin-top: 0; margin-bottom: 1.25rem">
+              Top 7 Cities of Origin
+            </h3>
             <div class="chart-container">
               <canvas ref="cityCanvas"></canvas>
             </div>
@@ -433,8 +377,9 @@ function renderCharts(visits: LandingVisit[]) {
   .analytics-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  
-  .span-4, .span-8 {
+
+  .span-4,
+  .span-8 {
     grid-column: span 12;
   }
 }

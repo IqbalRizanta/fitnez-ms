@@ -13,11 +13,9 @@ export const useBookingStore = defineStore('bookings', () => {
   const lastPage = ref(1)
 
   const pendingPaymentBookings = computed(() =>
-    bookings.value.filter(b => b.status === 'pending_payment')
+    bookings.value.filter((b) => b.status === 'pending_payment'),
   )
-  const activeBookings = computed(() =>
-    bookings.value.filter(b => b.status === 'confirmed')
-  )
+  const activeBookings = computed(() => bookings.value.filter((b) => b.status === 'confirmed'))
 
   async function loadTrainers() {
     trainersLoading.value = true
@@ -81,9 +79,23 @@ export const useBookingStore = defineStore('bookings', () => {
   }
 
   return {
-    trainers, bookings, pendingBookings, loading, trainersLoading, page, lastPage,
-    pendingPaymentBookings, activeBookings,
-    loadTrainers, loadBookings, createBooking, uploadPaymentProof,
-    updateStatus, loadPendingPayments, confirmPayment, rejectPayment, fetchSessionDates,
+    trainers,
+    bookings,
+    pendingBookings,
+    loading,
+    trainersLoading,
+    page,
+    lastPage,
+    pendingPaymentBookings,
+    activeBookings,
+    loadTrainers,
+    loadBookings,
+    createBooking,
+    uploadPaymentProof,
+    updateStatus,
+    loadPendingPayments,
+    confirmPayment,
+    rejectPayment,
+    fetchSessionDates,
   }
 })

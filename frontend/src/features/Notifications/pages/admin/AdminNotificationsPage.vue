@@ -24,7 +24,9 @@
               @click="!isRead(item.id) && markAsRead(item.id)"
             >
               <div class="notification-icon" :class="iconClass(item.type)">
-                <span class="material-symbols-outlined" aria-hidden="true">{{ iconName(item.type) }}</span>
+                <span class="material-symbols-outlined" aria-hidden="true">{{
+                  iconName(item.type)
+                }}</span>
               </div>
 
               <div class="notification-body">
@@ -59,7 +61,9 @@
               >
                 {{ itemPage }}
               </button>
-              <button type="button" :disabled="page >= lastPage" @click="goToPage(page + 1)">›</button>
+              <button type="button" :disabled="page >= lastPage" @click="goToPage(page + 1)">
+                ›
+              </button>
             </div>
           </div>
         </section>
@@ -72,7 +76,9 @@
             <span class="material-symbols-outlined" aria-hidden="true">notifications_paused</span>
           </div>
           <h3>No notifications yet</h3>
-          <p>There is currently no new activity or alert. Important notifications will appear here.</p>
+          <p>
+            There is currently no new activity or alert. Important notifications will appear here.
+          </p>
         </section>
       </div>
     </section>
@@ -172,30 +178,38 @@ export default {
     },
     statusLabel(item) {
       if (item.type === 'system') return 'Active'
-      if (item.type === 'payment') return item.status === 'pending_payment' ? 'Awaiting Verification' : 'Verified'
-      return item.status === 'awaiting_admin_review' || item.status === 'pending' ? 'Pending' : 'Completed'
+      if (item.type === 'payment')
+        return item.status === 'pending_payment' ? 'Awaiting Verification' : 'Verified'
+      return item.status === 'awaiting_admin_review' || item.status === 'pending'
+        ? 'Pending'
+        : 'Completed'
     },
     statusClass(item) {
       if (item.type === 'system') return 'status-success'
-      if (item.type === 'payment') return item.status === 'pending_payment' ? 'status-warning' : 'status-success'
-      return item.status === 'awaiting_admin_review' || item.status === 'pending' ? 'status-warning' : 'status-success'
+      if (item.type === 'payment')
+        return item.status === 'pending_payment' ? 'status-warning' : 'status-success'
+      return item.status === 'awaiting_admin_review' || item.status === 'pending'
+        ? 'status-warning'
+        : 'status-success'
     },
     markAsRead(id) {
       if (!this.readAdminNotifIds.includes(id)) {
         this.readAdminNotifIds.push(id)
         localStorage.setItem('fitnez_admin_read_notifs', JSON.stringify(this.readAdminNotifIds))
-        const hasUnread = this.notifications.some(n => !this.isRead(n.id))
+        const hasUnread = this.notifications.some((n) => !this.isRead(n.id))
         window.dispatchEvent(new CustomEvent('fitnez-update-unread', { detail: { hasUnread } }))
       }
     },
     markAllRead() {
-      this.notifications.forEach(n => {
+      this.notifications.forEach((n) => {
         if (!this.readAdminNotifIds.includes(n.id)) {
           this.readAdminNotifIds.push(n.id)
         }
       })
       localStorage.setItem('fitnez_admin_read_notifs', JSON.stringify(this.readAdminNotifIds))
-      window.dispatchEvent(new CustomEvent('fitnez-update-unread', { detail: { hasUnread: false } }))
+      window.dispatchEvent(
+        new CustomEvent('fitnez-update-unread', { detail: { hasUnread: false } }),
+      )
     },
     async goToPage(page) {
       if (typeof page === 'string') return
@@ -208,22 +222,25 @@ export default {
       try {
         const { data } = await api.get('/admin/notifications?page=1&per_page=10')
         const latestNotifs = data.notifications || []
-        
+
         if (latestNotifs.length > 0) {
           const currentLatestId = latestNotifs[0].id
-          
+
           if (this.latestNotifId && currentLatestId !== this.latestNotifId) {
-            const newIndex = latestNotifs.findIndex(n => n.id === this.latestNotifId)
+            const newIndex = latestNotifs.findIndex((n) => n.id === this.latestNotifId)
             const newNotifs = newIndex === -1 ? latestNotifs : latestNotifs.slice(0, newIndex)
-            
-            newNotifs.forEach(n => {
+
+            newNotifs.forEach((n) => {
               if (!this.readAdminNotifIds.includes(n.id)) {
-                window.showFitnezToast(`🔔 New ${this.notificationPrefix(n.type)}: ${n.name || 'Anonymous'}`, 'info')
+                window.showFitnezToast(
+                  `🔔 New ${this.notificationPrefix(n.type)}: ${n.name || 'Anonymous'}`,
+                  'info',
+                )
               }
             })
-            
+
             this.latestNotifId = currentLatestId
-            
+
             if (this.page !== 1) {
               this.page = 1
             }
@@ -239,7 +256,9 @@ export default {
     },
     async fetchAdminDataSilent() {
       try {
-        const { data } = await api.get(`/admin/notifications?page=${this.page}&per_page=${this.perPage}`)
+        const { data } = await api.get(
+          `/admin/notifications?page=${this.page}&per_page=${this.perPage}`,
+        )
         this.notifications = data.notifications || []
         this.page = data.current_page || this.page
         this.lastPage = data.last_page || 1
@@ -248,14 +267,16 @@ export default {
         this.pendingMemberCount = data.pendingMemberCount || 0
         this.pendingTrainerCount = data.pendingTrainerCount || 0
 
-        const hasUnread = this.notifications.some(n => !this.isRead(n.id))
+        const hasUnread = this.notifications.some((n) => !this.isRead(n.id))
         window.dispatchEvent(new CustomEvent('fitnez-update-unread', { detail: { hasUnread } }))
       } catch (error) {}
     },
     async fetchAdminData() {
       try {
-        const { data } = await api.get(`/admin/notifications?page=${this.page}&per_page=${this.perPage}`)
-        
+        const { data } = await api.get(
+          `/admin/notifications?page=${this.page}&per_page=${this.perPage}`,
+        )
+
         this.notifications = data.notifications || []
         this.page = data.current_page || this.page
         this.lastPage = data.last_page || 1
@@ -264,7 +285,7 @@ export default {
         this.pendingMemberCount = data.pendingMemberCount || 0
         this.pendingTrainerCount = data.pendingTrainerCount || 0
 
-        const hasUnread = this.notifications.some(n => !this.isRead(n.id))
+        const hasUnread = this.notifications.some((n) => !this.isRead(n.id))
         window.dispatchEvent(new CustomEvent('fitnez-update-unread', { detail: { hasUnread } }))
       } catch (error) {
         window.showFitnezToast('Failed to fetch admin data.', 'error')
@@ -284,7 +305,7 @@ export default {
     async approve(id) {
       try {
         await api.post(`/admin/approve/${id}`)
-        this.notifications = this.notifications.filter(n => n.id !== id)
+        this.notifications = this.notifications.filter((n) => n.id !== id)
         this.activeUsers++
         window.showFitnezToast('Registration successfully approved', 'success')
       } catch (error) {
@@ -294,7 +315,7 @@ export default {
     async reject(id) {
       try {
         await api.post(`/admin/reject/${id}`)
-        this.notifications = this.notifications.filter(n => n.id !== id)
+        this.notifications = this.notifications.filter((n) => n.id !== id)
         window.showFitnezToast('Registration has been rejected', 'success')
       } catch (error) {
         window.showFitnezToast('Failed to reject registration', 'error')
@@ -315,7 +336,11 @@ export default {
   font-feature-settings: 'liga';
   font-size: 1.25rem;
   font-style: normal;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   font-weight: normal;
   letter-spacing: normal;
   line-height: 1;
@@ -342,7 +367,10 @@ export default {
   font-weight: 800;
   gap: 0.5rem;
   justify-content: center;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
   background: #ffffff;
   border: 1px solid #c2c6d6;
   color: #141b2b;
@@ -455,7 +483,9 @@ export default {
   grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 4.25rem;
   padding: 0.9rem 0.9rem;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .notification-item:hover {

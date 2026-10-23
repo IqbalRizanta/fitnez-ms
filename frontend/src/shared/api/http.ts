@@ -13,7 +13,7 @@ type HttpRequestOptions = RequestInit & {
 }
 
 export class HttpClient {
-  constructor(private readonly baseUrl: string) {}
+  constructor(public readonly baseUrl: string) {}
 
   token(): string | null {
     return localStorage.getItem('fitnez_access_token')
@@ -34,7 +34,7 @@ export class HttpClient {
       const body = new FormData()
       options.body.forEach((value, key) => body.append(key, value))
       body.set('confirmed', 'true')
-      return { ...options, body, meta: { ...(options.meta ?? {}), confirmationRetried: true } }
+      return { ...options, body, meta: { ...options.meta, confirmationRetried: true } }
     }
 
     let body: Record<string, unknown> = {}
@@ -53,7 +53,7 @@ export class HttpClient {
     return {
       ...options,
       body: JSON.stringify({ ...body, confirmed: true }),
-      meta: { ...(options.meta ?? {}), confirmationRetried: true },
+      meta: { ...options.meta, confirmationRetried: true },
     }
   }
 
@@ -84,7 +84,9 @@ export class HttpClient {
       })
     } catch (error) {
       throw Object.assign(
-        new Error(`Cannot connect to Fitnez API at ${this.baseUrl}. Check Docker containers and Vite proxy.`),
+        new Error(
+          `Cannot connect to Fitnez API at ${this.baseUrl}. Check Docker containers and Vite proxy.`,
+        ),
         { originalError: error },
       )
     }
@@ -109,10 +111,13 @@ export class HttpClient {
     }
 
     if (!response.ok) {
-      throw Object.assign(new Error(payload.message || `Request failed with HTTP ${response.status}`), {
-        status: response.status,
-        payload,
-      })
+      throw Object.assign(
+        new Error(payload.message || `Request failed with HTTP ${response.status}`),
+        {
+          status: response.status,
+          payload,
+        },
+      )
     }
 
     return payload

@@ -4,6 +4,7 @@ namespace App\Features\Auth\Services\Auth;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -43,6 +44,14 @@ class AuthManager
 
     public function logout(Request $request): void
     {
+        $rawToken = $request->attributes->get('jwt_token')
+            ?: $request->bearerToken()
+            ?: $request->cookie(AuthCookie::NAME);
+
+        if (is_string($rawToken) && $rawToken !== '') {
+            Cache::put('jwt_revoked_'.hash('sha256', $rawToken), true, now()->addDays(7));
+        }
+
         $request->attributes->remove('jwt_token');
     }
 }

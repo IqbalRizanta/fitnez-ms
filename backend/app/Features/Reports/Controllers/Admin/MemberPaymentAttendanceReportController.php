@@ -3,13 +3,13 @@
 namespace App\Features\Reports\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Shared\Requests\Admin\MemberPaymentAttendanceReportRequest;
 use App\Models\Attendance;
 use App\Models\MealPlan;
 use App\Models\Payment;
+use App\Shared\Requests\Admin\MemberPaymentAttendanceReportRequest;
+use App\Shared\Support\TrendCalculator;
 use App\Support\ApiResponse;
 use App\Support\SearchTerm;
-use App\Shared\Support\TrendCalculator;
 use Illuminate\Http\Request;
 
 class MemberPaymentAttendanceReportController extends Controller
@@ -49,6 +49,10 @@ class MemberPaymentAttendanceReportController extends Controller
     {
         $data = $request->validated();
         $search = SearchTerm::contains($data['search'] ?? null);
+        $paymentStatus = $data['payment_status'] ?? $data['status'] ?? null;
+        $paymentType = $data['payment_type'] ?? $data['classification'] ?? null;
+        $startDate = $data['start_date'] ?? $data['from'] ?? null;
+        $endDate = $data['end_date'] ?? $data['to'] ?? null;
 
         $payments = Payment::query()
             ->with(['user.role', 'user.membershipPackage', 'booking.member', 'booking.trainer'])
@@ -65,10 +69,10 @@ class MemberPaymentAttendanceReportController extends Controller
                         });
                 });
             })
-            ->when($data['payment_status'] ?? null, fn ($query, $status) => $query->where('payment_status', $status))
-            ->when($data['payment_type'] ?? null, fn ($query, $type) => $query->where('payment_type', $type))
-            ->when($data['start_date'] ?? null, fn ($query, $date) => $query->whereDate('payment_date', '>=', $date))
-            ->when($data['end_date'] ?? null, fn ($query, $date) => $query->whereDate('payment_date', '<=', $date))
+            ->when($paymentStatus, fn ($query, $status) => $query->where('payment_status', $status))
+            ->when($paymentType, fn ($query, $type) => $query->where('payment_type', $type))
+            ->when($startDate, fn ($query, $date) => $query->whereDate('payment_date', '>=', $date))
+            ->when($endDate, fn ($query, $date) => $query->whereDate('payment_date', '<=', $date))
             ->orderByDesc('id')
             ->paginate($request->perPage(15));
 
@@ -79,6 +83,9 @@ class MemberPaymentAttendanceReportController extends Controller
     {
         $data = $request->validated();
         $search = SearchTerm::contains($data['search'] ?? null);
+        $attendanceType = $data['attendance_type'] ?? $data['classification'] ?? null;
+        $startDate = $data['start_date'] ?? $data['from'] ?? null;
+        $endDate = $data['end_date'] ?? $data['to'] ?? null;
 
         $attendance = Attendance::query()
             ->with(['user.role', 'booking.member', 'booking.trainer'])
@@ -96,9 +103,9 @@ class MemberPaymentAttendanceReportController extends Controller
                         });
                 });
             })
-            ->when($data['attendance_type'] ?? null, fn ($query, $type) => $query->where('attendance_type', $type))
-            ->when($data['start_date'] ?? null, fn ($query, $date) => $query->whereDate('check_in_time', '>=', $date))
-            ->when($data['end_date'] ?? null, fn ($query, $date) => $query->whereDate('check_in_time', '<=', $date))
+            ->when($attendanceType, fn ($query, $type) => $query->where('attendance_type', $type))
+            ->when($startDate, fn ($query, $date) => $query->whereDate('check_in_time', '>=', $date))
+            ->when($endDate, fn ($query, $date) => $query->whereDate('check_in_time', '<=', $date))
             ->orderByDesc('check_in_time')
             ->paginate($request->perPage(15));
 

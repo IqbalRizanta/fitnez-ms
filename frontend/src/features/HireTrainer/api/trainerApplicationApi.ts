@@ -3,7 +3,12 @@ import type { FitnezUser } from '@/features/Auth/types/auth'
 import type { Paginated } from '@/shared/types/pagination'
 import { toQueryString } from '@/shared/utils/queryString'
 
-export type TrainerApplicationStatus = 'not_submitted' | 'pending' | 'approved' | 'rejected' | string
+export type TrainerApplicationStatus =
+  | 'not_submitted'
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | string
 
 export type TrainerApplication = {
   id: number
@@ -53,7 +58,9 @@ export const trainerApplicationApi = {
   },
 
   adminList(query: Record<string, unknown>) {
-    return http.get<Paginated<TrainerApplication>>(`/admin/trainer-applications${toQueryString(query)}`)
+    return http.get<Paginated<TrainerApplication>>(
+      `/admin/trainer-applications${toQueryString(query)}`,
+    )
   },
 
   approve(id: number, payload: Record<string, unknown> = {}) {
@@ -61,7 +68,9 @@ export const trainerApplicationApi = {
   },
 
   reject(id: number, admin_notes: string) {
-    return http.post<TrainerApplication>(`/admin/trainer-applications/${id}/reject`, { admin_notes })
+    return http.post<TrainerApplication>(`/admin/trainer-applications/${id}/reject`, {
+      admin_notes,
+    })
   },
 
   documentUrl(id: number, type: 'cv' | 'certificate') {
@@ -70,9 +79,12 @@ export const trainerApplicationApi = {
 
   async downloadDocument(id: number, type: 'cv' | 'certificate') {
     const baseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
-    const response = await fetch(`${baseUrl}/admin/trainer-applications/${id}/documents/${type}/stream`, {
-      headers: { 'Authorization': `Bearer ${http.token()}` },
-    })
+    const response = await fetch(
+      `${baseUrl}/admin/trainer-applications/${id}/documents/${type}/stream`,
+      {
+        headers: { Authorization: `Bearer ${http.token()}` },
+      },
+    )
     if (!response.ok) throw new Error('Failed to download document')
     const blob = await response.blob()
     const url = URL.createObjectURL(blob)

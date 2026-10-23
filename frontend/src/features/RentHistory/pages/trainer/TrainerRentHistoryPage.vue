@@ -94,7 +94,11 @@ onUnmounted(() => {
   font-feature-settings: 'liga';
   font-size: 1.25rem;
   font-style: normal;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   font-weight: normal;
   letter-spacing: normal;
   line-height: 1;
@@ -116,12 +120,28 @@ onUnmounted(() => {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1.5rem;
 }
-.bg-sky { background-color: #e0f2fe; }
-.text-sky-dark { color: #0284c7; }
-.bg-purple { background-color: #f3e8ff; }
-.text-purple-dark { color: #9333ea; }
-.bg-orange { background-color: #ffedd5; }
-.text-orange-dark { color: #ea580c; }
-.bg-green { background-color: #dcfce7; }
-.text-green-dark { color: #16a34a; }
+.bg-sky {
+  background-color: #e0f2fe;
+}
+.text-sky-dark {
+  color: #0284c7;
+}
+.bg-purple {
+  background-color: #f3e8ff;
+}
+.text-purple-dark {
+  color: #9333ea;
+}
+.bg-orange {
+  background-color: #ffedd5;
+}
+.text-orange-dark {
+  color: #ea580c;
+}
+.bg-green {
+  background-color: #dcfce7;
+}
+.text-green-dark {
+  color: #16a34a;
+}
 </style>

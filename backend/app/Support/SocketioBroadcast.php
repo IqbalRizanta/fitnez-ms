@@ -16,13 +16,18 @@ class SocketioBroadcast
     public static function send(string $channel, string $event, array $payload): void
     {
         try {
-            Http::timeout(3)->post(static::$serverUrl, [
-                'channel' => $channel,
-                'event' => $event,
-                'payload' => $payload,
-            ]);
+            $url = (string) config('services.socketio.url', static::$serverUrl);
+            $secret = (string) config('services.socketio.secret', 'fitnez-local-jwt-secret');
+
+            Http::timeout(3)
+                ->withHeaders(['X-Internal-Secret' => $secret])
+                ->post($url, [
+                    'channel' => $channel,
+                    'event' => $event,
+                    'payload' => $payload,
+                ]);
         } catch (\Throwable $e) {
-            logger()->warning('Socket.io broadcast failed: ' . $e->getMessage());
+            logger()->warning('Socket.io broadcast failed: '.$e->getMessage());
         }
     }
 }

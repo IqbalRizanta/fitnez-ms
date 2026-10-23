@@ -1,11 +1,6 @@
-#!/bin/sh
-. "$(dirname "$0")/_/husky.sh"
-
 cd frontend
 npx lint-staged || exit $?
 
 cd ../backend
-php vendor/bin/pint --test --dirty
-BE_EXIT=$?
-
-[ $BE_EXIT -ne 0 ] && exit $BE_EXIT
+php vendor/bin/pint --dirty || exit $?
+git add -u .

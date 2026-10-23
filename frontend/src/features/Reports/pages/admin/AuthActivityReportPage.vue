@@ -110,15 +110,37 @@ function goToRegistrationsPage(p: number | string) {
     subtitle="View who registered, who logged in successfully, and failed login activity."
     :sidebar-items="adminSidebarItems"
   >
-    <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 0.75rem;">
-      <button class="button button-ghost" style="font-size: 0.85rem;" @click="http.downloadBlob('/admin/export/auth-activity', 'auth-activity.xlsx')">Export Excel</button>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 0.75rem">
+      <button
+        class="button button-ghost"
+        style="font-size: 0.85rem"
+        @click="http.downloadBlob('/admin/export/auth-activity', 'auth-activity.xlsx')"
+      >
+        Export Excel
+      </button>
       <ExcelImportModal import-type="members" label="Import Excel" />
     </div>
     <div class="report-stat-grid">
-      <StatCard label="Total Users" :value="store.summary?.total_registered_users || 0" hint="Registered accounts" />
-      <StatCard label="Registered Today" :value="store.summary?.registered_today || 0" hint="New users today" />
-      <StatCard label="Login Success Today" :value="store.summary?.login_success_today || 0" hint="Successful login logs" />
-      <StatCard label="Login Failed Today" :value="store.summary?.login_failed_today || 0" hint="Failed login logs" />
+      <StatCard
+        label="Total Users"
+        :value="store.summary?.total_registered_users || 0"
+        hint="Registered accounts"
+      />
+      <StatCard
+        label="Registered Today"
+        :value="store.summary?.registered_today || 0"
+        hint="New users today"
+      />
+      <StatCard
+        label="Login Success Today"
+        :value="store.summary?.login_success_today || 0"
+        hint="Successful login logs"
+      />
+      <StatCard
+        label="Login Failed Today"
+        :value="store.summary?.login_failed_today || 0"
+        hint="Failed login logs"
+      />
     </div>
 
     <FitnezCard class="report-card">
@@ -126,9 +148,13 @@ function goToRegistrationsPage(p: number | string) {
         <div>
           <p class="eyebrow">Audit Filter</p>
           <h2 class="title-md">Report filters</h2>
-          <p class="text-muted">Use one filter set for both login activity and registration records.</p>
+          <p class="text-muted">
+            Use one filter set for both login activity and registration records.
+          </p>
         </div>
-        <button class="button button-primary toolbar-button" @click="store.refresh">Apply Filter</button>
+        <button class="button button-primary toolbar-button" @click="store.refresh">
+          Apply Filter
+        </button>
       </div>
 
       <div class="filter-grid">
@@ -188,7 +214,11 @@ function goToRegistrationsPage(p: number | string) {
             </thead>
             <tbody>
               <tr v-for="row in store.logs" :key="row.id">
-                <td><span :class="statusClass(row.action_type)">{{ actionLabel(row.action_type) }}</span></td>
+                <td>
+                  <span :class="statusClass(row.action_type)">{{
+                    actionLabel(row.action_type)
+                  }}</span>
+                </td>
                 <td>
                   <p class="strong-text">{{ row.user?.full_name || 'Unknown user' }}</p>
                   <p class="text-muted small-text">{{ row.user?.email || '-' }}</p>
@@ -216,14 +246,23 @@ function goToRegistrationsPage(p: number | string) {
             <p>{{ row.user?.email || '-' }}</p>
             <p class="description-text">{{ row.description || '-' }}</p>
           </article>
-          <div v-if="!store.logs.length && !store.loadingLogs" class="soft-empty">No authentication logs found.</div>
+          <div v-if="!store.logs.length && !store.loadingLogs" class="soft-empty">
+            No authentication logs found.
+          </div>
           <div v-if="store.loadingLogs" class="soft-empty">Loading authentication logs...</div>
         </div>
 
         <div class="pager-bar">
           <p>{{ store.logsTotal }} logs · Page {{ store.logsPage }} of {{ store.logsLastPage }}</p>
           <div class="pagination">
-            <button type="button" class="pagination-arrow" :disabled="store.logsPage <= 1" @click="goToLogsPage(store.logsPage - 1)">‹</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="store.logsPage <= 1"
+              @click="goToLogsPage(store.logsPage - 1)"
+            >
+              ‹
+            </button>
             <button
               v-for="p in visibleLogsPages"
               :key="p"
@@ -234,7 +273,14 @@ function goToRegistrationsPage(p: number | string) {
             >
               {{ p }}
             </button>
-            <button type="button" class="pagination-arrow" :disabled="store.logsPage >= store.logsLastPage" @click="goToLogsPage(store.logsPage + 1)">›</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="store.logsPage >= store.logsLastPage"
+              @click="goToLogsPage(store.logsPage + 1)"
+            >
+              ›
+            </button>
           </div>
         </div>
       </FitnezCard>
@@ -244,7 +290,10 @@ function goToRegistrationsPage(p: number | string) {
           <div>
             <p class="eyebrow">Registration</p>
             <h2 class="title-md">Registration records</h2>
-            <p class="text-muted">Accounts created in the system, including admin-created and approved manual registration users.</p>
+            <p class="text-muted">
+              Accounts created in the system, including admin-created and approved manual
+              registration users.
+            </p>
           </div>
         </div>
 
@@ -266,7 +315,11 @@ function goToRegistrationsPage(p: number | string) {
                   <p class="text-muted small-text">{{ row.email }}</p>
                 </td>
                 <td>{{ roleName(row) }}</td>
-                <td><span :class="row.is_active ? 'status status-success' : 'status status-danger'">{{ row.is_active ? 'active' : 'inactive' }}</span></td>
+                <td>
+                  <span :class="row.is_active ? 'status status-success' : 'status status-danger'">{{
+                    row.is_active ? 'active' : 'inactive'
+                  }}</span>
+                </td>
                 <td>{{ formatDateTime(userDate(row, 'created_at')) }}</td>
                 <td>{{ formatDateTime(userDate(row, 'last_login')) }}</td>
               </tr>
@@ -281,13 +334,19 @@ function goToRegistrationsPage(p: number | string) {
         </div>
 
         <div class="mobile-record-list">
-          <article v-for="row in store.registrations" :key="`registration-${row.id}`" class="mobile-record-card">
+          <article
+            v-for="row in store.registrations"
+            :key="`registration-${row.id}`"
+            class="mobile-record-card"
+          >
             <div class="mobile-record-head">
               <div>
                 <strong>{{ row.full_name }}</strong>
                 <small>{{ row.email }}</small>
               </div>
-              <span :class="row.is_active ? 'status status-success' : 'status status-danger'">{{ row.is_active ? 'active' : 'inactive' }}</span>
+              <span :class="row.is_active ? 'status status-success' : 'status status-danger'">{{
+                row.is_active ? 'active' : 'inactive'
+              }}</span>
             </div>
             <dl class="mobile-detail-grid">
               <div>
@@ -304,25 +363,49 @@ function goToRegistrationsPage(p: number | string) {
               </div>
             </dl>
           </article>
-          <div v-if="!store.registrations.length && !store.loadingRegistrations" class="soft-empty">No registration records found.</div>
-          <div v-if="store.loadingRegistrations" class="soft-empty">Loading registration records...</div>
+          <div v-if="!store.registrations.length && !store.loadingRegistrations" class="soft-empty">
+            No registration records found.
+          </div>
+          <div v-if="store.loadingRegistrations" class="soft-empty">
+            Loading registration records...
+          </div>
         </div>
 
         <div class="pager-bar">
-          <p>{{ store.registrationsTotal }} records · Page {{ store.registrationsPage }} of {{ store.registrationsLastPage }}</p>
+          <p>
+            {{ store.registrationsTotal }} records · Page {{ store.registrationsPage }} of
+            {{ store.registrationsLastPage }}
+          </p>
           <div class="pagination">
-            <button type="button" class="pagination-arrow" :disabled="store.registrationsPage <= 1" @click="goToRegistrationsPage(store.registrationsPage - 1)">‹</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="store.registrationsPage <= 1"
+              @click="goToRegistrationsPage(store.registrationsPage - 1)"
+            >
+              ‹
+            </button>
             <button
               v-for="p in visibleRegistrationsPages"
               :key="p"
-              :class="{ active: Number(p) === Number(store.registrationsPage), disabled: p === '...' }"
+              :class="{
+                active: Number(p) === Number(store.registrationsPage),
+                disabled: p === '...',
+              }"
               :disabled="p === '...'"
               type="button"
               @click="goToRegistrationsPage(p)"
             >
               {{ p }}
             </button>
-            <button type="button" class="pagination-arrow" :disabled="store.registrationsPage >= store.registrationsLastPage" @click="goToRegistrationsPage(store.registrationsPage + 1)">›</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="store.registrationsPage >= store.registrationsLastPage"
+              @click="goToRegistrationsPage(store.registrationsPage + 1)"
+            >
+              ›
+            </button>
           </div>
         </div>
       </FitnezCard>
@@ -405,7 +488,7 @@ function goToRegistrationsPage(p: number | string) {
 
 .pager-bar {
   align-items: center;
-  border-top: 1px solid rgba(0, 0, 0, 0.10);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
   margin-top: 1rem;
   padding-top: 1rem;
 }
@@ -427,7 +510,7 @@ function goToRegistrationsPage(p: number | string) {
 
 .mobile-record-card {
   background: var(--color-white);
-  border: 1px solid rgba(0, 0, 0, 0.10);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-panel);
   display: grid;

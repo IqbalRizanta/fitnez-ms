@@ -12,7 +12,9 @@ export const trainerMonitoringApi = {
   },
 
   members(query: Record<string, unknown>) {
-    return http.get<TrainerMonitoringMemberPage>(`/trainer/member-monitoring/members${toQueryString(query)}`)
+    return http.get<TrainerMonitoringMemberPage>(
+      `/trainer/member-monitoring/members${toQueryString(query)}`,
+    )
   },
 
   detail(memberId: number) {

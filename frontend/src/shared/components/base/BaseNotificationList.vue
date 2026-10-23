@@ -10,30 +10,33 @@ const props = defineProps<{
 const filteredNotifications = computed(() => {
   if (props.role === 'trainer') {
     // Only show notifications relevant to trainer
-    return props.notifications.filter(n => [
-      'trainer-booked',
-      'trainer-payment',
-      'trainer-class-reminder',
-      'trainer-schedule-reminder',
-    ].includes(n.type))
+    return props.notifications.filter((n) =>
+      [
+        'trainer-booked',
+        'trainer-payment',
+        'trainer-class-reminder',
+        'trainer-schedule-reminder',
+      ].includes(n.type),
+    )
   }
   if (props.role === 'admin') {
-    return props.notifications.filter(n => [
-      'admin-payment',
-      'admin-trainer-approval',
-      'admin-account-activated',
-    ].includes(n.type))
+    return props.notifications.filter((n) =>
+      ['admin-payment', 'admin-trainer-approval', 'admin-account-activated'].includes(n.type),
+    )
   }
   // Default: member, show all except admin/trainer specific
-  return props.notifications.filter(n => ![
-    'trainer-booked',
-    'trainer-payment',
-    'trainer-class-reminder',
-    'trainer-schedule-reminder',
-    'admin-payment',
-    'admin-trainer-approval',
-    'admin-account-activated',
-  ].includes(n.type))
+  return props.notifications.filter(
+    (n) =>
+      ![
+        'trainer-booked',
+        'trainer-payment',
+        'trainer-class-reminder',
+        'trainer-schedule-reminder',
+        'admin-payment',
+        'admin-trainer-approval',
+        'admin-account-activated',
+      ].includes(n.type),
+  )
 })
 </script>
 

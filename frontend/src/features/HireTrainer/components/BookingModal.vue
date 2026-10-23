@@ -7,10 +7,11 @@
           <span class="material-symbols-outlined">calendar_month</span>
         </div>
         <div>
-          <p class="eyebrow" style="margin: 0; font-size: 0.7rem;">Monthly Subscription</p>
-          <h2 class="title-md" style="margin: 0; font-size: 1.25rem;">{{ trainer.name }}</h2>
-          <p class="text-muted" style="margin-top: 0.15rem; font-size: 0.8rem;">
-            Rate: <span style="font-weight: 800;">{{ formatPrice(trainer.member_price) }}/session</span>
+          <p class="eyebrow" style="margin: 0; font-size: 0.7rem">Monthly Subscription</p>
+          <h2 class="title-md" style="margin: 0; font-size: 1.25rem">{{ trainer.name }}</h2>
+          <p class="text-muted" style="margin-top: 0.15rem; font-size: 0.8rem">
+            Rate:
+            <span style="font-weight: 800">{{ formatPrice(trainer.member_price) }}/session</span>
           </p>
         </div>
       </div>
@@ -18,22 +19,29 @@
       <form @submit.prevent="onSubmit" class="form-grid">
         <div class="form-field">
           <label class="form-label">Start Date</label>
-          <input v-model="start_date" v-bind="start_dateProps" type="date" :min="today" class="form-input" :class="{ 'input-error': errors.start_date }" />
+          <input
+            v-model="start_date"
+            v-bind="start_dateProps"
+            type="date"
+            :min="today"
+            class="form-input"
+            :class="{ 'input-error': errors.start_date }"
+          />
           <p v-if="errors.start_date" class="field-error">{{ errors.start_date }}</p>
         </div>
 
         <div class="form-field">
           <label class="form-label">Sessions Per Week</label>
-          <div class="choice-grid" style="grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+          <div class="choice-grid" style="grid-template-columns: repeat(3, 1fr); gap: 0.5rem">
             <button
-              v-for="n in ([3, 5, 7] as const)"
+              v-for="n in [3, 5, 7] as const"
               :key="n"
               type="button"
               :class="['choice-card', weeklySessionCount === n && 'choice-card-active']"
               @click="setSessionsPerWeek(n)"
             >
-              <p style="font-weight: 900; margin: 0; font-size: 1rem;">{{ n }}×</p>
-              <p class="text-muted" style="font-size: 0.7rem; margin: 0;">/ week</p>
+              <p style="font-weight: 900; margin: 0; font-size: 1rem">{{ n }}×</p>
+              <p class="text-muted" style="font-size: 0.7rem; margin: 0">/ week</p>
             </button>
           </div>
         </div>
@@ -46,7 +54,10 @@
               :key="day.value"
               type="button"
               :class="['day-chip', selectedSessionDays.includes(day.value) && 'day-chip-active']"
-              :disabled="!selectedSessionDays.includes(day.value) && selectedSessionDays.length >= weeklySessionCount"
+              :disabled="
+                !selectedSessionDays.includes(day.value) &&
+                selectedSessionDays.length >= weeklySessionCount
+              "
               @click="toggleDay(day.value)"
             >
               {{ day.label }}
@@ -61,8 +72,16 @@
         </div>
 
         <div class="form-field">
-          <label class="form-label">Additional Notes <span style="opacity: 0.4; font-weight: 400;">(optional)</span></label>
-          <textarea v-model="member_notes" rows="2" class="form-input" style="resize: none;" placeholder="Training goals, health conditions, etc..." />
+          <label class="form-label"
+            >Additional Notes <span style="opacity: 0.4; font-weight: 400">(optional)</span></label
+          >
+          <textarea
+            v-model="member_notes"
+            rows="2"
+            class="form-input"
+            style="resize: none"
+            placeholder="Training goals, health conditions, etc..."
+          />
         </div>
 
         <div class="price-breakdown">
@@ -96,12 +115,15 @@
     <!-- Step 2: Payment Upload -->
     <template v-else-if="step === 'payment'">
       <div class="modal-header">
-        <div class="booking-icon-wrapper" style="background: rgba(251, 191, 36, 0.12); color: #d97706;">
+        <div
+          class="booking-icon-wrapper"
+          style="background: rgba(251, 191, 36, 0.12); color: #d97706"
+        >
           <span class="material-symbols-outlined">payments</span>
         </div>
         <div>
-          <p class="eyebrow" style="margin: 0; font-size: 0.7rem;">Payment Required</p>
-          <h2 class="title-md" style="margin: 0; font-size: 1.25rem;">Complete Payment</h2>
+          <p class="eyebrow" style="margin: 0; font-size: 0.7rem">Payment Required</p>
+          <h2 class="title-md" style="margin: 0; font-size: 1.25rem">Complete Payment</h2>
         </div>
       </div>
 
@@ -112,7 +134,9 @@
         </div>
         <div class="payment-detail">
           <span>Total to Pay</span>
-          <strong class="text-orange" style="font-size: 1.25rem;">{{ formatPrice(createdBooking?.total_member_price || 0) }}</strong>
+          <strong class="text-orange" style="font-size: 1.25rem">{{
+            formatPrice(createdBooking?.total_member_price || 0)
+          }}</strong>
         </div>
         <div class="payment-detail">
           <span>Period</span>
@@ -123,18 +147,38 @@
       <div class="payment-instructions">
         <p class="instructions-title">How to Pay</p>
         <ol class="instructions-list">
-          <li>Transfer <strong>{{ formatPrice(createdBooking?.total_member_price || 0) }}</strong> to one of the following methods:</li>
+          <li>
+            Transfer <strong>{{ formatPrice(createdBooking?.total_member_price || 0) }}</strong> to
+            one of the following methods:
+          </li>
           <li><strong>QRIS</strong> — Scan the QR code below</li>
           <li><strong>Bank Transfer</strong> — BCA 1234567890 a.n. PT Fitnez Sehat Indonesia</li>
         </ol>
-        <div v-if="qrisImageUrl" class="qris-box" style="margin-top: 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; background: white; padding: 1rem; border-radius: 0.75rem; border: 1px solid rgba(0,0,0,0.06);">
+        <div
+          v-if="qrisImageUrl"
+          class="qris-box"
+          style="
+            margin-top: 1rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+          "
+        >
           <img
             :src="qrisImageUrl"
             alt="QRIS Code"
             class="qris-img"
-            style="width: 200px; height: 200px; object-fit: contain; margin-bottom: 0.5rem;"
+            style="width: 200px; height: 200px; object-fit: contain; margin-bottom: 0.5rem"
           />
-          <span class="qris-caption" style="font-size: 0.75rem; color: #64748b; font-weight: 700;">Scan QRIS Code to Pay</span>
+          <span class="qris-caption" style="font-size: 0.75rem; color: #64748b; font-weight: 700"
+            >Scan QRIS Code to Pay</span
+          >
         </div>
       </div>
 
@@ -156,7 +200,10 @@
           />
           <template v-if="!paymentFile">
             <span class="material-symbols-outlined upload-icon">cloud_upload</span>
-            <p>Drag & drop screenshot here, or <button type="button" class="link-btn" @click="browseFiles">browse</button></p>
+            <p>
+              Drag & drop screenshot here, or
+              <button type="button" class="link-btn" @click="browseFiles">browse</button>
+            </p>
             <small>JPG, PNG, or WebP. Max 4MB.</small>
           </template>
           <template v-else>
@@ -183,18 +230,30 @@
 
     <!-- Step 3: Success -->
     <template v-else-if="step === 'success'">
-      <div class="modal-header" style="justify-content: center; text-align: center;">
-        <div style="display: grid; gap: 1rem; place-items: center; width: 100%;">
-          <div style="background: rgba(34, 197, 94, 0.12); color: #16a34a; width: 4rem; height: 4rem; border-radius: 50%; display: grid; place-items: center;">
-            <span class="material-symbols-outlined" style="font-size: 2rem;">check_circle</span>
+      <div class="modal-header" style="justify-content: center; text-align: center">
+        <div style="display: grid; gap: 1rem; place-items: center; width: 100%">
+          <div
+            style="
+              background: rgba(34, 197, 94, 0.12);
+              color: #16a34a;
+              width: 4rem;
+              height: 4rem;
+              border-radius: 50%;
+              display: grid;
+              place-items: center;
+            "
+          >
+            <span class="material-symbols-outlined" style="font-size: 2rem">check_circle</span>
           </div>
           <div>
-            <h2 class="title-md" style="margin: 0;">Payment Proof Submitted</h2>
-            <p class="text-muted" style="margin-top: 0.5rem;">Admin will verify your payment within 2x24 hours. You'll be notified once confirmed.</p>
+            <h2 class="title-md" style="margin: 0">Payment Proof Submitted</h2>
+            <p class="text-muted" style="margin-top: 0.5rem">
+              Admin will verify your payment within 2x24 hours. You'll be notified once confirmed.
+            </p>
           </div>
         </div>
       </div>
-      <div class="form-actions" style="justify-content: center;">
+      <div class="form-actions" style="justify-content: center">
         <button type="button" class="button button-primary" @click="emitDone">Done</button>
       </div>
     </template>
@@ -234,7 +293,9 @@ async function loadPaymentMethods() {
 onMounted(() => {
   loadPaymentMethods()
 })
-const today = new Date().toISOString().split('T')[0]
+
+const now = new Date()
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 
 const allDays = [
   { label: 'Mon', value: 'monday' },
@@ -255,21 +316,27 @@ const uploadError = ref('')
 const dragging = ref(false)
 const fileInput = ref<HTMLInputElement>()
 
-const schema = toTypedSchema(z.object({
-  start_date: z.string().min(1, 'Please select a start date.'),
-  sessions_per_week: z.number().refine((v) => [3, 5, 7].includes(v), 'Choose 3, 5, or 7 sessions.'),
-  session_days: z.array(z.string()).min(1, 'Select at least one day.'),
-  session_time: z.string().min(1, 'Please select a session time.'),
-  member_notes: z.string().optional().default(''),
-}).superRefine((data, ctx) => {
-  if (data.session_days.length !== data.sessions_per_week) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: `Select exactly ${data.sessions_per_week} days.`,
-      path: ['session_days'],
-    });
-  }
-}))
+const schema = toTypedSchema(
+  z
+    .object({
+      start_date: z.string().min(1, 'Please select a start date.'),
+      sessions_per_week: z
+        .number()
+        .refine((v) => [3, 5, 7].includes(v), 'Choose 3, 5, or 7 sessions.'),
+      session_days: z.array(z.string()).min(1, 'Select at least one day.'),
+      session_time: z.string().min(1, 'Please select a session time.'),
+      member_notes: z.string().optional().default(''),
+    })
+    .superRefine((data, ctx) => {
+      if (data.session_days.length !== data.sessions_per_week) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Select exactly ${data.sessions_per_week} days.`,
+          path: ['session_days'],
+        })
+      }
+    }),
+)
 
 const { handleSubmit, errors, setFieldError, defineField, setFieldValue } = useForm({
   validationSchema: schema,
@@ -301,7 +368,10 @@ function setSessionsPerWeek(value: 3 | 5 | 7) {
 function toggleDay(day: string) {
   const current: string[] = session_days.value || []
   if (current.includes(day)) {
-    setFieldValue('session_days', current.filter((d) => d !== day))
+    setFieldValue(
+      'session_days',
+      current.filter((d) => d !== day),
+    )
   } else if (current.length < (sessions_per_week.value || 3)) {
     setFieldValue('session_days', [...current, day])
   }
@@ -319,19 +389,36 @@ function browseFiles() {
   fileInput.value?.click()
 }
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_PROOF_SIZE = 4 * 1024 * 1024
+
+function validateProofFile(file: File): string {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return 'Only JPG, PNG, or WebP images are allowed.'
+  }
+  if (file.size > MAX_PROOF_SIZE) {
+    return 'Maximum file size is 4 MB.'
+  }
+  return ''
+}
+
 function onFileChange(e: Event) {
   const target = e.target as HTMLInputElement
-  if (target.files?.length) {
-    paymentFile.value = target.files[0]
-    uploadError.value = ''
+  const file = target.files?.[0]
+  if (file) {
+    const err = validateProofFile(file)
+    uploadError.value = err
+    paymentFile.value = err ? null : file
   }
 }
 
 function onDrop(e: DragEvent) {
   dragging.value = false
-  if (e.dataTransfer?.files.length) {
-    paymentFile.value = e.dataTransfer.files[0]
-    uploadError.value = ''
+  const file = e.dataTransfer?.files?.[0]
+  if (file) {
+    const err = validateProofFile(file)
+    uploadError.value = err
+    paymentFile.value = err ? null : file
   }
 }
 
@@ -356,14 +443,14 @@ function emitDone() {
 const onSubmit = handleSubmit(async (formValues) => {
   loading.value = true
   try {
-    const res = await store.createBooking({
+    const res = (await store.createBooking({
       trainer_id: props.trainer.id,
       start_date: formValues.start_date,
       sessions_per_week: formValues.sessions_per_week,
       session_days: formValues.session_days,
       session_time: formValues.session_time,
       member_notes: formValues.member_notes,
-    } as MonthlyBookingPayload) as any
+    } as MonthlyBookingPayload)) as any
     createdBooking.value = res?.data || null
     step.value = 'payment'
   } catch (e: any) {
@@ -393,7 +480,7 @@ const onSubmit = handleSubmit(async (formValues) => {
   display: flex;
   gap: 1rem;
   align-items: center;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 1rem;
 }
 
@@ -673,8 +760,14 @@ const onSubmit = handleSubmit(async (formValues) => {
 }
 
 @keyframes scaleUp {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 @media (max-width: 640px) {

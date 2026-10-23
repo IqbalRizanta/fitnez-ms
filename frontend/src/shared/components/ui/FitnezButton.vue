@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-const props = withDefaults(defineProps<{
-  type?: 'button' | 'submit'
-  variant?: 'primary' | 'secondary' | 'black' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'lg'
-  disabled?: boolean
-}>(), {
-  type: 'button',
-  variant: 'primary',
-  size: 'md',
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    type?: 'button' | 'submit'
+    variant?: 'primary' | 'secondary' | 'black' | 'ghost' | 'danger'
+    size?: 'sm' | 'md' | 'lg'
+    disabled?: boolean
+  }>(),
+  {
+    type: 'button',
+    variant: 'primary',
+    size: 'md',
+    disabled: false,
+  },
+)
 
 const buttonClass = computed(() => [
   'button',

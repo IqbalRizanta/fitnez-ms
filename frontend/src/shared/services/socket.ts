@@ -19,11 +19,16 @@ export function connectSocket(token: string): Socket {
   if (socket?.connected) return socket
   if (socket) return socket
 
-  const host = import.meta.env.VITE_SOCKET_HOST || 'localhost'
+  const defaultHost =
+    typeof window !== 'undefined' ? window.location.hostname || 'localhost' : 'localhost'
+  const host = import.meta.env.VITE_SOCKET_HOST || defaultHost
   const port = import.meta.env.VITE_SOCKET_PORT || '6001'
+  const protocol =
+    import.meta.env.VITE_SOCKET_PROTOCOL ||
+    (typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss' : 'ws')
   socketToken = token
 
-  socket = io(`ws://${host}:${port}`, {
+  socket = io(`${protocol}://${host}:${port}`, {
     auth: { token },
     transports: ['websocket'],
     reconnection: true,

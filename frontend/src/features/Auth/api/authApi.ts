@@ -1,5 +1,9 @@
 import { http } from '@/shared/api/http'
-import type { FitnezUser, LoginResult, RegisterProspectiveMemberPayload } from '@/features/Auth/types/auth'
+import type {
+  FitnezUser,
+  LoginResult,
+  RegisterProspectiveMemberPayload,
+} from '@/features/Auth/types/auth'
 
 export const authApi = {
   registerProspectiveMember(payload: RegisterProspectiveMemberPayload) {

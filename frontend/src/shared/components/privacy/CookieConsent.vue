@@ -18,25 +18,29 @@ const categoryItems = [
   {
     key: 'essential' as CookieCategory,
     title: 'Essential',
-    description: 'Required for login, security, session, page navigation, and basic website features. This category cannot be turned off.',
+    description:
+      'Required for login, security, session, page navigation, and basic website features. This category cannot be turned off.',
     locked: true,
   },
   {
     key: 'analytics' as CookieCategory,
     title: 'Analytics',
-    description: 'Helps us understand frequently opened pages, errors occurred, and website performance.',
+    description:
+      'Helps us understand frequently opened pages, errors occurred, and website performance.',
     locked: false,
   },
   {
     key: 'marketing' as CookieCategory,
     title: 'Marketing',
-    description: 'Used to measure promotional campaigns and deliver more relevant content recommendations.',
+    description:
+      'Used to measure promotional campaigns and deliver more relevant content recommendations.',
     locked: false,
   },
   {
     key: 'preferences' as CookieCategory,
     title: 'Functional',
-    description: 'Saves layout options, filters, or other preferences to make the user experience more comfortable.',
+    description:
+      'Saves layout options, filters, or other preferences to make the user experience more comfortable.',
     locked: false,
   },
 ]
@@ -87,7 +91,6 @@ function acceptAll() {
   isVisible.value = false
 }
 
-
 function saveSelected() {
   saveConsent(categories.value)
   isVisible.value = false
@@ -111,7 +114,7 @@ function openPreferences() {
 }
 
 defineExpose({
-  openCookieSettingsFromFooter: openCookieSettingsFromGlobal
+  openCookieSettingsFromFooter: openCookieSettingsFromGlobal,
 })
 </script>
 
@@ -123,7 +126,16 @@ defineExpose({
         <div class="cookie-header">
           <h3 class="cookie-title">Cookies settings</h3>
           <button type="button" class="cookie-close-btn" @click="closePopup" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -133,7 +145,9 @@ defineExpose({
         <!-- Body -->
         <div class="cookie-body">
           <p v-if="!showPreferencePanel" class="cookie-text">
-            We use cookies and similar technologies to help personalise content, tailor and measure ads, and provide a better experience. By clicking accept, you agree to this, as outlined in our Cookie Policy.
+            We use cookies and similar technologies to help personalise content, tailor and measure
+            ads, and provide a better experience. By clicking accept, you agree to this, as outlined
+            in our Cookie Policy.
           </p>
 
           <div v-else class="cookie-pref-panel">
@@ -161,7 +175,11 @@ defineExpose({
             <button type="button" class="cookie-btn cookie-btn-accept" @click="acceptAll">
               Accept
             </button>
-            <button type="button" class="cookie-btn cookie-btn-preferences" @click="openPreferences">
+            <button
+              type="button"
+              class="cookie-btn cookie-btn-preferences"
+              @click="openPreferences"
+            >
               Preferences
             </button>
           </template>
@@ -169,7 +187,11 @@ defineExpose({
             <button type="button" class="cookie-btn cookie-btn-save" @click="saveSelected">
               Save Preferences
             </button>
-            <button type="button" class="cookie-btn cookie-btn-back" @click="showPreferencePanel = false">
+            <button
+              type="button"
+              class="cookie-btn cookie-btn-back"
+              @click="showPreferencePanel = false"
+            >
               Back
             </button>
           </template>
@@ -332,21 +354,21 @@ defineExpose({
   right: 0;
   bottom: 0;
   background-color: #e5e7eb;
-  transition: .3s;
+  transition: 0.3s;
   border-radius: 24px;
 }
 
 .ios-slider:before {
   position: absolute;
-  content: "";
+  content: '';
   height: 20px;
   width: 20px;
   left: 2px;
   bottom: 2px;
   background-color: white;
-  transition: .3s;
+  transition: 0.3s;
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
 input:checked + .ios-slider {

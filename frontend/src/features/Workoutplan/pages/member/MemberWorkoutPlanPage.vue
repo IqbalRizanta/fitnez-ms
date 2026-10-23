@@ -30,12 +30,7 @@
 
           <div class="form-field">
             <label class="form-label">Day</label>
-            <input
-              type="text"
-              class="form-input bg-gray-100"
-              v-model="formData.day"
-              disabled
-            />
+            <input type="text" class="form-input bg-gray-100" v-model="formData.day" disabled />
           </div>
 
           <div class="form-field">
@@ -55,11 +50,7 @@
 
           <div class="form-field">
             <label class="form-label">Exercise</label>
-            <select
-              class="form-input"
-              v-model="formData.name"
-              required
-            >
+            <select class="form-input" v-model="formData.name" required>
               <option value="" disabled>-- Select Exercise --</option>
               <option v-for="exercise in exerciseOptions" :key="exercise" :value="exercise">
                 {{ exercise }}
@@ -101,16 +92,22 @@
             <p class="eyebrow">Training Timeline</p>
             <h2>Workout Schedule List</h2>
           </div>
-          
+
           <div class="stat-pill-row">
             <div class="stat-pill">
-              <span>Sessions: <b>{{ stats.sessions }}</b></span>
+              <span
+                >Sessions: <b>{{ stats.sessions }}</b></span
+              >
             </div>
             <div class="stat-pill">
-              <span>Weight: <b>{{ stats.weight }} kg</b></span>
+              <span
+                >Weight: <b>{{ stats.weight }} kg</b></span
+              >
             </div>
             <div class="stat-pill">
-              <span>Completed: <b>{{ stats.percent }}%</b></span>
+              <span
+                >Completed: <b>{{ stats.percent }}%</b></span
+              >
             </div>
           </div>
         </div>
@@ -127,17 +124,28 @@
           >
             <div class="workout-main-info">
               <div class="flex items-center gap-3">
-                <span class="status-dot" :class="item.completed ? 'bg-green-500' : 'bg-orange-500'"></span>
+                <span
+                  class="status-dot"
+                  :class="item.completed ? 'bg-green-500' : 'bg-orange-500'"
+                ></span>
                 <strong class="text-lg">{{ item.name }}</strong>
                 <span class="badge">{{ item.category }}</span>
               </div>
               <p class="text-muted text-sm mt-1">
-                {{ (item.date || '').substring(0, 10) }} - {{ item.set }} Set - {{ item.weight }}kg - {{ item.reps }} Reps
+                {{ (item.date || '').substring(0, 10) }} - {{ item.set }} Set - {{ item.weight }}kg
+                - {{ item.reps }} Reps
               </p>
             </div>
-            
+
             <div class="workout-actions">
-              <button type="button" class="btn-icon" @click="showTutorial(item.name, item.category)" title="Tutorial">Video</button>
+              <button
+                type="button"
+                class="btn-icon"
+                @click="showTutorial(item.name, item.category)"
+                title="Tutorial"
+              >
+                Video
+              </button>
               <button
                 type="button"
                 class="btn-icon"
@@ -146,15 +154,28 @@
               >
                 {{ item.completed ? '↩' : '✔' }}
               </button>
-              <button type="button" class="btn-icon text-blue-600" @click="editWorkout(item.id)">✎</button>
-              <button type="button" class="btn-icon text-red-600" @click="deleteWorkout(item.id)">Delete</button>
+              <button type="button" class="btn-icon text-blue-600" @click="editWorkout(item.id)">
+                ✎
+              </button>
+              <button type="button" class="btn-icon text-red-600" @click="deleteWorkout(item.id)">
+                Delete
+              </button>
             </div>
           </div>
         </div>
 
         <div class="footer-actions">
-          <button type="button" class="button button-ghost" @click="exportToCSV">Download CSV</button>
-          <button v-if="workouts.length > 0" type="button" class="button button-danger" @click="clearAllWorkouts">Clear All</button>
+          <button type="button" class="button button-ghost" @click="exportToCSV">
+            Download CSV
+          </button>
+          <button
+            v-if="workouts.length > 0"
+            type="button"
+            class="button button-danger"
+            @click="clearAllWorkouts"
+          >
+            Clear All
+          </button>
         </div>
       </section>
 
@@ -164,7 +185,9 @@
           <div class="tutorial-modal workout-shell-card">
             <div class="flex items-center justify-between mb-6">
               <h2 class="title-md">Tutorial: {{ tutorialData.title }}</h2>
-              <button type="button" @click="closeTutorial" class="button button-ghost p-2">Close</button>
+              <button type="button" @click="closeTutorial" class="button button-ghost p-2">
+                Close
+              </button>
             </div>
 
             <div class="tutorial-body">
@@ -183,139 +206,139 @@
 <script>
 import WorkspaceLayout from '@/shared/components/layout/WorkspaceLayout.vue'
 import { memberSidebarItems } from '@/shared/components/layout/sidebarItems'
-import api from '@/shared/api/axios';
+import api from '@/shared/api/axios'
 
-const daftarHari = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const daftarHari = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 const workoutData = {
   Cardio: {
-    "Running (Lari)": {
-      desc: "Running is an effective cardio exercise to burn calories and improve heart health.",
-      video: "https://www.youtube.com/embed/9L2b2khySLE"
+    'Running (Lari)': {
+      desc: 'Running is an effective cardio exercise to burn calories and improve heart health.',
+      video: 'https://www.youtube.com/embed/9L2b2khySLE',
     },
-    "Cycling (Sepeda)": {
-      desc: "Cycling trains leg muscles, improves stamina, and is good for joint health.",
-      video: "https://www.youtube.com/embed/f0T0f_jF8-8"
+    'Cycling (Sepeda)': {
+      desc: 'Cycling trains leg muscles, improves stamina, and is good for joint health.',
+      video: 'https://www.youtube.com/embed/f0T0f_jF8-8',
     },
-    "Jump Rope": {
-      desc: "Skipping or jumping rope is a high-intensity cardio workout that burns many calories.",
-      video: "https://www.youtube.com/embed/u3zgHI899k8"
+    'Jump Rope': {
+      desc: 'Skipping or jumping rope is a high-intensity cardio workout that burns many calories.',
+      video: 'https://www.youtube.com/embed/u3zgHI899k8',
     },
-    "Burpees": {
-      desc: "Burpees combine squat, push-up, and jump. A very effective full-body workout.",
-      video: "https://www.youtube.com/embed/auQLvF8UORs"
+    Burpees: {
+      desc: 'Burpees combine squat, push-up, and jump. A very effective full-body workout.',
+      video: 'https://www.youtube.com/embed/auQLvF8UORs',
     },
-    "Jumping Jacks": {
-      desc: "Jumping jacks train coordination and balance.",
-      video: "https://www.youtube.com/embed/c4DAnQ6DtF8"
+    'Jumping Jacks': {
+      desc: 'Jumping jacks train coordination and balance.',
+      video: 'https://www.youtube.com/embed/c4DAnQ6DtF8',
     },
-    "Mountain Climbers": {
-      desc: "Mountain climbers mimic climbing a mountain in a plank position. Trains core, shoulders, and legs.",
-      video: "https://www.youtube.com/embed/nmwgirgXLYM"
+    'Mountain Climbers': {
+      desc: 'Mountain climbers mimic climbing a mountain in a plank position. Trains core, shoulders, and legs.',
+      video: 'https://www.youtube.com/embed/nmwgirgXLYM',
     },
-    "Swimming": {
-      desc: "Swimming trains all muscles without placing stress on joints.",
-      video: "https://www.youtube.com/embed/5HLW2aiXWW0"
-    }
+    Swimming: {
+      desc: 'Swimming trains all muscles without placing stress on joints.',
+      video: 'https://www.youtube.com/embed/5HLW2aiXWW0',
+    },
   },
   Strength: {
-    "Bench Press": {
-      desc: "Bench press trains chest muscles, triceps, and shoulders.",
-      video: "https://www.youtube.com/embed/rT7DgHISCHw"
+    'Bench Press': {
+      desc: 'Bench press trains chest muscles, triceps, and shoulders.',
+      video: 'https://www.youtube.com/embed/rT7DgHISCHw',
     },
-    "Squat": {
-      desc: "Squats train thighs, glutes, and core.",
-      video: "https://www.youtube.com/embed/MVMNk0HiTMg"
+    Squat: {
+      desc: 'Squats train thighs, glutes, and core.',
+      video: 'https://www.youtube.com/embed/MVMNk0HiTMg',
     },
-    "Deadlift": {
-      desc: "Deadlifts train lower back, glutes, and hamstrings.",
-      video: "https://www.youtube.com/embed/ytGaGIn3SjE"
+    Deadlift: {
+      desc: 'Deadlifts train lower back, glutes, and hamstrings.',
+      video: 'https://www.youtube.com/embed/ytGaGIn3SjE',
     },
-    "Overhead Press": {
-      desc: "Overhead press trains shoulders and triceps.",
-      video: "https://www.youtube.com/embed/QAQ64hK4SkI"
+    'Overhead Press': {
+      desc: 'Overhead press trains shoulders and triceps.',
+      video: 'https://www.youtube.com/embed/QAQ64hK4SkI',
     },
-    "Pull Up": {
-      desc: "Pull-ups train back, shoulders, and arms.",
-      video: "https://www.youtube.com/embed/eGo4IYlbE5g"
+    'Pull Up': {
+      desc: 'Pull-ups train back, shoulders, and arms.',
+      video: 'https://www.youtube.com/embed/eGo4IYlbE5g',
     },
-    "Push Up": {
-      desc: "Push-ups train chest, triceps, and core.",
-      video: "https://www.youtube.com/embed/IODxDxX7oi4"
+    'Push Up': {
+      desc: 'Push-ups train chest, triceps, and core.',
+      video: 'https://www.youtube.com/embed/IODxDxX7oi4',
     },
-    "Bicep Curl": {
-      desc: "Bicep curl trains front arm muscles (biceps).",
-      video: "https://www.youtube.com/embed/ykJmrZ5v0BA"
+    'Bicep Curl': {
+      desc: 'Bicep curl trains front arm muscles (biceps).',
+      video: 'https://www.youtube.com/embed/ykJmrZ5v0BA',
     },
-    "Tricep Extension": {
-      desc: "Tricep extension trains back arm muscles (triceps).",
-      video: "https://www.youtube.com/embed/nRiJVZDpdL0"
+    'Tricep Extension': {
+      desc: 'Tricep extension trains back arm muscles (triceps).',
+      video: 'https://www.youtube.com/embed/nRiJVZDpdL0',
     },
-    "Lunges": {
-      desc: "Lunges train thighs and glutes.",
-      video: "https://www.youtube.com/embed/QOVaHwm-Q6U"
+    Lunges: {
+      desc: 'Lunges train thighs and glutes.',
+      video: 'https://www.youtube.com/embed/QOVaHwm-Q6U',
     },
-    "Plank": {
-      desc: "Planks train core and body stability.",
-      video: "https://www.youtube.com/embed/ASdvN_XEl_c"
-    }
+    Plank: {
+      desc: 'Planks train core and body stability.',
+      video: 'https://www.youtube.com/embed/ASdvN_XEl_c',
+    },
   },
   Flexibility: {
-    "Cobra Stretch": {
-      desc: "Cobra stretch trains spine flexibility.",
-      video: "https://www.youtube.com/embed/JDcdpQCzk8U"
+    'Cobra Stretch': {
+      desc: 'Cobra stretch trains spine flexibility.',
+      video: 'https://www.youtube.com/embed/JDcdpQCzk8U',
     },
     "Child's Pose": {
       desc: "Child's pose is a relaxation pose that stretches the lower back.",
-      video: "https://www.youtube.com/embed/2N09E1K8u88"
+      video: 'https://www.youtube.com/embed/2N09E1K8u88',
     },
-    "Hamstring Stretch": {
-      desc: "Hamstring stretch stretches the back thigh muscles (hamstrings).",
-      video: "https://www.youtube.com/embed/6_9_WpY6p00"
+    'Hamstring Stretch': {
+      desc: 'Hamstring stretch stretches the back thigh muscles (hamstrings).',
+      video: 'https://www.youtube.com/embed/6_9_WpY6p00',
     },
-    "Butterfly Stretch": {
-      desc: "Butterfly stretch opens hips and inner thighs.",
-      video: "https://www.youtube.com/embed/MdE_m2f_v_4"
+    'Butterfly Stretch': {
+      desc: 'Butterfly stretch opens hips and inner thighs.',
+      video: 'https://www.youtube.com/embed/MdE_m2f_v_4',
     },
-    "Cat-Cow Stretch": {
-      desc: "Cat-cow stretch improves spine flexibility.",
-      video: "https://www.youtube.com/embed/w_U0S3H_E88"
+    'Cat-Cow Stretch': {
+      desc: 'Cat-cow stretch improves spine flexibility.',
+      video: 'https://www.youtube.com/embed/w_U0S3H_E88',
     },
-    "Yoga Sun Salutation": {
-      desc: "Sun salutation is a sequence of yoga poses that train flexibility and strength.",
-      video: "https://www.youtube.com/embed/8v_GvE66hnc"
-    }
-  }
-};
+    'Yoga Sun Salutation': {
+      desc: 'Sun salutation is a sequence of yoga poses that train flexibility and strength.',
+      video: 'https://www.youtube.com/embed/8v_GvE66hnc',
+    },
+  },
+}
 
 export default {
-  name: "WorkoutPlanView",
+  name: 'WorkoutPlanView',
   components: { WorkspaceLayout },
   data() {
     return {
       memberSidebarItems,
       formData: {
-        date: "",
-        day: "",
-        category: "",
-        name: "",
-        set: "",
-        weight: "",
-        reps: "",
-        duration: ""
+        date: '',
+        day: '',
+        category: '',
+        name: '',
+        set: '',
+        weight: '',
+        reps: '',
+        duration: '',
       },
       workouts: [],
       editId: null,
       tutorialVisible: false,
       tutorialData: {
-        title: "Select Exercise",
-        desc: "Search or select an exercise to see the tutorial.",
-        video: ""
+        title: 'Select Exercise',
+        desc: 'Search or select an exercise to see the tutorial.',
+        video: '',
       },
-      searchQuery: "",
+      searchQuery: '',
       loading: false,
-      refreshInterval: null
-    };
+      refreshInterval: null,
+    }
   },
 
   computed: {
@@ -328,251 +351,274 @@ export default {
     },
     exerciseOptions() {
       if (!this.formData.category || !workoutData[this.formData.category]) {
-        return [];
+        return []
       }
-      return Object.keys(workoutData[this.formData.category]);
+      return Object.keys(workoutData[this.formData.category])
     },
 
     stats() {
-      const total = this.workouts.length;
-      const beban = this.workouts.reduce((s, w) => s + (parseFloat(w.weight) || 0), 0);
-      const done = this.workouts.filter(w => w.completed).length;
-      const persen = total === 0 ? 0 : Math.round((done / total) * 100);
+      const total = this.workouts.length
+      const beban = this.workouts.reduce((s, w) => s + (parseFloat(w.weight) || 0), 0)
+      const done = this.workouts.filter((w) => w.completed).length
+      const persen = total === 0 ? 0 : Math.round((done / total) * 100)
       return {
         sessions: total,
         weight: beban,
-        percent: persen
-      };
+        percent: persen,
+      }
     },
 
     sortedWorkouts() {
       return [...this.workouts].sort((a, b) => {
-        if (a.completed !== b.completed) return a.completed ? 1 : -1;
-        return (a.date || "").localeCompare(b.date || "");
-      });
-    }
+        if (a.completed !== b.completed) return a.completed ? 1 : -1
+        return (a.date || '').localeCompare(b.date || '')
+      })
+    },
   },
 
   async mounted() {
-    await this.fetchWorkouts();
+    await this.fetchWorkouts()
     this.refreshInterval = setInterval(() => {
       if (document.visibilityState === 'visible') {
-        this.fetchWorkoutsSilent();
+        this.fetchWorkoutsSilent()
       }
-    }, 10000);
+    }, 10000)
   },
 
   beforeUnmount() {
     if (this.refreshInterval) {
-      clearInterval(this.refreshInterval);
+      clearInterval(this.refreshInterval)
     }
   },
 
   methods: {
     async fetchWorkoutsSilent() {
       try {
-        const response = await api.get('/workout-plans');
-        this.workouts = response.data;
+        const response = await api.get('/workout-plans')
+        this.workouts = response.data
       } catch {
         // Ignore background refresh errors
       }
     },
     async fetchWorkouts() {
-      this.loading = true;
+      this.loading = true
       try {
-        const response = await api.get('/workout-plans');
-        this.workouts = response.data;
+        const response = await api.get('/workout-plans')
+        this.workouts = response.data
       } catch (error) {
-        window.showFitnezToast('Failed to load workout schedule.', 'error');
+        window.showFitnezToast('Failed to load workout schedule.', 'error')
+      } finally {
+        this.loading = false
       }
     },
 
     onDateChange() {
       if (this.formData.date) {
-        const d = new Date(this.formData.date + 'T00:00:00');
-        this.formData.day = daftarHari[d.getDay()];
+        const d = new Date(this.formData.date + 'T00:00:00')
+        this.formData.day = daftarHari[d.getDay()]
       }
     },
 
     onCategoryChange() {
-      this.formData.name = '';
+      this.formData.name = ''
     },
 
     async handleSubmit() {
       if (!this.formData.name || !this.formData.date) {
-        alert("Select date and exercise!");
-        return;
+        alert('Select date and exercise!')
+        return
       }
 
-      this.loading = true;
+      this.loading = true
       const payload = {
         date: this.formData.date,
         day: this.formData.day,
         category: this.formData.category,
         name: this.formData.name,
-        set: parseInt(this.formData.set) || 0,
+        set: parseInt(this.formData.set, 10) || 0,
         weight: parseFloat(this.formData.weight) || 0,
-        reps: parseInt(this.formData.reps) || 0,
-        duration: parseInt(this.formData.duration) || 0,
-      };
+        reps: parseInt(this.formData.reps, 10) || 0,
+        duration: parseInt(this.formData.duration, 10) || 0,
+      }
 
       try {
         if (this.editId !== null) {
-          await api.put(`/workout-plans/${this.editId}`, this.formData);
-          window.showFitnezToast('Workout schedule successfully updated!');
-          this.editId = null;
+          await api.put(`/workout-plans/${this.editId}`, payload)
+          window.showFitnezToast('Workout schedule successfully updated!')
+          this.editId = null
         } else {
-          await api.post('/workout-plans', this.formData);
-          window.showFitnezToast('New workout schedule has been added!');
+          await api.post('/workout-plans', payload)
+          window.showFitnezToast('New workout schedule has been added!')
         }
-        await this.fetchWorkouts();
-        this.resetForm();
+        await this.fetchWorkouts()
+        this.resetForm()
       } catch (error) {
-        console.error("Save failed:", error);
-        window.showFitnezToast('Failed to save workout schedule.', 'error');
+        console.error('Save failed:', error)
+        window.showFitnezToast('Failed to save workout schedule.', 'error')
       } finally {
-        this.loading = false;
+        this.loading = false
       }
     },
 
     resetForm() {
       this.formData = {
-        date: "",
-        day: "",
-        category: "",
-        name: "",
-        set: "",
-        weight: "",
-        reps: "",
-        duration: ""
-      };
-      this.editId = null;
+        date: '',
+        day: '',
+        category: '',
+        name: '',
+        set: '',
+        weight: '',
+        reps: '',
+        duration: '',
+      }
+      this.editId = null
     },
 
     async toggleWorkout(id) {
-      const item = this.workouts.find(w => w.id === id);
-      if (!item) return;
+      const item = this.workouts.find((w) => w.id === id)
+      if (!item) return
       try {
-        await api.put(`/workout-plans/${id}`, { completed: !item.completed });
-        await this.fetchWorkouts();
+        await api.put(`/workout-plans/${id}`, { completed: !item.completed })
+        await this.fetchWorkouts()
       } catch (error) {
-        window.showFitnezToast('Failed to update workout status.', 'error');
+        window.showFitnezToast('Failed to update workout status.', 'error')
       }
     },
 
     async deleteWorkout(id) {
-      if (!confirm("Delete this schedule?")) return;
-      
+      if (!confirm('Delete this schedule?')) return
+
       try {
-        await api.delete(`/workout-plans/${id}`);
-        window.showFitnezToast('Workout schedule deleted.', 'success');
-        await this.fetchWorkouts();
+        await api.delete(`/workout-plans/${id}`)
+        window.showFitnezToast('Workout schedule deleted.', 'success')
+        await this.fetchWorkouts()
       } catch (error) {
-        console.error("Delete failed:", error);
-        window.showFitnezToast('Failed to delete schedule.', 'error');
+        console.error('Delete failed:', error)
+        window.showFitnezToast('Failed to delete schedule.', 'error')
       }
     },
 
     async clearAllWorkouts() {
-      if (!confirm("Delete your entire workout schedule?")) return;
+      if (!confirm('Delete your entire workout schedule?')) return
       try {
-        await api.delete('/workout-plans/clear-all');
-        window.showFitnezToast('Entire workout schedule has been deleted.');
-        await this.fetchWorkouts();
+        await api.delete('/workout-plans/clear-all')
+        window.showFitnezToast('Entire workout schedule has been deleted.')
+        await this.fetchWorkouts()
       } catch (error) {
-        console.error("Clear all failed:", error);
-        window.showFitnezToast('Failed to delete all schedules.', 'error');
+        console.error('Clear all failed:', error)
+        window.showFitnezToast('Failed to delete all schedules.', 'error')
       }
     },
 
     editWorkout(id) {
-      const itm = this.workouts.find(w => w.id === id);
-      if (!itm) return;
+      const itm = this.workouts.find((w) => w.id === id)
+      if (!itm) return
 
       this.formData = {
-        date: (itm.date || "").substring(0, 10),
-        day: itm.day || "",
-        category: itm.category || "",
-        name: itm.name || "",
-        set: itm.set || "",
-        weight: itm.weight || "",
-        reps: itm.reps || "",
-        duration: itm.duration || ""
-      };
+        date: (itm.date || '').substring(0, 10),
+        day: itm.day || '',
+        category: itm.category || '',
+        name: itm.name || '',
+        set: itm.set || '',
+        weight: itm.weight || '',
+        reps: itm.reps || '',
+        duration: itm.duration || '',
+      }
 
-      this.editId = id;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      this.editId = id
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     },
 
     exportToCSV() {
-      let csv = "data:text/csv;charset=utf-8,Date,Day,Category,Exercise,Set,Weight,Reps\n";
-      this.workouts.forEach(w => {
-        csv += `${(w.date || "").substring(0, 10)},${w.day},${w.category},${w.name},${w.set},${w.weight},${w.reps}\n`;
-      });
-      const a = document.createElement("a");
-      a.href = encodeURI(csv);
-      a.download = "workout_data.csv";
-      a.click();
+      const escapeCsvCell = (value) => {
+        let str = String(value ?? '')
+        if (/^[=+\-@\t\r]/.test(str)) {
+          str = `'${str}`
+        }
+        return `"${str.replace(/"/g, '""')}"`
+      }
+
+      const rows = [['Date', 'Day', 'Category', 'Exercise', 'Set', 'Weight', 'Reps']]
+      this.workouts.forEach((w) => {
+        rows.push([
+          (w.date || '').substring(0, 10),
+          w.day || '',
+          w.category || '',
+          w.name || '',
+          w.set ?? 0,
+          w.weight ?? 0,
+          w.reps ?? 0,
+        ])
+      })
+
+      const csvContent = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\n')
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'workout_data.csv'
+      a.click()
+      URL.revokeObjectURL(url)
     },
 
     showTutorial(name, category) {
       if (workoutData[category] && workoutData[category][name]) {
-        const data = workoutData[category][name];
+        const data = workoutData[category][name]
         this.tutorialData = {
           title: name,
           desc: data.desc,
-          video: data.video
-        };
-        this.tutorialVisible = true;
+          video: data.video,
+        }
+        this.tutorialVisible = true
         this.$nextTick(() => {
-          const el = document.getElementById("tutorial-section");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        });
+          const el = document.getElementById('tutorial-section')
+          if (el) el.scrollIntoView({ behavior: 'smooth' })
+        })
       } else {
-        alert(`Tutorial for "${name}" is not available yet.`);
+        alert(`Tutorial for "${name}" is not available yet.`)
       }
     },
 
     closeTutorial() {
-      this.tutorialVisible = false;
+      this.tutorialVisible = false
       this.tutorialData = {
-        title: "Select Exercise",
-        desc: "Search or select an exercise to see the tutorial.",
-        video: ""
-      };
-      this.searchQuery = "";
+        title: 'Select Exercise',
+        desc: 'Search or select an exercise to see the tutorial.',
+        video: '',
+      }
+      this.searchQuery = ''
     },
 
     searchVideo() {
-      const query = this.searchQuery.toLowerCase().trim();
+      const query = this.searchQuery.toLowerCase().trim()
       if (query.length < 2) {
-        alert("Enter at least 2 characters to search");
-        return;
+        alert('Enter at least 2 characters to search')
+        return
       }
 
       for (const category in workoutData) {
         for (const exerciseName in workoutData[category]) {
           if (exerciseName.toLowerCase().includes(query)) {
-            const data = workoutData[category][exerciseName];
+            const data = workoutData[category][exerciseName]
             this.tutorialData = {
               title: exerciseName,
               desc: data.desc,
-              video: data.video
-            };
-            this.tutorialVisible = true;
+              video: data.video,
+            }
+            this.tutorialVisible = true
             this.$nextTick(() => {
-              const el = document.getElementById("tutorial-section");
-              if (el) el.scrollIntoView({ behavior: "smooth" });
-            });
-            return;
+              const el = document.getElementById('tutorial-section')
+              if (el) el.scrollIntoView({ behavior: 'smooth' })
+            })
+            return
           }
         }
       }
 
-      alert(`Exercise "${query}" not found.`);
-    }
-  }
-};
+      alert(`Exercise "${query}" not found.`)
+    },
+  },
+}
 </script>
 
 <style scoped>

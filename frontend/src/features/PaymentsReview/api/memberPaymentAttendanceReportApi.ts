@@ -12,10 +12,14 @@ export const memberPaymentAttendanceReportApi = {
   },
 
   payments(query: Record<string, unknown>) {
-    return http.get<MemberReportPaymentPage>(`/admin/member-reports/payments${toQueryString(query)}`)
+    return http.get<MemberReportPaymentPage>(
+      `/admin/member-reports/payments${toQueryString(query)}`,
+    )
   },
 
   attendance(query: Record<string, unknown>) {
-    return http.get<MemberReportAttendancePage>(`/admin/member-reports/attendance${toQueryString(query)}`)
+    return http.get<MemberReportAttendancePage>(
+      `/admin/member-reports/attendance${toQueryString(query)}`,
+    )
   },
 }

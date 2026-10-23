@@ -15,7 +15,8 @@ class JwtService
         return $this->encode([
             'iss' => config('app.url'),
             'iat' => $issuedAt,
-            'exp' => $issuedAt + (int) env('JWT_TTL_SECONDS', 60 * 60 * 24 * 7),
+            'exp' => $issuedAt + (int) config('services.jwt.ttl_seconds', 60 * 60 * 24 * 7),
+            'jti' => (string) Str::uuid(),
             'sub' => $user->id,
             'id' => $user->id,
             'email' => $user->email,
@@ -74,7 +75,7 @@ class JwtService
 
     private function secret(): string
     {
-        return (string) env('JWT_SECRET', env('APP_KEY', Str::random(32)));
+        return (string) (config('services.jwt.secret') ?: config('app.key') ?: 'fitnez-local-jwt-secret');
     }
 
     private function base64UrlEncode(string $value): string

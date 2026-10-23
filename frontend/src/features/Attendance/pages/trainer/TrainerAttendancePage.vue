@@ -32,7 +32,9 @@ async function loadHistory() {
 async function doCheckIn() {
   actionLoading.value = true
   try {
-    const res = await http.post<{ id: number; check_in_time: string }>('/attendance/check-in', { attendance_type: 'trainer_checkin' })
+    const res = await http.post<{ id: number; check_in_time: string }>('/attendance/check-in', {
+      attendance_type: 'trainer_checkin',
+    })
     window.showFitnezToast('Check-in successful!', 'success')
     history.value.unshift({
       id: res.data.id,
@@ -65,7 +67,13 @@ async function doCheckOut() {
 
 function formatDateTime(val?: string) {
   if (!val) return '-'
-  return new Date(val).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(val).toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 onMounted(() => run(loadHistory))
@@ -79,28 +87,46 @@ onMounted(() => run(loadHistory))
     subtitle="Check in and check out for your trainer attendance sessions."
     :sidebar-items="trainerSidebarItems"
   >
-    <div style="display: grid; gap: 1.25rem;">
+    <div style="display: grid; gap: 1.25rem">
       <FitnezCard>
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+          "
+        >
           <div>
             <p class="eyebrow">Today's Attendance</p>
             <h2 class="title-md">
-              {{ checkInStatus === 'checked_in' ? 'You are currently checked in' : checkInStatus === 'checked_out' ? 'Ready to check in' : '--' }}
+              {{
+                checkInStatus === 'checked_in'
+                  ? 'You are currently checked in'
+                  : checkInStatus === 'checked_out'
+                    ? 'Ready to check in'
+                    : '--'
+              }}
             </h2>
           </div>
-          <div style="display: flex; gap: 0.75rem;">
+          <div style="display: flex; gap: 0.75rem">
             <button
               v-if="checkInStatus !== 'checked_in'"
               class="button button-primary"
               :disabled="actionLoading"
               @click="doCheckIn"
-            >{{ actionLoading ? 'Processing...' : 'Check-In' }}</button>
+            >
+              {{ actionLoading ? 'Processing...' : 'Check-In' }}
+            </button>
             <button
               v-if="checkInStatus === 'checked_in'"
               class="button button-danger"
               :disabled="actionLoading"
               @click="doCheckOut"
-            >{{ actionLoading ? 'Processing...' : 'Check-Out' }}</button>
+            >
+              {{ actionLoading ? 'Processing...' : 'Check-Out' }}
+            </button>
           </div>
         </div>
       </FitnezCard>
@@ -110,7 +136,7 @@ onMounted(() => run(loadHistory))
 
       <FitnezCard v-else>
         <p class="eyebrow">Attendance History</p>
-        <div class="responsive-table" style="margin-top: 1rem;">
+        <div class="responsive-table" style="margin-top: 1rem">
           <table class="data-table">
             <thead>
               <tr>
@@ -124,10 +150,33 @@ onMounted(() => run(loadHistory))
             <tbody>
               <tr v-for="item in history" :key="item.id">
                 <td>{{ formatDateTime(item.check_in_time) }}</td>
-                <td>{{ item.check_in_time ? new Date(item.check_in_time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-' }}</td>
-                <td>{{ item.check_out_time ? new Date(item.check_out_time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-' }}</td>
+                <td>
+                  {{
+                    item.check_in_time
+                      ? new Date(item.check_in_time).toLocaleTimeString('id-ID', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : '-'
+                  }}
+                </td>
+                <td>
+                  {{
+                    item.check_out_time
+                      ? new Date(item.check_out_time).toLocaleTimeString('id-ID', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : '-'
+                  }}
+                </td>
                 <td>{{ item.attendance_type || '-' }}</td>
-                <td><span :class="['status', item.check_out_time ? 'status-success' : 'status-warning']">{{ item.check_out_time ? 'Completed' : 'Active' }}</span></td>
+                <td>
+                  <span
+                    :class="['status', item.check_out_time ? 'status-success' : 'status-warning']"
+                    >{{ item.check_out_time ? 'Completed' : 'Active' }}</span
+                  >
+                </td>
               </tr>
               <tr v-if="!history.length">
                 <td colspan="5" class="empty-cell">No attendance history yet.</td>
@@ -141,11 +190,36 @@ onMounted(() => run(loadHistory))
 </template>
 
 <style scoped>
-.responsive-table { overflow-x: auto; }
-.data-table { width: 100%; border-collapse: collapse; }
-.data-table th, .data-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--color-border); }
-.data-table th { font-weight: 700; font-size: 0.8rem; color: var(--color-muted); }
-.empty-cell { color: var(--color-muted); font-weight: 800; padding: 2rem; text-align: center; }
-.button-danger { background: #e53e3e; color: white; border: none; }
-.button-danger:hover { background: #c53030; }
+.responsive-table {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th,
+.data-table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+.data-table th {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+.empty-cell {
+  color: var(--color-muted);
+  font-weight: 800;
+  padding: 2rem;
+  text-align: center;
+}
+.button-danger {
+  background: #e53e3e;
+  color: white;
+  border: none;
+}
+.button-danger:hover {
+  background: #c53030;
+}
 </style>

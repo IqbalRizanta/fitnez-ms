@@ -7,6 +7,7 @@ use App\Features\Auth\Services\Auth\JwtService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
 class JwtAuthenticate
@@ -26,8 +27,24 @@ class JwtAuthenticate
         }
 
         try {
+            if (Cache::has('jwt_revoked_'.hash('sha256', $token))) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthenticated. Token has been revoked.',
+                    'data' => null,
+                ], 401);
+            }
+
             $payload = $this->jwtService->payloadFromToken($token);
             $user = $this->jwtService->userFromToken($token);
+
+            if (! $user->is_active) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthenticated. This account is inactive.',
+                    'data' => null,
+                ], 403);
+            }
 
             if ($user->isPastMembershipRenewalGracePeriod()) {
                 $user->delete();
@@ -39,8 +56,10 @@ class JwtAuthenticate
                 ], 410);
             }
 
-            $user->activateDueMembershipRenewal();
-            $user->refresh()->loadMissing('role');
+            if ($user->renewal_package_id !== null) {
+                $user->activateDueMembershipRenewal();
+                $user->refresh()->loadMissing('role');
+            }
 
             Auth::setUser($user);
             $request->setUserResolver(fn () => $user);

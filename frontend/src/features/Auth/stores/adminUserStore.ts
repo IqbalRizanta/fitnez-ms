@@ -1,5 +1,9 @@
 import { defineStore } from 'pinia'
-import { adminUsersApi, type TableQuery, type AdminUserSummary } from '@/features/Auth/api/adminUsersApi'
+import {
+  adminUsersApi,
+  type TableQuery,
+  type AdminUserSummary,
+} from '@/features/Auth/api/adminUsersApi'
 import type { FitnezUser } from '@/features/Auth/types/auth'
 import type { Role } from '@/shared/types/masterData'
 

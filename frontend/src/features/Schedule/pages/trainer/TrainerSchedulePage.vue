@@ -36,8 +36,13 @@ function statusLabel(value?: string | null) {
 }
 
 const dayLabels: Record<string, string> = {
-  monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu',
-  friday: 'Fri', saturday: 'Sat', sunday: 'Sun',
+  monday: 'Mon',
+  tuesday: 'Tue',
+  wednesday: 'Wed',
+  thursday: 'Thu',
+  friday: 'Fri',
+  saturday: 'Sat',
+  sunday: 'Sun',
 }
 
 const selectedDateStr = ref<string | null>(null)
@@ -61,13 +66,13 @@ const pastBookings = computed(() => {
 
 const currentList = computed(() => {
   let list = activeTab.value === 'Upcoming' ? upcomingBookings.value : pastBookings.value
-  
+
   if (selectedDateStr.value) {
     const targetDate = selectedDateStr.value
     const dateObj = new Date(targetDate)
     const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase()
-    
-    list = list.filter(b => {
+
+    list = list.filter((b) => {
       if (!b.start_date || !b.end_date) return false
       // Check range
       if (targetDate < b.start_date || targetDate > b.end_date) return false
@@ -76,7 +81,7 @@ const currentList = computed(() => {
       return days.includes(weekday)
     })
   }
-  
+
   return list
 })
 
@@ -161,7 +166,8 @@ const calendarDays = computed(() => {
   const today = new Date()
   for (let d = 1; d <= totalDays; d++) {
     const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear()
+    const isToday =
+      d === today.getDate() && month === today.getMonth() && year === today.getFullYear()
     days.push({ day: d, dateStr, isToday })
   }
 
@@ -172,12 +178,12 @@ function hasSessionOnDate(dateStr: string): boolean {
   if (!dateStr) return false
   const dateObj = new Date(dateStr)
   const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase()
-  
-  return store.bookings.some(b => {
+
+  return store.bookings.some((b) => {
     if (b.status !== 'confirmed' && b.status !== 'completed') return false
     if (!b.start_date || !b.end_date) return false
     if (dateStr < b.start_date || dateStr > b.end_date) return false
-    
+
     const days = b.session_days?.map((d: string) => d.toLowerCase()) || []
     return days.includes(weekday)
   })
@@ -201,9 +207,7 @@ useAutoRefresh(() => store.loadBookings(), 8000)
     :sidebar-items="trainerSidebarItems"
   >
     <div class="trainer-schedule-layout">
-      
       <div class="schedule-grid">
-        
         <!-- LEFT COLUMN: CALENDAR & FILTERS -->
         <div class="left-column">
           <!-- Calendar Card -->
@@ -211,10 +215,20 @@ useAutoRefresh(() => store.loadBookings(), 8000)
             <div class="calendar-header mb-4">
               <h3 class="font-bold text-gray-900">{{ currentMonthYear }}</h3>
               <div class="flex gap-2">
-                <button class="nav-arrow-btn" type="button" aria-label="Previous month" @click="prevMonth">
+                <button
+                  class="nav-arrow-btn"
+                  type="button"
+                  aria-label="Previous month"
+                  @click="prevMonth"
+                >
                   <span class="material-symbols-outlined">chevron_left</span>
                 </button>
-                <button class="nav-arrow-btn" type="button" aria-label="Next month" @click="nextMonth">
+                <button
+                  class="nav-arrow-btn"
+                  type="button"
+                  aria-label="Next month"
+                  @click="nextMonth"
+                >
                   <span class="material-symbols-outlined">chevron_right</span>
                 </button>
               </div>
@@ -237,29 +251,29 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                 v-for="(d, idx) in calendarDays"
                 :key="idx"
                 :class="[
-                  'day-number-cell', 
-                  { 
-                    'today-cell': d.isToday, 
+                  'day-number-cell',
+                  {
+                    'today-cell': d.isToday,
                     'selected-cell': selectedDateStr === d.dateStr,
-                    'empty-cell-placeholder': !d.day 
-                  }
+                    'empty-cell-placeholder': !d.day,
+                  },
                 ]"
                 @click="d.day && selectDate(d.dateStr)"
               >
                 <span v-if="d.day">{{ d.day }}</span>
-                
+
                 <div v-if="d.day && hasSessionOnDate(d.dateStr)" class="dots-wrapper">
                   <span class="dot-indicator dot-active"></span>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
 
         <!-- RIGHT COLUMN: SCHEDULE LISTING -->
-        <div class="right-column bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
-          
+        <div
+          class="right-column bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col overflow-hidden"
+        >
           <!-- TAB HEADERS -->
           <div class="flex border-b border-gray-100">
             <button
@@ -277,13 +291,16 @@ useAutoRefresh(() => store.loadBookings(), 8000)
           </div>
 
           <!-- Active Date Filter Indicator -->
-          <div v-if="selectedDateStr" class="bg-blue-50 border-b border-blue-100 px-6 py-3 flex justify-between items-center">
+          <div
+            v-if="selectedDateStr"
+            class="bg-blue-50 border-b border-blue-100 px-6 py-3 flex justify-between items-center"
+          >
             <span class="text-xs text-blue-800 font-bold flex items-center gap-1.5">
               <span class="material-symbols-outlined text-sm">filter_alt</span>
               Showing sessions for <strong>{{ formatDate(selectedDateStr) }}</strong>
             </span>
-            <button 
-              type="button" 
+            <button
+              type="button"
               class="text-xs text-blue-600 hover:text-blue-800 font-extrabold underline cursor-pointer"
               @click="selectedDateStr = null"
             >
@@ -300,14 +317,28 @@ useAutoRefresh(() => store.loadBookings(), 8000)
 
             <!-- Dynamic Session List -->
             <div v-else-if="currentList.length > 0" class="sessions-stack">
-              <div v-for="b in currentList" :key="b.id" class="session-detail-card bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+              <div
+                v-for="b in currentList"
+                :key="b.id"
+                class="session-detail-card bg-white border border-gray-100 rounded-xl p-5 shadow-sm"
+              >
                 <div class="flex justify-between items-start mb-4">
                   <div>
                     <h4 class="member-name">{{ b.member?.full_name ?? 'Member' }}</h4>
-                    <p class="session-desc-meta">{{ b.sessions_per_week }}×/week · {{ b.session_time }} · {{ b.session_days?.map((d: string) => dayLabels[d] || d).join(', ') || '-' }}</p>
+                    <p class="session-desc-meta">
+                      {{ b.sessions_per_week }}×/week · {{ b.session_time }} ·
+                      {{ b.session_days?.map((d: string) => dayLabels[d] || d).join(', ') || '-' }}
+                    </p>
                   </div>
                   <span
-                    :class="['status-pill border', b.status === 'pending_payment' ? 'bg-amber-100 text-amber-800 border-amber-200' : b.status === 'confirmed' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-gray-100 text-gray-800 border-gray-200']"
+                    :class="[
+                      'status-pill border',
+                      b.status === 'pending_payment'
+                        ? 'bg-amber-100 text-amber-800 border-amber-200'
+                        : b.status === 'confirmed'
+                          ? 'bg-green-100 text-green-800 border-green-200'
+                          : 'bg-gray-100 text-gray-800 border-gray-200',
+                    ]"
                   >
                     {{ statusLabel(b.status) }}
                   </span>
@@ -319,7 +350,8 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                     <span>{{ b.start_date }} – {{ b.end_date }}</span>
                   </div>
                   <div class="text-xs text-gray-500 font-bold mt-1">
-                    {{ b.total_sessions }} sessions · {{ b.session_time }} · {{ b.sessions_per_week }}×/week
+                    {{ b.total_sessions }} sessions · {{ b.session_time }} ·
+                    {{ b.sessions_per_week }}×/week
                   </div>
                 </div>
 
@@ -333,19 +365,28 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                     class="text-blue-600 font-bold text-xs flex items-center gap-1 hover:text-blue-800"
                     @click="toggleSessions(b.id)"
                   >
-                    <span class="material-symbols-outlined text-sm">{{ expandedSessions.has(b.id) ? 'expand_less' : 'expand_more' }}</span>
+                    <span class="material-symbols-outlined text-sm">{{
+                      expandedSessions.has(b.id) ? 'expand_less' : 'expand_more'
+                    }}</span>
                     {{ expandedSessions.has(b.id) ? 'Hide' : 'Show' }} Session Dates
                   </button>
                   <div v-if="expandedSessions.has(b.id)" class="session-dates-grid mt-2">
-                    <div v-if="sessionLoadingMap.get(b.id)" class="text-xs text-gray-400 italic p-2">Loading...</div>
+                    <div
+                      v-if="sessionLoadingMap.get(b.id)"
+                      class="text-xs text-gray-400 italic p-2"
+                    >
+                      Loading...
+                    </div>
                     <div
                       v-else
-                      v-for="date in (sessionDatesMap.get(b.id) || [])"
+                      v-for="date in sessionDatesMap.get(b.id) || []"
                       :key="date"
                       class="session-date-chip"
                     >
                       <span>{{ formatDate(date) }}</span>
-                      <span class="time-badge">{{ sessionTimesMap.get(b.id) || b.session_time }}</span>
+                      <span class="time-badge">{{
+                        sessionTimesMap.get(b.id) || b.session_time
+                      }}</span>
                     </div>
                   </div>
                 </div>
@@ -377,15 +418,16 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                 {{ activeTab === 'Upcoming' ? 'No active sessions yet' : 'No session history yet' }}
               </h3>
               <p class="empty-desc">
-                {{ activeTab === 'Upcoming' ? 'You do not have any training sessions scheduled for today or the next few days.' : 'All completed or cancelled sessions will be saved in the history.' }}
+                {{
+                  activeTab === 'Upcoming'
+                    ? 'You do not have any training sessions scheduled for today or the next few days.'
+                    : 'All completed or cancelled sessions will be saved in the history.'
+                }}
               </p>
             </div>
           </div>
-
         </div>
-
       </div>
-
     </div>
   </WorkspaceLayout>
 </template>
@@ -401,7 +443,11 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   font-feature-settings: 'liga';
   font-size: 1.25rem;
   font-style: normal;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   font-weight: normal;
   letter-spacing: normal;
   line-height: 1;
@@ -545,8 +591,12 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   border-radius: 999px;
 }
 
-.dot-online { background-color: #3b82f6; }
-.dot-offline { background-color: #f59e0b; }
+.dot-online {
+  background-color: #3b82f6;
+}
+.dot-offline {
+  background-color: #f59e0b;
+}
 
 /* CHECKBOX FILTERS */
 .checkboxes-stack {
@@ -629,7 +679,7 @@ useAutoRefresh(() => store.loadBookings(), 8000)
 
 .session-detail-card:hover {
   border-color: #d1d5db;
-  box-shadow: 0 4px 12px rgba(15,23,42,0.03);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
 }
 
 .member-name {
@@ -805,17 +855,39 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   background-color: #2563eb;
 }
 
-.mb-2 { margin-bottom: 0.5rem; }
-.mb-4 { margin-bottom: 1rem; }
-.mt-1 { margin-top: 0.25rem; }
-.flex { display: flex; }
-.justify-between { justify-content: space-between; }
-.items-center { align-items: center; }
-.items-start { align-items: flex-start; }
-.gap-2 { gap: 0.5rem; }
-.gap-1 { gap: 0.25rem; }
-.flex-1 { flex: 1 1 0%; }
-.w-full { width: 100%; }
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+.mb-4 {
+  margin-bottom: 1rem;
+}
+.mt-1 {
+  margin-top: 0.25rem;
+}
+.flex {
+  display: flex;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.items-center {
+  align-items: center;
+}
+.items-start {
+  align-items: flex-start;
+}
+.gap-2 {
+  gap: 0.5rem;
+}
+.gap-1 {
+  gap: 0.25rem;
+}
+.flex-1 {
+  flex: 1 1 0%;
+}
+.w-full {
+  width: 100%;
+}
 
 @media (max-width: 760px) {
   .trainer-schedule-layout,

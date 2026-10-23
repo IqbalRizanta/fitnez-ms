@@ -3,9 +3,9 @@
 namespace App\Features\Reports\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Shared\Requests\Admin\AuthActivityReportRequest;
 use App\Models\SystemLog;
 use App\Models\User;
+use App\Shared\Requests\Admin\AuthActivityReportRequest;
 use App\Support\ApiResponse;
 use App\Support\SearchTerm;
 use Illuminate\Http\Request;
@@ -44,6 +44,9 @@ class AuthActivityReportController extends Controller
     {
         $data = $request->validated();
         $search = SearchTerm::contains($data['search'] ?? null);
+        $actionType = $data['action_type'] ?? $data['status'] ?? null;
+        $startDate = $data['start_date'] ?? $data['from'] ?? null;
+        $endDate = $data['end_date'] ?? $data['to'] ?? null;
 
         $logs = SystemLog::query()
             ->with('user.role')
@@ -58,12 +61,12 @@ class AuthActivityReportController extends Controller
                         });
                 });
             })
-            ->when($data['action_type'] ?? null, fn ($query, $action) => $query->where('action_type', $action))
+            ->when($actionType, fn ($query, $action) => $query->where('action_type', $action))
             ->when($data['role'] ?? null, function ($query, $role) {
                 $query->whereHas('user.role', fn ($roleQuery) => $roleQuery->where('name', $role));
             })
-            ->when($data['start_date'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($data['end_date'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
+            ->when($startDate, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
+            ->when($endDate, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
             ->orderByDesc('created_at')
             ->paginate($request->perPage(15));
 
@@ -74,6 +77,8 @@ class AuthActivityReportController extends Controller
     {
         $data = $request->validated();
         $search = SearchTerm::contains($data['search'] ?? null);
+        $startDate = $data['start_date'] ?? $data['from'] ?? null;
+        $endDate = $data['end_date'] ?? $data['to'] ?? null;
 
         $registrations = User::query()
             ->with('role')
@@ -87,8 +92,8 @@ class AuthActivityReportController extends Controller
             ->when($data['role'] ?? null, function ($query, $role) {
                 $query->whereHas('role', fn ($roleQuery) => $roleQuery->where('name', $role));
             })
-            ->when($data['start_date'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($data['end_date'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
+            ->when($startDate, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
+            ->when($endDate, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
             ->orderByDesc('created_at')
             ->paginate($request->perPage(15));
 

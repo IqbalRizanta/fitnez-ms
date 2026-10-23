@@ -3,8 +3,6 @@
 namespace App\Features\Sse\Controllers;
 
 use App\Http\Controllers\Controller;
-
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -13,20 +11,37 @@ class SseController extends Controller
     public function stream(string $jobId)
     {
         $response = new StreamedResponse(function () use ($jobId) {
-            while (true) {
-                if (connection_aborted()) break;
+            $ticks = 0;
+            $maxTicks = 120;
+
+            while ($ticks++ < $maxTicks) {
+                if (connection_aborted()) {
+                    break;
+                }
+
+                $status = Cache::get("sse_status_{$jobId}");
+                if ($status === null) {
+                    echo "event: progress\n";
+                    echo 'data: '.json_encode([
+                        'progress' => 0,
+                        'status' => 'failed',
+                        'message' => 'Job not found or already completed.',
+                    ])."\n\n";
+                    @ob_flush();
+                    flush();
+                    break;
+                }
 
                 $progress = Cache::get("sse_progress_{$jobId}", 0);
-                $status = Cache::get("sse_status_{$jobId}", 'processing');
                 $message = Cache::get("sse_message_{$jobId}", '');
 
                 echo "event: progress\n";
-                echo "data: " . json_encode([
+                echo 'data: '.json_encode([
                     'progress' => (int) $progress,
                     'status' => $status,
                     'message' => $message,
-                ]) . "\n\n";
-                ob_flush();
+                ])."\n\n";
+                @ob_flush();
                 flush();
 
                 if ($status === 'completed' || $status === 'failed') {

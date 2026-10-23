@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia'
 import { trainerRentHistoryApi } from '@/features/RentHistory/api/trainerRentHistoryApi'
-import type { TrainerRentHistory, TrainerRentSummary, TrainerIncomeBreakdown } from '@/features/RentHistory/types/trainerRentHistory'
+import type {
+  TrainerRentHistory,
+  TrainerRentSummary,
+  TrainerIncomeBreakdown,
+} from '@/features/RentHistory/types/trainerRentHistory'
 
 export const useTrainerRentHistoryStore = defineStore('trainerRentHistory', {
   state: () => ({

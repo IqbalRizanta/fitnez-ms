@@ -27,7 +27,10 @@ async function checkStatus() {
   loading.value = true
 
   try {
-    const response = await manualRegistrationApi.status(registrationCode.value.trim(), email.value.trim())
+    const response = await manualRegistrationApi.status(
+      registrationCode.value.trim(),
+      email.value.trim(),
+    )
     registration.value = response.data
     localStorage.setItem('fitnez_last_registration_code', registrationCode.value.trim())
     localStorage.setItem('fitnez_last_registration_email', email.value.trim())
@@ -88,12 +91,21 @@ function copyCode() {
 }
 
 function formatCurrency(value: number) {
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value)
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value)
 }
 
 function formatDate(value: string | null) {
   if (!value) return ''
-  return new Date(value).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(value).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
 }
 
 onMounted(() => {
@@ -109,13 +121,14 @@ onMounted(() => {
 
     <!-- Main Content -->
     <main class="reg-main">
-      
       <!-- Lookup Form Screen (No registration loaded yet) -->
       <div v-if="!registration">
         <div class="reg-header-center">
           <p class="reg-eyebrow">REGISTRATION STATUS</p>
           <h1 class="reg-title">Track your application.</h1>
-          <p class="reg-subtitle">Enter your registration code and email address to check your status.</p>
+          <p class="reg-subtitle">
+            Enter your registration code and email address to check your status.
+          </p>
         </div>
 
         <div class="lookup-card-wrapper">
@@ -124,7 +137,9 @@ onMounted(() => {
             <form @submit.prevent="checkStatus" class="fields-stack">
               <!-- Registration Code -->
               <div class="field-group">
-                <label class="field-label">Registration Code <span class="required-mark">*</span></label>
+                <label class="field-label"
+                  >Registration Code <span class="required-mark">*</span></label
+                >
                 <input
                   v-model="registrationCode"
                   class="field-input"
@@ -136,7 +151,9 @@ onMounted(() => {
 
               <!-- Email -->
               <div class="field-group">
-                <label class="field-label">Email Address <span class="required-mark">*</span></label>
+                <label class="field-label"
+                  >Email Address <span class="required-mark">*</span></label
+                >
                 <input
                   v-model="email"
                   class="field-input"
@@ -153,11 +170,7 @@ onMounted(() => {
 
               <!-- Actions -->
               <div class="lookup-actions">
-                <button
-                  type="submit"
-                  class="btn-primary-full"
-                  :disabled="loading"
-                >
+                <button type="submit" class="btn-primary-full" :disabled="loading">
                   {{ loading ? 'Checking Status...' : 'Check Status' }}
                 </button>
                 <RouterLink to="/register" class="btn-outline-pill-full">
@@ -178,9 +191,7 @@ onMounted(() => {
             <h1 class="reg-title">Hello, {{ registration.full_name }}!</h1>
             <p class="reg-subtitle">Here is the status of your registration request.</p>
           </div>
-          <button @click="registration = null" class="btn-outline-pill">
-            Check Another Code
-          </button>
+          <button @click="registration = null" class="btn-outline-pill">Check Another Code</button>
         </div>
 
         <div class="reg-form-grid">
@@ -203,7 +214,9 @@ onMounted(() => {
               <!-- Price/Amount info -->
               <div class="price-callout price-callout-lg">
                 <div class="price-callout-label">Amount Paid / To Pay</div>
-                <div class="price-callout-value">{{ formatCurrency(Number(registration.amount)) }}</div>
+                <div class="price-callout-value">
+                  {{ formatCurrency(Number(registration.amount)) }}
+                </div>
                 <div class="price-callout-info">
                   Package: {{ registration.package?.name || 'Loading Package...' }}
                 </div>
@@ -238,7 +251,10 @@ onMounted(() => {
 
               <!-- Approved Action -->
               <div v-if="registration.status === 'approved'" class="approved-box">
-                <p class="approved-text">✓ Your account has been activated! You can now log in using your email and password.</p>
+                <p class="approved-text">
+                  ✓ Your account has been activated! You can now log in using your email and
+                  password.
+                </p>
                 <RouterLink to="/login/member" class="btn-primary-full text-center-link">
                   Login Now
                 </RouterLink>
@@ -251,35 +267,73 @@ onMounted(() => {
             <!-- If Awaiting Payment -->
             <div v-if="registration.status === 'awaiting_payment'" class="reg-card">
               <h2 class="card-heading">Payment Instructions</h2>
-              <p class="card-subtitle">Please transfer payment to the details below, then upload your transaction receipt.</p>
+              <p class="card-subtitle">
+                Please transfer payment to the details below, then upload your transaction receipt.
+              </p>
 
               <div class="payment-details-box">
                 <div>
                   <p class="detail-label">Payment Method</p>
-                  <h3 class="detail-value">{{ registration.paymentMethod?.display_name || registration.payment_method?.display_name || 'Manual Payment' }}</h3>
-                  <p class="detail-desc">{{ registration.paymentMethod?.instructions || registration.payment_method?.instructions }}</p>
+                  <h3 class="detail-value">
+                    {{
+                      registration.paymentMethod?.display_name ||
+                      registration.payment_method?.display_name ||
+                      'Manual Payment'
+                    }}
+                  </h3>
+                  <p class="detail-desc">
+                    {{
+                      registration.paymentMethod?.instructions ||
+                      registration.payment_method?.instructions
+                    }}
+                  </p>
                 </div>
 
                 <!-- Bank details -->
-                <div v-if="(registration.paymentMethod?.type || registration.payment_method?.type) === 'bank_transfer'" class="bank-details">
+                <div
+                  v-if="
+                    (registration.paymentMethod?.type || registration.payment_method?.type) ===
+                    'bank_transfer'
+                  "
+                  class="bank-details"
+                >
                   <div class="bank-row">
                     <span>Bank Name</span>
-                    <span class="bank-val">{{ registration.paymentMethod?.bank_name || registration.payment_method?.bank_name }}</span>
+                    <span class="bank-val">{{
+                      registration.paymentMethod?.bank_name ||
+                      registration.payment_method?.bank_name
+                    }}</span>
                   </div>
                   <div class="bank-row">
                     <span>Account Number</span>
-                    <span class="bank-val selectable">{{ registration.paymentMethod?.account_number || registration.payment_method?.account_number }}</span>
+                    <span class="bank-val selectable">{{
+                      registration.paymentMethod?.account_number ||
+                      registration.payment_method?.account_number
+                    }}</span>
                   </div>
                   <div class="bank-row bank-row-last">
                     <span>Account Name</span>
-                    <span class="bank-val">{{ registration.paymentMethod?.account_name || registration.payment_method?.account_name }}</span>
+                    <span class="bank-val">{{
+                      registration.paymentMethod?.account_name ||
+                      registration.payment_method?.account_name
+                    }}</span>
                   </div>
                 </div>
 
                 <!-- QRIS Image -->
-                <div v-if="(registration.paymentMethod?.type || registration.payment_method?.type) === 'qris'" class="qris-box">
+                <div
+                  v-if="
+                    (registration.paymentMethod?.type || registration.payment_method?.type) ===
+                    'qris'
+                  "
+                  class="qris-box"
+                >
                   <img
-                    :src="registration.paymentMethod?.qris_image_url || registration.payment_method?.qris_image_url || ''"
+                    :src="
+                      registration.paymentMethod?.qris_image_url ||
+                      registration.payment_method?.qris_image_url ||
+                      ''
+                    "
                     alt="QRIS Code"
                     class="qris-img"
                   />
@@ -290,7 +344,9 @@ onMounted(() => {
               <!-- Upload proof section -->
               <div class="upload-section">
                 <h3 class="upload-title">Upload Payment Proof</h3>
-                <p class="upload-desc">Please upload transaction receipt image in JPG, PNG, or WebP format.</p>
+                <p class="upload-desc">
+                  Please upload transaction receipt image in JPG, PNG, or WebP format.
+                </p>
 
                 <div class="file-drop-zone">
                   <input
@@ -301,7 +357,9 @@ onMounted(() => {
                   />
                   <div class="file-drop-content">
                     <span class="material-symbols-outlined file-icon">upload_file</span>
-                    <span class="file-text">{{ proofFile ? proofFile.name : 'Choose payment proof image' }}</span>
+                    <span class="file-text">{{
+                      proofFile ? proofFile.name : 'Choose payment proof image'
+                    }}</span>
                   </div>
                 </div>
 
@@ -328,13 +386,21 @@ onMounted(() => {
               <div class="verification-pending-box">
                 <span class="material-symbols-outlined pending-icon">hourglass_empty</span>
                 <h3>Under Review</h3>
-                <p>We are verifying your transaction. Usually this takes less than 24 hours. A confirmation email will be sent to <strong>{{ registration.email }}</strong> once approved.</p>
+                <p>
+                  We are verifying your transaction. Usually this takes less than 24 hours. A
+                  confirmation email will be sent to <strong>{{ registration.email }}</strong> once
+                  approved.
+                </p>
               </div>
 
               <div v-if="registration.payment_proof_url" class="proof-preview-box">
                 <p class="detail-label">Submitted Payment Proof</p>
                 <div class="proof-image-wrapper">
-                  <img :src="registration.payment_proof_url" alt="Payment Proof" class="proof-img" />
+                  <img
+                    :src="registration.payment_proof_url"
+                    alt="Payment Proof"
+                    class="proof-img"
+                  />
                 </div>
               </div>
             </div>
@@ -347,7 +413,10 @@ onMounted(() => {
                   <span class="step-num">1</span>
                   <div>
                     <h4>Log in to your account</h4>
-                    <p>Click "Login Now" and use your email and the password you set during registration.</p>
+                    <p>
+                      Click "Login Now" and use your email and the password you set during
+                      registration.
+                    </p>
                   </div>
                 </div>
                 <div class="step-item">
@@ -363,7 +432,10 @@ onMounted(() => {
                   <span class="step-num text-red">!</span>
                   <div>
                     <h4>Re-register or contact support</h4>
-                    <p>If you believe there was a mistake, please register again with a valid transaction receipt, or contact support.</p>
+                    <p>
+                      If you believe there was a mistake, please register again with a valid
+                      transaction receipt, or contact support.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -371,7 +443,6 @@ onMounted(() => {
           </div>
         </div>
       </div>
-
     </main>
 
     <LandingPublicFooter />
@@ -502,8 +573,13 @@ onMounted(() => {
   transition: all 0.2s;
   text-align: center;
 }
-.btn-primary-full:hover { background: #1e293b; }
-.btn-primary-full:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary-full:hover {
+  background: #1e293b;
+}
+.btn-primary-full:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 .text-center-link {
   display: block;
@@ -590,7 +666,9 @@ onMounted(() => {
   font-size: 15px;
   color: #0b1c30;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .field-input:focus {
@@ -667,7 +745,9 @@ onMounted(() => {
   justify-content: center;
   transition: background 0.15s;
 }
-.code-copy-btn:hover { background: #e0e7ff; }
+.code-copy-btn:hover {
+  background: #e0e7ff;
+}
 
 /* ===== Price Callout ===== */
 .price-callout {
@@ -739,10 +819,22 @@ onMounted(() => {
   padding: 0.25rem 0.5rem;
   border-radius: 0.375rem;
 }
-.status-text.awaiting_payment { background: #fef3c7; color: #d97706; }
-.status-text.awaiting_admin_review { background: #e0f2fe; color: #0284c7; }
-.status-text.approved { background: #dcfce7; color: #16a34a; }
-.status-text.rejected { background: #fee2e2; color: #dc2626; }
+.status-text.awaiting_payment {
+  background: #fef3c7;
+  color: #d97706;
+}
+.status-text.awaiting_admin_review {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+.status-text.approved {
+  background: #dcfce7;
+  color: #16a34a;
+}
+.status-text.rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
 
 /* ===== Approved Box ===== */
 .approved-box {
@@ -890,7 +982,9 @@ onMounted(() => {
   cursor: pointer;
   transition: border-color 0.2s;
 }
-.file-drop-zone:hover { border-color: #0058be; }
+.file-drop-zone:hover {
+  border-color: #0058be;
+}
 
 .file-input-hidden {
   position: absolute;
@@ -908,7 +1002,9 @@ onMounted(() => {
   color: #64748b;
 }
 
-.file-icon { font-size: 22px; }
+.file-icon {
+  font-size: 22px;
+}
 
 .file-text {
   font-size: 14px;

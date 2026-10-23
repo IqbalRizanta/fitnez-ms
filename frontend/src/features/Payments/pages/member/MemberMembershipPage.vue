@@ -4,7 +4,11 @@ import WorkspaceLayout from '@/shared/components/layout/WorkspaceLayout.vue'
 import { memberSidebarItems } from '@/shared/components/layout/sidebarItems'
 import FitnezCard from '@/shared/components/ui/FitnezCard.vue'
 import StatCard from '@/shared/components/ui/StatCard.vue'
-import { memberMembershipApi, type MembershipPackage, type MembershipStatusPayload } from '@/features/Payments/api/memberMembershipApi'
+import {
+  memberMembershipApi,
+  type MembershipPackage,
+  type MembershipStatusPayload,
+} from '@/features/Payments/api/memberMembershipApi'
 import { useAuthStore } from '@/features/Auth/stores/authStore'
 import { manualRegistrationApi } from '@/features/Registration/api/manualRegistrationApi'
 
@@ -27,24 +31,40 @@ const dragging = ref(false)
 const fileInput = ref<HTMLInputElement>()
 const qrisImageUrl = ref('')
 
-const currentPackage = computed(() => status.value?.membership_package || auth.user?.membership_package || null)
-const queuedPackage = computed(() => status.value?.queued_membership_package || auth.user?.renewal_package || null)
+const currentPackage = computed(
+  () => status.value?.membership_package || auth.user?.membership_package || null,
+)
+const queuedPackage = computed(
+  () => status.value?.queued_membership_package || auth.user?.renewal_package || null,
+)
 const daysLeft = computed(() => status.value?.days_left ?? auth.user?.membership_days_left ?? null)
-const membershipStatus = computed(() => status.value?.status || auth.user?.membership_status || 'active')
-const needsRenewal = computed(() => ['expired', 'expiring_soon', 'no_package'].includes(membershipStatus.value))
+const membershipStatus = computed(
+  () => status.value?.status || auth.user?.membership_status || 'active',
+)
+const needsRenewal = computed(() =>
+  ['expired', 'expiring_soon', 'no_package'].includes(membershipStatus.value),
+)
 
 const selectedPackage = computed(() => {
-  return packages.value.find(p => p.id === selectedPackageId.value) || null
+  return packages.value.find((p) => p.id === selectedPackageId.value) || null
 })
 
 function formatDate(value?: string | null) {
   if (!value) return '-'
-  return new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
+  return new Intl.DateTimeFormat('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(value))
 }
 
 function formatCurrency(value?: number | string | null) {
   const amount = Number(value || 0)
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount)
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount)
 }
 
 function statusLabel(value: string) {
@@ -77,7 +97,7 @@ async function loadData() {
       memberMembershipApi.packages(),
     ])
     status.value = statusResponse.data
-    packages.value = packageResponse.data.filter(item => item.is_active !== false)
+    packages.value = packageResponse.data.filter((item) => item.is_active !== false)
     selectedPackageId.value = packages.value[0]?.id ?? null
     await auth.loadMe()
   } catch (e: any) {
@@ -162,18 +182,42 @@ onMounted(() => {
     :sidebar-items="memberSidebarItems"
   >
     <div class="feature-grid">
-      <StatCard label="Status" :value="statusLabel(membershipStatus)" hint="Current membership state" />
-      <StatCard label="Current Package" :value="currentPackage?.name || 'No Package'" hint="Active package until expiry" />
-      <StatCard label="Days Left" :value="daysLeft === null ? '-' : String(daysLeft)" hint="Warning starts three days before expiry" />
+      <StatCard
+        label="Status"
+        :value="statusLabel(membershipStatus)"
+        hint="Current membership state"
+      />
+      <StatCard
+        label="Current Package"
+        :value="currentPackage?.name || 'No Package'"
+        hint="Active package until expiry"
+      />
+      <StatCard
+        label="Days Left"
+        :value="daysLeft === null ? '-' : String(daysLeft)"
+        hint="Warning starts three days before expiry"
+      />
     </div>
 
     <p v-if="error" class="membership-alert error">{{ error }}</p>
     <p v-if="message" class="membership-alert success">{{ message }}</p>
 
-    <div v-if="status?.pending_renewal_payment" class="membership-alert warning" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; display: flex; flex-direction: column; gap: 0.25rem;">
-      <p style="margin: 0; font-weight: 800;">Awaiting Payment Confirmation</p>
-      <p style="margin: 0; font-size: 0.8rem; font-weight: 600;">
-        Your payment for renewal to package <strong>{{ status.pending_renewal_payment.package_name }}</strong> is awaiting admin review.
+    <div
+      v-if="status?.pending_renewal_payment"
+      class="membership-alert warning"
+      style="
+        background: #eff6ff;
+        border: 1px solid #93c5fd;
+        color: #1e3a8a;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      "
+    >
+      <p style="margin: 0; font-weight: 800">Awaiting Payment Confirmation</p>
+      <p style="margin: 0; font-size: 0.8rem; font-weight: 600">
+        Your payment for renewal to package
+        <strong>{{ status.pending_renewal_payment.package_name }}</strong> is awaiting admin review.
       </p>
     </div>
 
@@ -184,32 +228,43 @@ onMounted(() => {
             <p class="eyebrow">Current Membership</p>
             <h2 class="title-md">{{ currentPackage?.name || 'No active package' }}</h2>
           </div>
-          <span :class="['status-chip', membershipStatus]">{{ statusLabel(membershipStatus) }}</span>
+          <span :class="['status-chip', membershipStatus]">{{
+            statusLabel(membershipStatus)
+          }}</span>
         </div>
 
         <div class="status-list">
           <div>
             <span>Started</span>
-            <strong>{{ formatDate(status?.membership_started_at || auth.user?.membership_started_at) }}</strong>
+            <strong>{{
+              formatDate(status?.membership_started_at || auth.user?.membership_started_at)
+            }}</strong>
           </div>
           <div>
             <span>Expires</span>
-            <strong>{{ formatDate(status?.membership_expires_at || auth.user?.membership_expires_at) }}</strong>
+            <strong>{{
+              formatDate(status?.membership_expires_at || auth.user?.membership_expires_at)
+            }}</strong>
           </div>
           <div>
             <span>Renewal Deadline</span>
-            <strong>{{ formatDate(status?.renewal_deadline_at || auth.user?.membership_renewal_deadline_at) }}</strong>
+            <strong>{{
+              formatDate(status?.renewal_deadline_at || auth.user?.membership_renewal_deadline_at)
+            }}</strong>
           </div>
         </div>
 
         <p v-if="membershipStatus === 'expired'" class="helper-copy">
-          Your membership has expired. You can still log in during the one-month grace period, but workspace features stay locked until renewal is completed.
+          Your membership has expired. You can still log in during the one-month grace period, but
+          workspace features stay locked until renewal is completed.
         </p>
         <p v-else-if="membershipStatus === 'expiring_soon'" class="helper-copy warning">
-          Your membership will expire within three days. Renew now to queue the next package without interrupting your current package.
+          Your membership will expire within three days. Renew now to queue the next package without
+          interrupting your current package.
         </p>
         <p v-else class="helper-copy">
-          Early renewal is supported. The current package will finish first, then the queued package and its benefits will start.
+          Early renewal is supported. The current package will finish first, then the queued package
+          and its benefits will start.
         </p>
       </FitnezCard>
 
@@ -222,23 +277,36 @@ onMounted(() => {
         </div>
 
         <div v-if="queuedPackage" class="queued-box">
-          <p>Your next package is already paid and will start automatically after the active package ends.</p>
+          <p>
+            Your next package is already paid and will start automatically after the active package
+            ends.
+          </p>
           <div class="status-list compact">
             <div>
               <span>Starts</span>
-              <strong>{{ formatDate(status?.queued_membership_starts_at || auth.user?.membership_renewal_starts_at) }}</strong>
+              <strong>{{
+                formatDate(
+                  status?.queued_membership_starts_at || auth.user?.membership_renewal_starts_at,
+                )
+              }}</strong>
             </div>
             <div>
               <span>Expires</span>
-              <strong>{{ formatDate(status?.queued_membership_expires_at || auth.user?.membership_renewal_expires_at) }}</strong>
+              <strong>{{
+                formatDate(
+                  status?.queued_membership_expires_at || auth.user?.membership_renewal_expires_at,
+                )
+              }}</strong>
             </div>
           </div>
         </div>
-        <p v-else class="helper-copy">There is no queued renewal yet. Select a package below to renew.</p>
+        <p v-else class="helper-copy">
+          There is no queued renewal yet. Select a package below to renew.
+        </p>
       </FitnezCard>
     </section>
 
-    <FitnezCard style="margin-top: 1.25rem;">
+    <FitnezCard style="margin-top: 1.25rem">
       <div class="section-head">
         <div>
           <p class="eyebrow">Renewal Payment</p>
@@ -248,30 +316,63 @@ onMounted(() => {
 
       <div v-if="loading" class="loading-box">Loading membership packages...</div>
       <div v-else class="package-grid">
-        <label v-for="item in packages" :key="item.id" :class="['package-option', { selected: selectedPackageId === item.id }]">
+        <label
+          v-for="item in packages"
+          :key="item.id"
+          :class="['package-option', { selected: selectedPackageId === item.id }]"
+        >
           <input v-model="selectedPackageId" type="radio" :value="item.id" />
           <span class="package-title">{{ item.name }}</span>
           <strong>{{ formatCurrency(item.price) }}</strong>
           <small>{{ item.duration_months }} month(s) access</small>
-          <small>{{ item.free_class_access ? 'Free class access included' : 'Gym access package' }}</small>
+          <small>{{
+            item.free_class_access ? 'Free class access included' : 'Gym access package'
+          }}</small>
         </label>
       </div>
 
-      <button class="renew-button" type="button" :disabled="paying || !selectedPackageId || Boolean(queuedPackage) || Boolean(status?.pending_renewal_payment)" @click="renewMembership">
-        {{ paying ? 'Processing Payment...' : queuedPackage ? 'Renewal Already Queued' : status?.pending_renewal_payment ? 'Awaiting Confirmation' : needsRenewal ? 'Pay and Renew Membership' : 'Pay and Queue Renewal' }}
+      <button
+        class="renew-button"
+        type="button"
+        :disabled="
+          paying ||
+          !selectedPackageId ||
+          Boolean(queuedPackage) ||
+          Boolean(status?.pending_renewal_payment)
+        "
+        @click="renewMembership"
+      >
+        {{
+          paying
+            ? 'Processing Payment...'
+            : queuedPackage
+              ? 'Renewal Already Queued'
+              : status?.pending_renewal_payment
+                ? 'Awaiting Confirmation'
+                : needsRenewal
+                  ? 'Pay and Renew Membership'
+                  : 'Pay and Queue Renewal'
+        }}
       </button>
     </FitnezCard>
 
     <!-- Payment Proof Modal -->
-    <div v-if="showPaymentModal && activePayment" class="modal-overlay" @click.self="closePaymentModal">
+    <div
+      v-if="showPaymentModal && activePayment"
+      class="modal-overlay"
+      @click.self="closePaymentModal"
+    >
       <div class="modal-card">
         <div class="modal-header">
-          <div class="booking-icon-wrapper" style="background: rgba(251, 191, 36, 0.12); color: #d97706;">
+          <div
+            class="booking-icon-wrapper"
+            style="background: rgba(251, 191, 36, 0.12); color: #d97706"
+          >
             <span class="material-symbols-outlined">payments</span>
           </div>
           <div>
-            <p class="eyebrow" style="margin: 0; font-size: 0.7rem;">Payment Required</p>
-            <h2 class="title-md" style="margin: 0; font-size: 1.25rem;">Complete Payment</h2>
+            <p class="eyebrow" style="margin: 0; font-size: 0.7rem">Payment Required</p>
+            <h2 class="title-md" style="margin: 0; font-size: 1.25rem">Complete Payment</h2>
           </div>
         </div>
 
@@ -282,7 +383,9 @@ onMounted(() => {
           </div>
           <div class="payment-detail">
             <span>Total to Pay</span>
-            <strong class="text-orange" style="font-size: 1.25rem;">{{ formatCurrency(activePayment.amount) }}</strong>
+            <strong class="text-orange" style="font-size: 1.25rem">{{
+              formatCurrency(activePayment.amount)
+            }}</strong>
           </div>
           <div class="payment-detail">
             <span>Duration</span>
@@ -293,18 +396,38 @@ onMounted(() => {
         <div class="payment-instructions">
           <p class="instructions-title">How to Pay</p>
           <ol class="instructions-list">
-            <li>Transfer <strong>{{ formatCurrency(activePayment.amount) }}</strong> to one of the following methods:</li>
+            <li>
+              Transfer <strong>{{ formatCurrency(activePayment.amount) }}</strong> to one of the
+              following methods:
+            </li>
             <li><strong>QRIS</strong> — Scan the QR code below</li>
             <li><strong>Bank Transfer</strong> — BCA 1234567890 a.n. PT Fitnez Sehat Indonesia</li>
           </ol>
-          <div v-if="qrisImageUrl" class="qris-box" style="margin-top: 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; background: white; padding: 1rem; border-radius: 0.75rem; border: 1px solid rgba(0,0,0,0.06);">
+          <div
+            v-if="qrisImageUrl"
+            class="qris-box"
+            style="
+              margin-top: 1rem;
+              text-align: center;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              background: white;
+              padding: 1rem;
+              border-radius: 0.75rem;
+              border: 1px solid rgba(0, 0, 0, 0.06);
+            "
+          >
             <img
               :src="qrisImageUrl"
               alt="QRIS Code"
               class="qris-img"
-              style="width: 200px; height: 200px; object-fit: contain; margin-bottom: 0.5rem;"
+              style="width: 200px; height: 200px; object-fit: contain; margin-bottom: 0.5rem"
             />
-            <span class="qris-caption" style="font-size: 0.75rem; color: #64748b; font-weight: 700;">Scan QRIS Code to Pay</span>
+            <span class="qris-caption" style="font-size: 0.75rem; color: #64748b; font-weight: 700"
+              >Scan QRIS Code to Pay</span
+            >
           </div>
         </div>
 
@@ -327,7 +450,10 @@ onMounted(() => {
             />
             <template v-if="!paymentFile">
               <span class="material-symbols-outlined upload-icon">cloud_upload</span>
-              <p>Drag & drop screenshot here, or <span class="link-btn" style="cursor: pointer;">browse</span></p>
+              <p>
+                Drag & drop screenshot here, or
+                <span class="link-btn" style="cursor: pointer">browse</span>
+              </p>
               <small>JPG, PNG, or WebP. Max 4MB.</small>
             </template>
             <template v-else>
@@ -340,7 +466,9 @@ onMounted(() => {
         </div>
 
         <div class="form-actions">
-          <button type="button" class="button button-ghost" @click="closePaymentModal">Close</button>
+          <button type="button" class="button button-ghost" @click="closePaymentModal">
+            Close
+          </button>
           <button
             type="button"
             class="button button-primary"
@@ -573,7 +701,7 @@ onMounted(() => {
   display: flex;
   gap: 1rem;
   align-items: center;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 1rem;
 }
 
@@ -721,12 +849,22 @@ onMounted(() => {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes scaleUp {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 </style>

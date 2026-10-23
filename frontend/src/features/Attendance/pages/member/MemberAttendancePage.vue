@@ -33,7 +33,11 @@ const { loading, run, shimmerStyle } = useDeferredLoading()
 const isMember = computed(() => authStore.user?.role === 'member')
 
 function formatMoney(val: string | number) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(val))
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+  }).format(Number(val))
 }
 
 async function loadData() {
@@ -46,14 +50,14 @@ async function loadData() {
 
   if (historyRes.status === 'fulfilled') {
     history.value = historyRes.value.data.data || []
-    const active = history.value.find(item => !item.check_out_time)
+    const active = history.value.find((item) => !item.check_out_time)
     checkInStatus.value = active ? 'checked_in' : 'checked_out'
   }
-  
+
   if (paymentSummaryRes.status === 'fulfilled') {
     payments.value = paymentSummaryRes.value.data
   }
-  
+
   if (classesRes.status === 'fulfilled') {
     classesTotal.value = classesRes.value.data?.length || 0
   }
@@ -117,7 +121,11 @@ function formatTime(value?: string | null) {
 
 function formatDate(val?: string | null) {
   if (!val) return '-'
-  return new Date(val).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(val).toLocaleDateString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 onMounted(() => run(loadData))
@@ -148,10 +156,16 @@ useAutoRefresh(loadData, 8000)
             <div>
               <p class="eyebrow">Today's Attendance</p>
               <h2 class="title-md">
-                {{ checkInStatus === 'checked_in' ? 'You are checked in' : checkInStatus === 'checked_out' ? 'Ready to check in' : 'Checked Out' }}
+                {{
+                  checkInStatus === 'checked_in'
+                    ? 'You are checked in'
+                    : checkInStatus === 'checked_out'
+                      ? 'Ready to check in'
+                      : 'Checked Out'
+                }}
               </h2>
             </div>
-            
+
             <!-- Restrict Check-in & Check-out actions to members only -->
             <div class="action-row" v-if="isMember">
               <button
@@ -173,7 +187,10 @@ useAutoRefresh(loadData, 8000)
                 {{ actionLoading ? 'Processing...' : 'Check Out' }}
               </button>
             </div>
-            <div v-else class="p-3 bg-amber-50 text-amber-800 rounded-xl border border-amber-200 text-xs font-semibold">
+            <div
+              v-else
+              class="p-3 bg-amber-50 text-amber-800 rounded-xl border border-amber-200 text-xs font-semibold"
+            >
               ⚠️ Only registered member role can check-in & check-out.
             </div>
           </div>
@@ -181,8 +198,16 @@ useAutoRefresh(loadData, 8000)
 
         <!-- Stats Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard label="Total Payments" :value="payments.total_payments" :hint="`Amount Rp ${payments.total_amount.toLocaleString('en-US')}`" />
-          <StatCard label="Successful Payments" :value="payments.paid_count" hint="successful transactions" />
+          <StatCard
+            label="Total Payments"
+            :value="payments.total_payments"
+            :hint="`Amount Rp ${payments.total_amount.toLocaleString('en-US')}`"
+          />
+          <StatCard
+            label="Successful Payments"
+            :value="payments.paid_count"
+            hint="successful transactions"
+          />
           <StatCard label="Active Classes" :value="classesTotal" hint="available to join" />
           <StatCard label="Total Check-ins" :value="history.length" hint="monitored logs" />
         </div>
@@ -194,9 +219,13 @@ useAutoRefresh(loadData, 8000)
             <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
               <div>
                 <p class="eyebrow text-blue-600">Attendance Log</p>
-                <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">Check-In & Check-Out History</h3>
+                <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">
+                  Check-In & Check-Out History
+                </h3>
               </div>
-              <span class="text-xs text-gray-400 font-bold bg-gray-50 px-2.5 py-1 rounded-md">{{ history.length }} logs</span>
+              <span class="text-xs text-gray-400 font-bold bg-gray-50 px-2.5 py-1 rounded-md"
+                >{{ history.length }} logs</span
+              >
             </div>
             <div class="responsive-table">
               <table class="data-table">
@@ -216,7 +245,12 @@ useAutoRefresh(loadData, 8000)
                     <td>{{ formatTime(item.check_out_time) }}</td>
                     <td>{{ item.attendance_type || '-' }}</td>
                     <td>
-                      <span :class="['status', item.check_out_time ? 'status-success' : 'status-warning']">
+                      <span
+                        :class="[
+                          'status',
+                          item.check_out_time ? 'status-success' : 'status-warning',
+                        ]"
+                      >
                         {{ item.check_out_time ? 'Completed' : 'Active' }}
                       </span>
                     </td>
@@ -234,9 +268,14 @@ useAutoRefresh(loadData, 8000)
             <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
               <div>
                 <p class="eyebrow text-emerald-600">Transactions Log</p>
-                <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">Payment & Invoice History</h3>
+                <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">
+                  Payment & Invoice History
+                </h3>
               </div>
-              <RouterLink to="/member/payments" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+              <RouterLink
+                to="/member/payments"
+                class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors"
+              >
                 View All
               </RouterLink>
             </div>
@@ -259,7 +298,12 @@ useAutoRefresh(loadData, 8000)
                     <td>{{ formatMoney(p.amount) }}</td>
                     <td>{{ p.payment_method || '-' }}</td>
                     <td>
-                      <span :class="['status', p.payment_status === 'paid' ? 'status-success' : 'status-warning']">
+                      <span
+                        :class="[
+                          'status',
+                          p.payment_status === 'paid' ? 'status-success' : 'status-warning',
+                        ]"
+                      >
                         {{ p.payment_status || 'pending' }}
                       </span>
                     </td>

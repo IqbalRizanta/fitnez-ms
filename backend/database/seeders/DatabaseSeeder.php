@@ -238,15 +238,18 @@ class DatabaseSeeder extends Seeder
 
         if ($statusType === 'expired') {
             $startedAt = $now->copy()->subMonths(max(1, $package->duration_months))->subDays(10);
+
             return [$startedAt, $now->copy()->subDays(10)];
         }
 
         if ($statusType === 'expiring') {
             $expiresAt = $now->copy()->addDays(3);
+
             return [$expiresAt->copy()->subMonths(max(1, $package->duration_months)), $expiresAt];
         }
 
         $startedAt = $now->copy()->subDays(random_int(1, 25));
+
         return [$startedAt, $startedAt->copy()->addMonths($package->duration_months)];
     }
 
@@ -279,7 +282,7 @@ class DatabaseSeeder extends Seeder
             'payment_method' => $paymentMethod->type,
             'payment_status' => 'paid',
             'payment_date' => $user->membership_started_at,
-            'external_reference' => 'SEED-' . Str::upper(Str::random(10)),
+            'external_reference' => 'SEED-'.Str::upper(Str::random(10)),
         ]);
     }
 
@@ -298,7 +301,7 @@ class DatabaseSeeder extends Seeder
 
             FoodLog::query()->create([
                 'user_id' => $member->id,
-                'food_name' => 'Seed Meal ' . ($index + 1),
+                'food_name' => 'Seed Meal '.($index + 1),
                 'calories' => 300 + ($index % 500),
                 'logged_date' => $now->toDateString(),
             ]);
@@ -307,7 +310,7 @@ class DatabaseSeeder extends Seeder
         foreach ($members->take(200) as $index => $member) {
             Attendance::query()->create([
                 'user_id' => $member->id,
-                'attendance_type' => 'member_check_in',
+                'attendance_type' => 'member_checkin',
                 'check_in_time' => $now->copy()->subDays($index % 30)->setTime(8 + ($index % 8), 0),
                 'check_out_time' => $now->copy()->subDays($index % 30)->setTime(10 + ($index % 8), 0),
             ]);
@@ -316,7 +319,7 @@ class DatabaseSeeder extends Seeder
         foreach ($trainers->take(100) as $index => $trainer) {
             Attendance::query()->create([
                 'user_id' => $trainer->id,
-                'attendance_type' => 'trainer_check_in',
+                'attendance_type' => 'trainer_checkin',
                 'check_in_time' => $now->copy()->subDays($index % 30)->setTime(7 + ($index % 8), 30),
                 'check_out_time' => $now->copy()->subDays($index % 30)->setTime(11 + ($index % 8), 30),
             ]);

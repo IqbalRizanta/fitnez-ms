@@ -2,10 +2,10 @@
 
 namespace App\Features\Attendance\Controllers;
 
-use App\Http\Controllers\Controller;
-
 use App\Events\AttendanceChecked;
+use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\TrainerBooking;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 
@@ -15,11 +15,26 @@ class AttendanceController extends Controller
     {
         $data = $request->validate([
             'booking_id' => 'nullable|integer|exists:trainer_bookings,id',
-            'attendance_type' => 'nullable|string|in:member_checkin,trainer_checkin,class_attendance',
+            'attendance_type' => 'nullable|string|in:member_checkin,member_check_in,trainer_checkin,trainer_check_in,class_attendance',
         ]);
 
+        $userId = (int) $request->user()->id;
+
+        if (! empty($data['booking_id'])) {
+            $ownsBooking = TrainerBooking::query()
+                ->where('id', $data['booking_id'])
+                ->where(function ($q) use ($userId) {
+                    $q->where('member_id', $userId)->orWhere('trainer_id', $userId);
+                })
+                ->exists();
+
+            if (! $ownsBooking) {
+                return ApiResponse::error('You are not authorized to check in with this booking.', [], 403);
+            }
+        }
+
         $existing = Attendance::query()
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $userId)
             ->whereNull('check_out_time')
             ->latest('check_in_time')
             ->first();
@@ -28,10 +43,21 @@ class AttendanceController extends Controller
             return ApiResponse::error('You have already checked in. Please check out first.', [], 422);
         }
 
+        $type = $data['attendance_type'] ?? 'member_checkin';
+        if ($type === 'member_check_in') {
+            $type = 'member_checkin';
+        } elseif ($type === 'trainer_check_in') {
+            $type = 'trainer_checkin';
+        }
+
+        if ($type === 'trainer_checkin' && ! $request->user()->canAccessTrainerWorkspace()) {
+            $type = 'member_checkin';
+        }
+
         $attendance = Attendance::create([
-            'user_id' => $request->user()->id,
+            'user_id' => $userId,
             'check_in_time' => now(),
-            'attendance_type' => $data['attendance_type'] ?? 'member_checkin',
+            'attendance_type' => $type,
             'booking_id' => $data['booking_id'] ?? null,
         ]);
 
@@ -48,7 +74,7 @@ class AttendanceController extends Controller
             ->latest('check_in_time')
             ->first();
 
-        if (!$attendance) {
+        if (! $attendance) {
             return ApiResponse::error('No active check-in found.', [], 404);
         }
 

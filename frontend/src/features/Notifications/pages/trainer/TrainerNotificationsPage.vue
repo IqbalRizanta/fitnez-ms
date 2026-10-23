@@ -11,9 +11,15 @@ import { useAutoRefresh } from '@/shared/composables/useAutoRefresh'
 const store = useNotificationStore()
 const { loading: initialLoading, run, shimmerStyle } = useDeferredLoading()
 
-watch(() => store.unreadCount, (count) => {
-  window.dispatchEvent(new CustomEvent('fitnez-update-unread', { detail: { hasUnread: count > 0 } }))
-}, { immediate: true })
+watch(
+  () => store.unreadCount,
+  (count) => {
+    window.dispatchEvent(
+      new CustomEvent('fitnez-update-unread', { detail: { hasUnread: count > 0 } }),
+    )
+  },
+  { immediate: true },
+)
 
 function formatTime(dateStr: string) {
   if (!dateStr) return '--:--'
@@ -37,7 +43,8 @@ function iconName(type: string) {
 function iconClass(type: string) {
   return {
     'notification-icon-trainer': type === 'payment_in' || type === 'rent',
-    'notification-icon-member': type === 'booking_request' || type === 'hire' || type === 'schedule',
+    'notification-icon-member':
+      type === 'booking_request' || type === 'hire' || type === 'schedule',
     'notification-icon-system': type === 'classes' || !type,
   }
 }
@@ -106,7 +113,11 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
   >
     <section class="notifications-page">
       <div class="notifications-shell">
-        <SkeletonList v-if="initialLoading && !store.items.length" :rows="6" :style="shimmerStyle" />
+        <SkeletonList
+          v-if="initialLoading && !store.items.length"
+          :rows="6"
+          :style="shimmerStyle"
+        />
 
         <section v-else-if="store.items.length" class="notification-group">
           <div class="notification-panel-head">
@@ -131,7 +142,9 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
               @click="!item.is_read && markAsRead(item.id)"
             >
               <div class="notification-icon" :class="iconClass(item.notification_type)">
-                <span class="material-symbols-outlined" aria-hidden="true">{{ iconName(item.notification_type) }}</span>
+                <span class="material-symbols-outlined" aria-hidden="true">{{
+                  iconName(item.notification_type)
+                }}</span>
               </div>
 
               <div class="notification-body">
@@ -155,7 +168,13 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
           <div v-if="store.lastPage > 1" class="pager-bar">
             <p>Page {{ store.page }} of {{ store.lastPage }}</p>
             <div class="pagination">
-              <button type="button" :disabled="store.page <= 1 || store.loading" @click="goToPage(store.page - 1)">‹</button>
+              <button
+                type="button"
+                :disabled="store.page <= 1 || store.loading"
+                @click="goToPage(store.page - 1)"
+              >
+                ‹
+              </button>
               <button
                 v-for="page in visiblePages"
                 :key="page"
@@ -166,7 +185,13 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
               >
                 {{ page }}
               </button>
-              <button type="button" :disabled="store.page >= store.lastPage || store.loading" @click="goToPage(store.page + 1)">›</button>
+              <button
+                type="button"
+                :disabled="store.page >= store.lastPage || store.loading"
+                @click="goToPage(store.page + 1)"
+              >
+                ›
+              </button>
             </div>
           </div>
         </section>
@@ -179,7 +204,10 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
             <span class="material-symbols-outlined" aria-hidden="true">notifications_paused</span>
           </div>
           <h3>No notifications yet</h3>
-          <p>There are currently no new activities or alerts. Important notifications will appear here.</p>
+          <p>
+            There are currently no new activities or alerts. Important notifications will appear
+            here.
+          </p>
         </section>
       </div>
     </section>
@@ -197,7 +225,11 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
   font-feature-settings: 'liga';
   font-size: 1.25rem;
   font-style: normal;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   font-weight: normal;
   letter-spacing: normal;
   line-height: 1;
@@ -224,7 +256,10 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
   font-weight: 800;
   gap: 0.5rem;
   justify-content: center;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
   background: #ffffff;
   border: 1px solid #c2c6d6;
   color: #141b2b;
@@ -342,7 +377,9 @@ useAutoRefresh(() => store.loadUnreadCount(), 8000)
   grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 4.25rem;
   padding: 0.9rem;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .notification-item:hover {

@@ -9,7 +9,6 @@
     <section class="notifications-page">
       <div class="notifications-shell">
         <div class="notifications-grid">
-          
           <!-- COLUMN 1: WORKOUT REMINDERS -->
           <section class="notification-group">
             <div class="notification-panel-head">
@@ -18,7 +17,10 @@
 
             <SkeletonList v-if="initialLoading" :rows="6" />
             <SkeletonList v-else-if="loading" :rows="6" />
-            <div v-else-if="hariIni.length === 0 && besok.length === 0 && kemarin.length === 0" class="empty-state-card">
+            <div
+              v-else-if="hariIni.length === 0 && besok.length === 0 && kemarin.length === 0"
+              class="empty-state-card"
+            >
               <span class="material-symbols-outlined empty-icon-symbol">calendar_today</span>
               <h4>No training schedule</h4>
               <p>Workout plans created by your trainer will appear here.</p>
@@ -29,11 +31,7 @@
               <div v-if="hariIni.length > 0" class="workout-section-block">
                 <h4 class="section-title text-accent">Today</h4>
                 <div class="notification-list">
-                  <article
-                    v-for="item in hariIni"
-                    :key="item.id"
-                    class="notification-item"
-                  >
+                  <article v-for="item in hariIni" :key="item.id" class="notification-item">
                     <div class="notification-icon notification-icon-member">
                       <span class="material-symbols-outlined">fitness_center</span>
                     </div>
@@ -55,11 +53,7 @@
               <div v-if="besok.length > 0" class="workout-section-block">
                 <h4 class="section-title text-blue">Tomorrow / Upcoming</h4>
                 <div class="notification-list">
-                  <article
-                    v-for="item in besok"
-                    :key="item.id"
-                    class="notification-item"
-                  >
+                  <article v-for="item in besok" :key="item.id" class="notification-item">
                     <div class="notification-icon notification-icon-member">
                       <span class="material-symbols-outlined">calendar_today</span>
                     </div>
@@ -80,11 +74,7 @@
               <div v-if="kemarin.length > 0" class="workout-section-block">
                 <h4 class="section-title text-gray">Completed (History)</h4>
                 <div class="notification-list opacity-75">
-                  <article
-                    v-for="item in kemarin"
-                    :key="item.id"
-                    class="notification-item"
-                  >
+                  <article v-for="item in kemarin" :key="item.id" class="notification-item">
                     <div class="notification-icon notification-icon-system">
                       <span class="material-symbols-outlined">check_circle</span>
                     </div>
@@ -134,7 +124,9 @@
                 @click="!item.is_read && markAsRead(item.id)"
               >
                 <div class="notification-icon" :class="getLogIconClass(item.notification_type)">
-                  <span class="material-symbols-outlined">{{ getLogIconName(item.notification_type) }}</span>
+                  <span class="material-symbols-outlined">{{
+                    getLogIconName(item.notification_type)
+                  }}</span>
                 </div>
 
                 <div class="notification-body">
@@ -150,14 +142,15 @@
 
                 <div class="notification-meta">
                   <time>{{ formatTime(item.created_at) }}</time>
-                  <span :class="['status-pill', item.is_read ? 'status-success' : 'status-warning']">
+                  <span
+                    :class="['status-pill', item.is_read ? 'status-success' : 'status-warning']"
+                  >
                     {{ item.is_read ? 'Read' : 'New' }}
                   </span>
                 </div>
               </article>
             </div>
           </section>
-
         </div>
       </div>
     </section>
@@ -185,19 +178,23 @@ const besok = ref<any[]>([])
 const readDummyIds = ref<number[]>(JSON.parse(localStorage.getItem('fitnez_read_notifs') || '[]'))
 let refreshInterval: ReturnType<typeof setInterval> | null = null
 
-const hasUnreadNotifications = computed(() =>
-  realNotifications.value.some(n => !n.is_read)
-)
+const hasUnreadNotifications = computed(() => realNotifications.value.some((n) => !n.is_read))
 
 const hasUnreadTotal = computed(() => {
-  const unreadNotifs = realNotifications.value.some(n => !n.is_read)
-  const unreadWorkouts = [...kemarin.value, ...hariIni.value, ...besok.value].some(n => !n.is_read)
+  const unreadNotifs = realNotifications.value.some((n) => !n.is_read)
+  const unreadWorkouts = [...kemarin.value, ...hariIni.value, ...besok.value].some(
+    (n) => !n.is_read,
+  )
   return unreadNotifs || unreadWorkouts
 })
 
-watch(hasUnreadTotal, (val) => {
-  window.dispatchEvent(new CustomEvent('fitnez-update-unread', { detail: { hasUnread: val } }))
-}, { immediate: true })
+watch(
+  hasUnreadTotal,
+  (val) => {
+    window.dispatchEvent(new CustomEvent('fitnez-update-unread', { detail: { hasUnread: val } }))
+  },
+  { immediate: true },
+)
 
 function groupWorkoutReminders(reminders: any[]) {
   kemarin.value = []
@@ -213,7 +210,7 @@ function groupWorkoutReminders(reminders: any[]) {
   const tomorrow = new Date(today)
   tomorrow.setDate(tomorrow.getDate() + 1)
 
-  reminders.forEach(n => {
+  reminders.forEach((n) => {
     const d = new Date(n.group_date)
     d.setHours(0, 0, 0, 0)
 
@@ -237,7 +234,8 @@ function getLogIconClass(type: string) {
   return {
     'notification-icon-trainer': type === 'payment' || type === 'invoice',
     'notification-icon-member': type === 'class' || type === 'booking',
-    'notification-icon-system': !type || (type !== 'payment' && type !== 'invoice' && type !== 'class' && type !== 'booking')
+    'notification-icon-system':
+      !type || (type !== 'payment' && type !== 'invoice' && type !== 'class' && type !== 'booking'),
   }
 }
 
@@ -251,27 +249,31 @@ function formatTime(dateStr: string) {
   if (!dateStr) return '--:--'
   const date = new Date(dateStr)
   if (isNaN(date.getTime())) return '--:--'
-  
+
   return date.toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false
+    hour12: false,
   })
 }
 
 async function fetchNotificationsSilent() {
   try {
     const respNotif = await http.get<{ data: any[] }>('/notifications')
-    const rawRealNotifs = Array.isArray(respNotif.data) ? respNotif.data : (respNotif.data?.data || [])
-    
+    const rawRealNotifs = Array.isArray(respNotif.data)
+      ? respNotif.data
+      : respNotif.data?.data || []
+
     realNotifications.value = rawRealNotifs.map((n: any) => ({
       ...n,
-      is_read: n.is_read || readDummyIds.value.includes(n.id)
+      is_read: n.is_read || readDummyIds.value.includes(n.id),
     }))
 
     const respWorkout = await http.get<{ data: any[] }>('/workout-plans')
-    const workoutPlans = Array.isArray(respWorkout.data) ? respWorkout.data : (respWorkout.data?.data || [])
-    
+    const workoutPlans = Array.isArray(respWorkout.data)
+      ? respWorkout.data
+      : respWorkout.data?.data || []
+
     const reminders = workoutPlans.map((w: any) => ({
       id: 'workout-' + w.id,
       title: w.name,
@@ -279,7 +281,7 @@ async function fetchNotificationsSilent() {
       created_at: w.created_at,
       group_date: w.date,
       is_read: !!w.completed,
-      type: 'workout'
+      type: 'workout',
     }))
 
     groupWorkoutReminders(reminders)
@@ -295,16 +297,20 @@ async function fetchNotifications() {
     await store.loadUnreadCount()
 
     const respNotif = await http.get<{ data: any[] }>('/notifications')
-    const rawRealNotifs = Array.isArray(respNotif.data) ? respNotif.data : (respNotif.data?.data || [])
-    
+    const rawRealNotifs = Array.isArray(respNotif.data)
+      ? respNotif.data
+      : respNotif.data?.data || []
+
     realNotifications.value = rawRealNotifs.map((n: any) => ({
       ...n,
-      is_read: n.is_read || readDummyIds.value.includes(n.id)
+      is_read: n.is_read || readDummyIds.value.includes(n.id),
     }))
 
     const respWorkout = await http.get<{ data: any[] }>('/workout-plans')
-    const workoutPlans = Array.isArray(respWorkout.data) ? respWorkout.data : (respWorkout.data?.data || [])
-    
+    const workoutPlans = Array.isArray(respWorkout.data)
+      ? respWorkout.data
+      : respWorkout.data?.data || []
+
     const reminders = workoutPlans.map((w: any) => ({
       id: 'workout-' + w.id,
       title: w.name,
@@ -312,7 +318,7 @@ async function fetchNotifications() {
       created_at: w.created_at,
       group_date: w.date,
       is_read: !!w.completed,
-      type: 'workout'
+      type: 'workout',
     }))
 
     groupWorkoutReminders(reminders)
@@ -375,7 +381,11 @@ onUnmounted(() => {
   font-feature-settings: 'liga';
   font-size: 1.25rem;
   font-style: normal;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   font-weight: normal;
   letter-spacing: normal;
   line-height: 1;

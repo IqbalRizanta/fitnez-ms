@@ -18,12 +18,21 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 4 })
         alignItems: 'center',
       }"
     >
-      <div class="skeleton-block skeleton-shimmer" style="height: 2.5rem; width: 100%; border-radius: 0.5rem"></div>
+      <div
+        class="skeleton-block skeleton-shimmer"
+        style="height: 2.5rem; width: 100%; border-radius: 0.5rem"
+      ></div>
       <div>
-        <div class="skeleton-block skeleton-shimmer" style="height: 0.85rem; width: 70%; margin-bottom: 0.5rem"></div>
+        <div
+          class="skeleton-block skeleton-shimmer"
+          style="height: 0.85rem; width: 70%; margin-bottom: 0.5rem"
+        ></div>
         <div class="skeleton-block skeleton-shimmer" style="height: 0.65rem; width: 45%"></div>
       </div>
-      <div class="skeleton-block skeleton-shimmer" style="height: 2rem; width: 5rem; border-radius: 999px"></div>
+      <div
+        class="skeleton-block skeleton-shimmer"
+        style="height: 2rem; width: 5rem; border-radius: 999px"
+      ></div>
     </div>
   </div>
 </template>

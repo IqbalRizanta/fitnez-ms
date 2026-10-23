@@ -59,7 +59,9 @@ function onSearchInput(value: string) {
 </script>
 
 <template>
-  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col mt-6 p-6">
+  <div
+    class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col mt-6 p-6"
+  >
     <!-- CARD HEADER -->
     <div class="table-header-block border-b border-gray-100 pb-4 mb-4">
       <h2 class="table-title">Earnings History Records</h2>
@@ -70,7 +72,7 @@ function onSearchInput(value: string) {
             v-model="store.search"
             type="text"
             class="form-input search-box"
-            style="padding-left: 2.75rem !important;"
+            style="padding-left: 2.75rem !important"
             placeholder="Search transactions..."
             @input="onSearchInput(($event.target as HTMLInputElement).value)"
           />
@@ -124,17 +126,31 @@ function onSearchInput(value: string) {
             <td>
               <div class="client-cell">
                 <div class="client-avatar">
-                  {{ (row.booking?.member?.full_name || row.payment?.user?.full_name || 'U').charAt(0).toUpperCase() }}
+                  {{
+                    (row.booking?.member?.full_name || row.payment?.user?.full_name || 'U')
+                      .charAt(0)
+                      .toUpperCase()
+                  }}
                 </div>
                 <div class="client-copy">
-                  <strong class="client-name">{{ row.booking?.member?.full_name || row.payment?.user?.full_name || '-' }}</strong>
-                  <span class="client-email">{{ row.booking?.member?.email || row.payment?.user?.email || '-' }}</span>
+                  <strong class="client-name">{{
+                    row.booking?.member?.full_name || row.payment?.user?.full_name || '-'
+                  }}</strong>
+                  <span class="client-email">{{
+                    row.booking?.member?.email || row.payment?.user?.email || '-'
+                  }}</span>
                 </div>
               </div>
             </td>
             <td>
-              <strong class="session-name">{{ row.booking ? `${row.booking.sessions_per_week || '-'} sessions/week` : 'Personal Training' }}</strong>
-              <span class="session-time-sub">{{ row.booking?.session_time ? row.booking.session_time.substring(0, 5) : '' }}</span>
+              <strong class="session-name">{{
+                row.booking
+                  ? `${row.booking.sessions_per_week || '-'} sessions/week`
+                  : 'Personal Training'
+              }}</strong>
+              <span class="session-time-sub">{{
+                row.booking?.session_time ? row.booking.session_time.substring(0, 5) : ''
+              }}</span>
             </td>
             <td class="commission-cell">{{ row.commission_rate }}%</td>
             <td class="amount-cell">{{ currency(row.trainer_amount) }}</td>
@@ -153,12 +169,22 @@ function onSearchInput(value: string) {
 
     <!-- PAGINATION FOOTER -->
     <div class="pagination-footer border-t border-gray-100 pt-4 mt-4">
-      <span class="pager-info-text">Showing {{ startBound }}-{{ endBound }} of {{ store.total }} records</span>
+      <span class="pager-info-text"
+        >Showing {{ startBound }}-{{ endBound }} of {{ store.total }} records</span
+      >
       <div class="pager-controls">
-        <button class="pager-action-btn" :disabled="store.page <= 1 || store.loading" @click="store.previousPage">
+        <button
+          class="pager-action-btn"
+          :disabled="store.page <= 1 || store.loading"
+          @click="store.previousPage"
+        >
           Previous
         </button>
-        <button class="pager-action-btn" :disabled="store.page >= store.lastPage || store.loading" @click="store.nextPage">
+        <button
+          class="pager-action-btn"
+          :disabled="store.page >= store.lastPage || store.loading"
+          @click="store.nextPage"
+        >
           Next
         </button>
       </div>
@@ -230,7 +256,7 @@ function onSearchInput(value: string) {
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 .filter-submit-btn:hover {
   background-color: #f9fafb;
@@ -399,7 +425,7 @@ function onSearchInput(value: string) {
   padding: 0.45rem 1rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   text-align: center;
 }
 @media (min-width: 768px) {
@@ -415,5 +441,7 @@ function onSearchInput(value: string) {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.text-center { text-align: center; }
+.text-center {
+  text-align: center;
+}
 </style>

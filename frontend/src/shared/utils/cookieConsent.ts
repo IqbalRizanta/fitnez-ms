@@ -11,6 +11,7 @@ export type CookieConsentState = {
 export const COOKIE_CONSENT_KEY = 'fitnez_cookie_consent'
 export const COOKIE_ANON_ID_KEY = 'fitnez_cookie_anon_id'
 export const CONSENT_VERSION = '2026-05-20'
+export const COOKIE_CONSENT_UPDATED_EVENT = 'fitnez-cookie-consent-changed'
 
 export const defaultConsentCategories: Record<CookieCategory, boolean> = {
   essential: true,
@@ -74,7 +75,7 @@ export function saveConsent(
   localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(state))
 
   window.dispatchEvent(
-    new CustomEvent('fitnez-cookie-consent-changed', {
+    new CustomEvent(COOKIE_CONSENT_UPDATED_EVENT, {
       detail: state,
     }),
   )
@@ -109,7 +110,10 @@ export async function logConsentToServer(consent: CookieConsentState): Promise<v
       }),
     })
   } catch (error) {
-    console.warn('Consent successfully saved in the browser, but failed to send to the server.', error)
+    console.warn(
+      'Consent successfully saved in the browser, but failed to send to the server.',
+      error,
+    )
   }
 }
 
@@ -142,5 +146,5 @@ export function loadScriptAfterConsent(
   }
 
   load()
-  window.addEventListener('fitnez-cookie-consent-changed', load)
+  window.addEventListener(COOKIE_CONSENT_UPDATED_EVENT, load)
 }

@@ -1,11 +1,11 @@
 <template>
-  <div style="background: white; border-radius: 12px; padding: 1.5rem;">
-    <div style="margin-bottom: 1.5rem;">
-      <h3 style="font-weight: 600; color: #1a1a1a; margin-bottom: 0.25rem;">Apply as Trainer</h3>
-      <p style="font-size: 0.875rem; color: #666;">Complete form data for admin review</p>
+  <div style="background: white; border-radius: 12px; padding: 1.5rem">
+    <div style="margin-bottom: 1.5rem">
+      <h3 style="font-weight: 600; color: #1a1a1a; margin-bottom: 0.25rem">Apply as Trainer</h3>
+      <p style="font-size: 0.875rem; color: #666">Complete form data for admin review</p>
     </div>
 
-    <form @submit.prevent="onSubmit" style="display: grid; gap: 1rem;">
+    <form @submit.prevent="onSubmit" style="display: grid; gap: 1rem">
       <div class="form-field">
         <label class="form-label">Specialization</label>
         <input
@@ -17,7 +17,7 @@
         />
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
         <div class="form-field">
           <label class="form-label">Experience (years)</label>
           <input
@@ -50,12 +50,14 @@
           rows="3"
           placeholder="Tell us about your experience and training methods..."
           class="form-input"
-          style="resize: none;"
+          style="resize: none"
         />
       </div>
 
       <p v-if="error" class="alert alert-error">{{ error }}</p>
-      <p v-if="success" class="alert alert-success">Application successfully sent. Admin will review your application.</p>
+      <p v-if="success" class="alert alert-success">
+        Application successfully sent. Admin will review your application.
+      </p>
 
       <button type="submit" class="button button-primary" :disabled="submitting">
         {{ submitting ? 'Sending...' : 'Submit Application' }}
@@ -83,7 +85,11 @@ async function onSubmit() {
   error.value = ''
   success.value = false
 
-  if (!form.value.specialization || form.value.experience_years < 0 || form.value.hourly_rate < 10000) {
+  if (
+    !form.value.specialization ||
+    form.value.experience_years < 0 ||
+    form.value.hourly_rate < 10000
+  ) {
     error.value = 'Please complete all fields correctly.'
     return
   }

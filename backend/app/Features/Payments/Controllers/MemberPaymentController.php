@@ -2,13 +2,13 @@
 
 namespace App\Features\Payments\Controllers;
 
-use App\Http\Controllers\Controller;
-
 use App\Events\NewNotification;
+use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Models\Payment;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class MemberPaymentController extends Controller
 {
@@ -40,12 +40,16 @@ class MemberPaymentController extends Controller
 
     public function simulateCreate(Request $request)
     {
+        if (app()->isProduction()) {
+            return ApiResponse::error('Payment simulation is disabled in production.', [], 403);
+        }
+
         $data = $request->validate([
             'amount' => 'required|numeric|min:1000',
         ]);
 
         $payment = Payment::create([
-            'invoice_number' => 'INV-DEMO-' . strtoupper(\Illuminate\Support\Str::random(8)),
+            'invoice_number' => 'INV-DEMO-'.strtoupper(Str::random(8)),
             'user_id' => $request->user()->id,
             'payment_type' => 'demo_membership',
             'amount' => $data['amount'],
@@ -57,7 +61,7 @@ class MemberPaymentController extends Controller
         $notif = Notification::create([
             'user_id' => $payment->user_id,
             'title' => 'New Invoice',
-            'body' => 'Invoice ' . $payment->invoice_number . ' for Rp ' . number_format($payment->amount, 0, ',', '.') . ' has been created.',
+            'body' => 'Invoice '.$payment->invoice_number.' for Rp '.number_format($payment->amount, 0, ',', '.').' has been created.',
             'notification_type' => 'payment_in',
             'is_read' => false,
         ]);
@@ -68,6 +72,10 @@ class MemberPaymentController extends Controller
 
     public function simulatePay(Request $request)
     {
+        if (app()->isProduction()) {
+            return ApiResponse::error('Payment simulation is disabled in production.', [], 403);
+        }
+
         $data = $request->validate([
             'payment_id' => 'required|integer|exists:payments,id',
         ]);
@@ -76,13 +84,12 @@ class MemberPaymentController extends Controller
             ->where('id', $data['payment_id'])
             ->where('user_id', $request->user()->id)
             ->where('payment_status', 'pending')
+            ->where('payment_type', 'demo_membership')
             ->firstOrFail();
-
-        sleep(1);
 
         $payment->update([
             'payment_method' => 'demo_simulation',
-            'external_reference' => 'DEMO-TRX-' . strtoupper(\Illuminate\Support\Str::random(12)),
+            'external_reference' => 'DEMO-TRX-'.strtoupper(Str::random(12)),
             'payment_date' => now(),
             'payment_status' => 'paid',
         ]);
@@ -90,7 +97,7 @@ class MemberPaymentController extends Controller
         $notif = Notification::create([
             'user_id' => $payment->user_id,
             'title' => 'Payment Successful',
-            'body' => 'Payment ' . $payment->invoice_number . ' amount Rp ' . number_format($payment->amount, 0, ',', '.') . ' has been confirmed.',
+            'body' => 'Payment '.$payment->invoice_number.' amount Rp '.number_format($payment->amount, 0, ',', '.').' has been confirmed.',
             'notification_type' => 'payment_in',
             'is_read' => false,
         ]);

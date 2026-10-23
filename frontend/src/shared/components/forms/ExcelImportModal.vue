@@ -73,8 +73,10 @@ function close() {
         </div>
         <div v-if="result.errors && result.errors.length" class="mt-2">
           <details>
-            <summary class="text-xs text-muted cursor-pointer">View error details ({{ result.errors.length }})</summary>
-            <ul class="mt-1 text-xs text-error" style="max-height: 120px; overflow-y: auto;">
+            <summary class="text-xs text-muted cursor-pointer">
+              View error details ({{ result.errors.length }})
+            </summary>
+            <ul class="mt-1 text-xs text-error" style="max-height: 120px; overflow-y: auto">
               <li v-for="(err, idx) in result.errors" :key="idx">{{ err }}</li>
             </ul>
           </details>
@@ -92,7 +94,13 @@ function close() {
 
       <div class="mb-4">
         <label class="input-label">Excel/CSV File</label>
-        <input type="file" accept=".xlsx,.xls,.csv" @change="onFileChange" :disabled="uploading" class="input" />
+        <input
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          @change="onFileChange"
+          :disabled="uploading"
+          class="input"
+        />
       </div>
 
       <div class="modal-actions flex gap-2 justify-end">

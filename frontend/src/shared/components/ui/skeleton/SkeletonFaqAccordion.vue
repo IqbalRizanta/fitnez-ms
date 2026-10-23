@@ -8,7 +8,12 @@ withDefaults(defineProps<{ rows?: number }>(), { rows: 5 })
       v-for="i in rows"
       :key="i"
       class="skeleton-block skeleton-shimmer"
-      style="height: 4rem; width: 100%; border-radius: 0.75rem; border: 1px solid rgba(0,0,0,0.08)"
+      style="
+        height: 4rem;
+        width: 100%;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      "
     ></div>
   </div>
 </template>

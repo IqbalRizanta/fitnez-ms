@@ -10,7 +10,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <button class="relative rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">
+  <button
+    class="relative rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
+  >
     Notifications
     <span
       v-if="store.unreadCount > 0"

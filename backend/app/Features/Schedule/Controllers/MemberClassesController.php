@@ -3,18 +3,18 @@
 namespace App\Features\Schedule\Controllers;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Classes;
 use App\Models\ClassMember;
-use App\Models\User;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MemberClassesController extends Controller
 {
     public function index()
     {
         $classes = Classes::query()
+            ->with('trainer:id,full_name')
             ->where('status', 'active')
             ->withCount('members as current_participants')
             ->orderBy('day_of_week')
@@ -40,32 +40,37 @@ class MemberClassesController extends Controller
 
     public function join(Request $request, $classId)
     {
-        $class = Classes::query()
-            ->where('id', $classId)
-            ->where('status', 'active')
-            ->firstOrFail();
+        $userId = (int) $request->user()->id;
 
-        $memberCount = ClassMember::where('class_id', $classId)->count();
+        return DB::transaction(function () use ($classId, $userId) {
+            $class = Classes::query()
+                ->where('id', $classId)
+                ->where('status', 'active')
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($memberCount >= $class->max_participants) {
-            return ApiResponse::error('Class is already full.', [], 422);
-        }
+            $existing = ClassMember::query()
+                ->where('class_id', $classId)
+                ->where('user_id', $userId)
+                ->exists();
 
-        $existing = ClassMember::query()
-            ->where('class_id', $classId)
-            ->where('user_id', $request->user()->id)
-            ->exists();
+            if ($existing) {
+                return ApiResponse::error('You are already registered in this class.', [], 422);
+            }
 
-        if ($existing) {
-            return ApiResponse::error('You are already registered in this class.', [], 422);
-        }
+            $memberCount = ClassMember::where('class_id', $classId)->count();
 
-        ClassMember::create([
-            'class_id' => $classId,
-            'user_id' => $request->user()->id,
-        ]);
+            if ($memberCount >= $class->max_participants) {
+                return ApiResponse::error('Class is already full.', [], 422);
+            }
 
-        return ApiResponse::success('Successfully joined the class.', [], 201);
+            ClassMember::create([
+                'class_id' => $classId,
+                'user_id' => $userId,
+            ]);
+
+            return ApiResponse::success('Successfully joined the class.', [], 201);
+        });
     }
 
     public function myClasses(Request $request)
@@ -76,6 +81,7 @@ class MemberClassesController extends Controller
             ->get()
             ->map(function ($cm) {
                 $c = $cm->class;
+
                 return [
                     'id' => $c->id,
                     'name' => $c->name,

@@ -24,7 +24,14 @@ export type FitnezUser = {
     benefits?: string[] | null
     is_active?: boolean
   } | null
-  membership_status?: 'active' | 'expiring_soon' | 'expired' | 'grace_expired' | 'no_package' | 'not_applicable' | string
+  membership_status?:
+    | 'active'
+    | 'expiring_soon'
+    | 'expired'
+    | 'grace_expired'
+    | 'no_package'
+    | 'not_applicable'
+    | string
   membership_days_left?: number | null
   membership_is_expired?: boolean
   membership_expires_within_3_days?: boolean

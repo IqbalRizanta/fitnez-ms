@@ -24,7 +24,9 @@ onMounted(() => {
           <h2>This page that you looking for isn't in our development.</h2>
           <div class="not-found-actions">
             <RouterLink class="not-found-primary" to="/">Go back to Landing Page</RouterLink>
-            <RouterLink class="not-found-secondary" to="/login/member">Or, log In to Account</RouterLink>
+            <RouterLink class="not-found-secondary" to="/login/member"
+              >Or, log In to Account</RouterLink
+            >
           </div>
         </div>
 
@@ -57,11 +59,21 @@ onMounted(() => {
   font-family: 'Outfit', sans-serif !important;
   font-weight: 700 !important;
 }
-.bg-background { background-color: #f8f9ff !important; }
-.text-on-background { color: #0b1c30 !important; }
-.bg-on-background { background-color: #0b1c30 !important; }
-.bg-primary { background-color: #0058be !important; }
-.text-primary { color: #0058be !important; }
+.bg-background {
+  background-color: #f8f9ff !important;
+}
+.text-on-background {
+  color: #0b1c30 !important;
+}
+.bg-on-background {
+  background-color: #0b1c30 !important;
+}
+.bg-primary {
+  background-color: #0058be !important;
+}
+.text-primary {
+  color: #0058be !important;
+}
 
 .not-found-page {
   background:

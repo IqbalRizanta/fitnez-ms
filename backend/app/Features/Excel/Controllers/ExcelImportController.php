@@ -3,11 +3,10 @@
 namespace App\Features\Excel\Controllers;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Role;
+use App\Models\TrainerBooking;
 use App\Models\User;
 use App\Models\WorkoutPlan;
-use App\Models\TrainerBooking;
 use App\Support\SseProgress;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,7 +23,7 @@ class ExcelImportController extends Controller
         ]);
 
         $file = $request->file('file');
-        $jobId = 'import_' . uniqid();
+        $jobId = 'import_'.uniqid();
 
         SseProgress::start($jobId);
 
@@ -35,6 +34,7 @@ class ExcelImportController extends Controller
 
             if (empty($rows) || count($rows) < 2) {
                 SseProgress::fail($jobId, 'File is empty or contains headers only');
+
                 return response()->json(['success' => false, 'message' => 'Empty file', 'job_id' => $jobId]);
             }
 
@@ -43,6 +43,7 @@ class ExcelImportController extends Controller
             $total = count($rows);
             $imported = 0;
             $errors = [];
+            $memberRoleId = Role::where('name', 'member')->value('id');
 
             foreach ($rows as $i => $row) {
                 $row = array_map('trim', $row);
@@ -67,7 +68,7 @@ class ExcelImportController extends Controller
                                 'full_name' => $data['full_name'] ?? $data['name'] ?? '',
                                 'phone' => $data['phone'] ?? '',
                                 'password_hash' => Hash::make($data['password'] ?? 'FitnezDefault@2026'),
-                                'role_id' => Role::where('name', 'member')->value('id'),
+                                'role_id' => $memberRoleId,
                                 'is_active' => true,
                             ]);
                             $imported++;
@@ -76,7 +77,7 @@ class ExcelImportController extends Controller
                         case 'workouts':
                             $userEmail = $data['email'] ?? $data['user_email'] ?? '';
                             $user = User::where('email', $userEmail)->first();
-                            if (!$user) {
+                            if (! $user) {
                                 $errors[] = "Row $rowNum: user with email $userEmail not found";
                                 break;
                             }
@@ -100,11 +101,11 @@ class ExcelImportController extends Controller
                             $trainerEmail = $data['trainer_email'] ?? '';
                             $member = User::where('email', $memberEmail)->first();
                             $trainer = User::where('email', $trainerEmail)->first();
-                            if (!$member) {
+                            if (! $member) {
                                 $errors[] = "Row $rowNum: member $memberEmail not found";
                                 break;
                             }
-                            if (!$trainer) {
+                            if (! $trainer) {
                                 $errors[] = "Row $rowNum: trainer $trainerEmail not found";
                                 break;
                             }
@@ -139,22 +140,23 @@ class ExcelImportController extends Controller
                             break;
                     }
                 } catch (\Throwable $e) {
-                    $errors[] = "Row $rowNum: " . $e->getMessage();
+                    $errors[] = "Row $rowNum: ".$e->getMessage();
                 }
 
-                SseProgress::update($jobId, $progress, "Processing row " . ($i + 1) . " of $total");
-                usleep(50000);
+                SseProgress::update($jobId, $progress, 'Processing row '.($i + 1)." of $total");
+                usleep(2000);
             }
 
             $message = "Successfully imported $imported of $total records";
-            if (!empty($errors)) {
-                $message .= '. ' . count($errors) . ' rows failed: ' . implode('; ', array_slice($errors, 0, 5));
+            if (! empty($errors)) {
+                $message .= '. '.count($errors).' rows failed: '.implode('; ', array_slice($errors, 0, 5));
                 if (count($errors) > 5) {
-                    $message .= '... and ' . (count($errors) - 5) . ' other errors';
+                    $message .= '... and '.(count($errors) - 5).' other errors';
                 }
             }
 
             SseProgress::complete($jobId, $message);
+
             return response()->json([
                 'success' => $imported > 0,
                 'message' => $message,
@@ -165,6 +167,7 @@ class ExcelImportController extends Controller
             ]);
         } catch (\Throwable $e) {
             SseProgress::fail($jobId, $e->getMessage());
+
             return response()->json(['success' => false, 'message' => $e->getMessage(), 'job_id' => $jobId]);
         }
     }

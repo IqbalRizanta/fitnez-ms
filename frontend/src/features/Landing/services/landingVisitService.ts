@@ -1,6 +1,7 @@
 import { detectIncognito } from 'detectincognitojs'
 import { landingVisitApi } from '@/features/Landing/api/landingVisitApi'
 import type { LandingVisitPayload } from '@/features/Landing/types/landingVisit'
+import { COOKIE_CONSENT_UPDATED_EVENT, hasConsentFor } from '@/shared/utils/cookieConsent'
 
 type BrowserInfo = {
   name: string
@@ -95,7 +96,7 @@ async function browserInfo(): Promise<BrowserInfo> {
   }
 
   try {
-    if (nav.brave?.isBrave && await nav.brave.isBrave()) {
+    if (nav.brave?.isBrave && (await nav.brave.isBrave())) {
       return {
         name: 'Brave',
         engine: 'Chromium',
@@ -227,6 +228,8 @@ async function payload(): Promise<LandingVisitPayload> {
 
 export const landingVisitService = {
   async trackCurrentLandingPage(path?: string) {
+    if (!hasConsentFor('analytics')) return
+
     try {
       const p = await payload()
       if (path) {
@@ -239,6 +242,8 @@ export const landingVisitService = {
   },
 
   async heartbeatCurrentLandingPage(path?: string) {
+    if (!hasConsentFor('analytics')) return
+
     try {
       const p = await payload()
       if (path) {
@@ -251,14 +256,27 @@ export const landingVisitService = {
   },
 
   startLandingTrackingHeartbeat() {
-    this.trackCurrentLandingPage()
+    if (hasConsentFor('analytics')) {
+      void this.trackCurrentLandingPage()
+    }
+
+    const onConsentChanged = () => {
+      if (hasConsentFor('analytics')) {
+        void this.trackCurrentLandingPage()
+      }
+    }
+
+    window.addEventListener(COOKIE_CONSENT_UPDATED_EVENT, onConsentChanged)
 
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        this.heartbeatCurrentLandingPage()
+      if (document.visibilityState === 'visible' && hasConsentFor('analytics')) {
+        void this.heartbeatCurrentLandingPage()
       }
     }, 30000)
 
-    return () => window.clearInterval(timer)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener(COOKIE_CONSENT_UPDATED_EVENT, onConsentChanged)
+    }
   },
 }

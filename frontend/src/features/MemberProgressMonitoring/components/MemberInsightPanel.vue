@@ -5,16 +5,19 @@ type InsightItem = {
   hint?: string
 }
 
-withDefaults(defineProps<{
-  title: string
-  subtitle: string
-  items: InsightItem[]
-  actionLabel?: string
-  actionTo?: string
-}>(), {
-  actionLabel: '',
-  actionTo: '',
-})
+withDefaults(
+  defineProps<{
+    title: string
+    subtitle: string
+    items: InsightItem[]
+    actionLabel?: string
+    actionTo?: string
+  }>(),
+  {
+    actionLabel: '',
+    actionTo: '',
+  },
+)
 </script>
 
 <template>

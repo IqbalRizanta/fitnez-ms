@@ -6,12 +6,16 @@
     subtitle="Complete the form to apply as a trainer"
     :sidebar-items="memberSidebarItems"
   >
-  
     <div class="content-card">
       <form @submit.prevent="onSubmit" class="form-grid">
         <div class="form-field">
           <label class="form-label">Area of Expertise / Specialization</label>
-          <select v-model="specialization" v-bind="specializationProps" class="form-input" :class="{ 'input-error': errors.specialization }">
+          <select
+            v-model="specialization"
+            v-bind="specializationProps"
+            class="form-input"
+            :class="{ 'input-error': errors.specialization }"
+          >
             <option value="">Select area of expertise...</option>
             <option value="Yoga">Yoga</option>
             <option value="Aerobics">Aerobics</option>
@@ -22,7 +26,7 @@
             <option value="General Fitness">General Fitness</option>
           </select>
           <p v-if="errors.specialization" class="field-error">{{ errors.specialization }}</p>
-          <p v-else class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">
+          <p v-else class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem">
             Select your primary area of expertise
           </p>
         </div>
@@ -40,7 +44,7 @@
             :class="{ 'input-error': errors.experience_years }"
           />
           <p v-if="errors.experience_years" class="field-error">{{ errors.experience_years }}</p>
-          <p v-else class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">
+          <p v-else class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem">
             How many years of experience do you have as a trainer?
           </p>
         </div>
@@ -52,8 +56,10 @@
             accept=".pdf"
             @change="onCvChange"
             class="form-input"
+            :class="{ 'input-error': cvError }"
           />
-          <p v-if="cvFile" class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">
+          <p v-if="cvError" class="field-error">{{ cvError }}</p>
+          <p v-else-if="cvFile" class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem">
             Selected file: {{ cvFile.name }}
           </p>
         </div>
@@ -65,8 +71,14 @@
             accept=".pdf"
             @change="onCertificateChange"
             class="form-input"
+            :class="{ 'input-error': certificateError }"
           />
-          <p v-if="certificateFile" class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">
+          <p v-if="certificateError" class="field-error">{{ certificateError }}</p>
+          <p
+            v-else-if="certificateFile"
+            class="text-muted"
+            style="font-size: 0.875rem; margin-top: 0.5rem"
+          >
             Selected file: {{ certificateFile.name }}
           </p>
         </div>
@@ -76,7 +88,11 @@
         </p>
 
         <div class="form-actions">
-          <button type="button" class="button button-ghost" @click="$router.push('/member/hire-trainer')">
+          <button
+            type="button"
+            class="button button-ghost"
+            @click="$router.push('/member/hire-trainer')"
+          >
             Back
           </button>
           <button type="submit" class="button button-primary" :disabled="isSubmitting">
@@ -104,10 +120,14 @@ const certificateFile = ref<File | null>(null)
 const cvError = ref('')
 const certificateError = ref('')
 
-const schema = toTypedSchema(z.object({
-  specialization: z.string().min(1, 'Select your area of expertise.'),
-  experience_years: z.number({ invalid_type_error: 'Enter years of experience.' }).min(0, 'Cannot be negative.'),
-}))
+const schema = toTypedSchema(
+  z.object({
+    specialization: z.string().min(1, 'Select your area of expertise.'),
+    experience_years: z
+      .number({ invalid_type_error: 'Enter years of experience.' })
+      .min(0, 'Cannot be negative.'),
+  }),
+)
 
 const { handleSubmit, errors, isSubmitting, setFieldError, resetForm, defineField } = useForm({
   validationSchema: schema,
@@ -150,10 +170,17 @@ const onSubmit = handleSubmit(async (formValues) => {
   }
 
   try {
-    await trainerApplicationApi.submit(cvFile.value, certificateFile.value, formValues.specialization, formValues.experience_years)
+    await trainerApplicationApi.submit(
+      cvFile.value,
+      certificateFile.value,
+      formValues.specialization,
+      formValues.experience_years,
+    )
     success.value = true
     cvFile.value = null
     certificateFile.value = null
+    cvError.value = ''
+    certificateError.value = ''
     resetForm()
   } catch (e: any) {
     setFieldError('specialization', e?.message || 'Failed to submit application.')
@@ -257,8 +284,14 @@ const onSubmit = handleSubmit(async (formValues) => {
 .text-muted {
   color: #666;
 }
-.input-error { border-color: #e53e3e !important; }
-.field-error { color: #e53e3e; font-size: 0.75rem; margin-top: 0.25rem; }
+.input-error {
+  border-color: #e53e3e !important;
+}
+.field-error {
+  color: #e53e3e;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
 
 .member-apply-summary {
   background: #ffffff;

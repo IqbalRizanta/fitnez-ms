@@ -3,9 +3,8 @@
 namespace App\Features\Notifications\Controllers;
 
 use App\Http\Controllers\Controller;
-
-use App\Shared\Requests\Common\NotificationIndexRequest;
 use App\Models\Notification;
+use App\Shared\Requests\Common\NotificationIndexRequest;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 
@@ -34,9 +33,8 @@ class NotificationController extends Controller
     public function markAsReadIndividual(Request $request, Notification $notification)
     {
         $belongsToCurrentUser = (int) $notification->user_id === (int) $request->user()->id;
-        $isGlobalNotification = is_null($notification->user_id);
 
-        if (! $belongsToCurrentUser && ! $isGlobalNotification) {
+        if (! $belongsToCurrentUser) {
             return ApiResponse::error('You are not allowed to modify this notification.', [], 403);
         }
 
@@ -48,7 +46,7 @@ class NotificationController extends Controller
     public function markAllRead(Request $request)
     {
         Notification::query()
-            ->visibleTo($request->user())
+            ->where('user_id', $request->user()->id)
             ->unread()
             ->update(['is_read' => true]);
 

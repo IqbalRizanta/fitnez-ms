@@ -5,7 +5,10 @@ import { adminSidebarItems } from '@/shared/components/layout/sidebarItems'
 import FitnezCard from '@/shared/components/ui/FitnezCard.vue'
 import StatCard from '@/shared/components/ui/StatCard.vue'
 import { http } from '@/shared/api/http'
-import type { MemberReportPayment, MemberPaymentAttendanceSummary } from '@/features/PaymentsReview/types/memberPaymentAttendanceReport'
+import type {
+  MemberReportPayment,
+  MemberPaymentAttendanceSummary,
+} from '@/features/PaymentsReview/types/memberPaymentAttendanceReport'
 import SkeletonStatGrid from '@/shared/components/ui/skeleton/SkeletonStatGrid.vue'
 import SkeletonTable from '@/shared/components/ui/SkeletonTable.vue'
 import { useDeferredLoading } from '@/shared/composables/useDeferredLoading'
@@ -13,7 +16,12 @@ import { useAutoRefresh } from '@/shared/composables/useAutoRefresh'
 
 const payments = ref<MemberReportPayment[]>([])
 const { loading, run, shimmerStyle } = useDeferredLoading()
-const summary = ref<Pick<MemberPaymentAttendanceSummary, 'total_payments' | 'total_payment_amount' | 'paid_payments' | 'pending_payments'>>({
+const summary = ref<
+  Pick<
+    MemberPaymentAttendanceSummary,
+    'total_payments' | 'total_payment_amount' | 'paid_payments' | 'pending_payments'
+  >
+>({
   total_payments: 0,
   total_payment_amount: 0,
   paid_payments: 0,
@@ -31,7 +39,11 @@ function formatMoney(value: string | number) {
 
 function formatDate(value?: string | null) {
   if (!value) return '-'
-  return new Date(value).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(value).toLocaleDateString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 async function loadSummary() {
@@ -50,7 +62,9 @@ const perPage = ref(15)
 
 async function loadPayments() {
   try {
-    const response = await http.get<any>(`/admin/member-reports/payments?per_page=${perPage.value}&page=${page.value}`)
+    const response = await http.get<any>(
+      `/admin/member-reports/payments?per_page=${perPage.value}&page=${page.value}`,
+    )
     payments.value = response.data.data || []
     page.value = response.data.current_page || 1
     lastPage.value = response.data.last_page || 1
@@ -112,7 +126,7 @@ useAutoRefresh(refreshData, 8000)
     </div>
 
     <template v-else>
-      <div class="grid gap-4 md:grid-cols-4" style="margin-bottom: 1.25rem;">
+      <div class="grid gap-4 md:grid-cols-4" style="margin-bottom: 1.25rem">
         <StatCard label="Total Payments" :value="summary.total_payments.toString()" />
         <StatCard label="Total Amount" :value="formatMoney(summary.total_payment_amount)" />
         <StatCard label="Paid" :value="summary.paid_payments.toString()" hint="Paid" />
@@ -135,13 +149,18 @@ useAutoRefresh(refreshData, 8000)
             </thead>
             <tbody>
               <tr v-for="payment in payments" :key="payment.id">
-                <td style="font-weight: 700;">{{ payment.invoice_number }}</td>
+                <td style="font-weight: 700">{{ payment.invoice_number }}</td>
                 <td>{{ payment.user?.full_name || '-' }}</td>
                 <td>{{ payment.payment_type }}</td>
                 <td>{{ formatMoney(payment.amount) }}</td>
                 <td>{{ payment.payment_method || '-' }}</td>
                 <td>
-                  <span :class="['status', payment.payment_status === 'paid' ? 'status-success' : 'status-warning']">
+                  <span
+                    :class="[
+                      'status',
+                      payment.payment_status === 'paid' ? 'status-success' : 'status-warning',
+                    ]"
+                  >
                     {{ payment.payment_status || 'pending' }}
                   </span>
                 </td>
@@ -156,7 +175,14 @@ useAutoRefresh(refreshData, 8000)
         <div class="pager-bar">
           <p>Page {{ page }} of {{ lastPage }}</p>
           <div class="pagination">
-            <button type="button" class="pagination-arrow" :disabled="page <= 1" @click="goToPage(page - 1)">‹</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="page <= 1"
+              @click="goToPage(page - 1)"
+            >
+              ‹
+            </button>
             <button
               v-for="p in visiblePages"
               :key="p"
@@ -167,7 +193,14 @@ useAutoRefresh(refreshData, 8000)
             >
               {{ p }}
             </button>
-            <button type="button" class="pagination-arrow" :disabled="page >= lastPage" @click="goToPage(page + 1)">›</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="page >= lastPage"
+              @click="goToPage(page + 1)"
+            >
+              ›
+            </button>
           </div>
         </div>
       </FitnezCard>

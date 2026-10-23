@@ -37,14 +37,15 @@ async function submit() {
 
 <template>
   <main class="page-center">
-    <div style="width: min(100%, 460px);">
+    <div style="width: min(100%, 460px)">
       <FitnezCard>
-        <form style="display: grid; gap: 1.25rem;" @submit.prevent="submit">
-          <div style="text-align: center;">
+        <form style="display: grid; gap: 1.25rem" @submit.prevent="submit">
+          <div style="text-align: center">
             <p class="eyebrow">Fitnez Login</p>
             <h1 class="title-lg">Welcome back.</h1>
-            <p class="text-muted" style="margin-top: 1rem;">
-              Sign in with your registered email and password. Use Forgot password if you need an OTP reset code.
+            <p class="text-muted" style="margin-top: 1rem">
+              Sign in with your registered email and password. Use Forgot password if you need an
+              OTP reset code.
             </p>
           </div>
 
@@ -53,14 +54,35 @@ async function submit() {
 
           <p v-if="error" class="alert alert-error">{{ error }}</p>
 
-          <FitnezButton type="submit" :disabled="loading" style="width: 100%;">
+          <FitnezButton type="submit" :disabled="loading" style="width: 100%">
             {{ loading ? 'Please wait...' : 'Login' }}
           </FitnezButton>
 
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; font-size: 0.875rem; font-weight: 800;">
-            <RouterLink to="/register" style="color: var(--color-blue-dark); text-decoration: underline;">Register</RouterLink>
-            <RouterLink to="/forgot-password" style="color: var(--color-blue-dark); text-decoration: underline;">Forgot password?</RouterLink>
-            <RouterLink to="/registration-status" style="color: var(--color-blue-dark); text-decoration: underline;">Check status</RouterLink>
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              gap: 0.75rem;
+              font-size: 0.875rem;
+              font-weight: 800;
+            "
+          >
+            <RouterLink
+              to="/register"
+              style="color: var(--color-blue-dark); text-decoration: underline"
+              >Register</RouterLink
+            >
+            <RouterLink
+              to="/forgot-password"
+              style="color: var(--color-blue-dark); text-decoration: underline"
+              >Forgot password?</RouterLink
+            >
+            <RouterLink
+              to="/registration-status"
+              style="color: var(--color-blue-dark); text-decoration: underline"
+              >Check status</RouterLink
+            >
           </div>
         </form>
       </FitnezCard>

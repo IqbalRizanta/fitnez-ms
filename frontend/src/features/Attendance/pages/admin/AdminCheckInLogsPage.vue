@@ -11,10 +11,22 @@ import { useDeferredLoading } from '@/shared/composables/useDeferredLoading'
 const store = useMemberPaymentAttendanceReportStore()
 const { loading: initialLoading, run, shimmerStyle } = useDeferredLoading()
 
+async function exportMonthlyReport() {
+  try {
+    await http.downloadBlob('/admin/export/member-reports', 'member-reports.xlsx')
+  } catch {
+    window.showFitnezToast('Failed to download monthly report.', 'error')
+  }
+}
+
 // Formatting helpers
 function currency(value?: string | number | null) {
   const numberValue = Number(value || 0)
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(numberValue)
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(numberValue)
 }
 
 function formatDateTime(value?: string | null) {
@@ -53,7 +65,7 @@ function formatTypeLabel(type?: string | null) {
     .replace(/[_-]+/g, ' ')
     .split(' ')
     .filter(Boolean)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ')
 }
 
@@ -119,10 +131,18 @@ const activePeriodLabel = computed(() => {
   if (!store.startDate && !store.endDate) return 'All available dates'
 
   const start = store.startDate
-    ? new Date(store.startDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? new Date(store.startDate).toLocaleDateString('en-US', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
     : 'First record'
   const end = store.endDate
-    ? new Date(store.endDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? new Date(store.endDate).toLocaleDateString('en-US', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
     : 'Today'
 
   return `${start} - ${end}`
@@ -251,10 +271,10 @@ onBeforeUnmount(() => {
             <span class="material-symbols-outlined font-icon">calendar_month</span>
             Period: {{ activePeriodLabel }}
           </p>
-          <a :href="http.url('/admin/export/member-reports')" class="export-report-btn">
+          <button type="button" class="export-report-btn" @click="exportMonthlyReport">
             <span class="material-symbols-outlined font-icon">print</span>
             Print Monthly Report
-          </a>
+          </button>
         </div>
 
         <!-- Metric Cards Grid -->
@@ -263,9 +283,25 @@ onBeforeUnmount(() => {
             <p>Total Revenue</p>
             <strong>{{ currency(store.summary?.total_payment_amount || 0) }}</strong>
             <div class="metric-foot">
-              <span :class="['trend', (store.summary?.total_payment_amount_trend ?? 0) > 0 ? 'trend-up' : (store.summary?.total_payment_amount_trend ?? 0) < 0 ? 'trend-down' : 'trend-neutral']">
-                <span class="material-symbols-outlined trend-icon">{{ (store.summary?.total_payment_amount_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.total_payment_amount_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-                {{ (store.summary?.total_payment_amount_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.total_payment_amount_trend ?? 0 }}%
+              <span
+                :class="[
+                  'trend',
+                  (store.summary?.total_payment_amount_trend ?? 0) > 0
+                    ? 'trend-up'
+                    : (store.summary?.total_payment_amount_trend ?? 0) < 0
+                      ? 'trend-down'
+                      : 'trend-neutral',
+                ]"
+              >
+                <span class="material-symbols-outlined trend-icon">{{
+                  (store.summary?.total_payment_amount_trend ?? 0) > 0
+                    ? 'trending_up'
+                    : (store.summary?.total_payment_amount_trend ?? 0) < 0
+                      ? 'trending_down'
+                      : 'trending_flat'
+                }}</span>
+                {{ (store.summary?.total_payment_amount_trend ?? 0) > 0 ? '+' : ''
+                }}{{ store.summary?.total_payment_amount_trend ?? 0 }}%
               </span>
               <span>this week</span>
             </div>
@@ -275,9 +311,25 @@ onBeforeUnmount(() => {
             <p>Total Transactions</p>
             <strong>{{ (store.summary?.total_payments ?? 0).toLocaleString('en-US') }}</strong>
             <div class="metric-foot">
-              <span :class="['trend', (store.summary?.total_payments_trend ?? 0) > 0 ? 'trend-up' : (store.summary?.total_payments_trend ?? 0) < 0 ? 'trend-down' : 'trend-neutral']">
-                <span class="material-symbols-outlined trend-icon">{{ (store.summary?.total_payments_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.total_payments_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-                {{ (store.summary?.total_payments_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.total_payments_trend ?? 0 }}%
+              <span
+                :class="[
+                  'trend',
+                  (store.summary?.total_payments_trend ?? 0) > 0
+                    ? 'trend-up'
+                    : (store.summary?.total_payments_trend ?? 0) < 0
+                      ? 'trend-down'
+                      : 'trend-neutral',
+                ]"
+              >
+                <span class="material-symbols-outlined trend-icon">{{
+                  (store.summary?.total_payments_trend ?? 0) > 0
+                    ? 'trending_up'
+                    : (store.summary?.total_payments_trend ?? 0) < 0
+                      ? 'trending_down'
+                      : 'trending_flat'
+                }}</span>
+                {{ (store.summary?.total_payments_trend ?? 0) > 0 ? '+' : ''
+                }}{{ store.summary?.total_payments_trend ?? 0 }}%
               </span>
               <span>this week</span>
             </div>
@@ -287,9 +339,25 @@ onBeforeUnmount(() => {
             <p>Attendance Ratio</p>
             <strong>{{ retentionRate }}</strong>
             <div class="metric-foot">
-              <span :class="['trend', (store.summary?.attendance_today_trend ?? 0) > 0 ? 'trend-up' : (store.summary?.attendance_today_trend ?? 0) < 0 ? 'trend-down' : 'trend-neutral']">
-                <span class="material-symbols-outlined trend-icon">{{ (store.summary?.attendance_today_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.attendance_today_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-                {{ (store.summary?.attendance_today_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.attendance_today_trend ?? 0 }}%
+              <span
+                :class="[
+                  'trend',
+                  (store.summary?.attendance_today_trend ?? 0) > 0
+                    ? 'trend-up'
+                    : (store.summary?.attendance_today_trend ?? 0) < 0
+                      ? 'trend-down'
+                      : 'trend-neutral',
+                ]"
+              >
+                <span class="material-symbols-outlined trend-icon">{{
+                  (store.summary?.attendance_today_trend ?? 0) > 0
+                    ? 'trending_up'
+                    : (store.summary?.attendance_today_trend ?? 0) < 0
+                      ? 'trending_down'
+                      : 'trending_flat'
+                }}</span>
+                {{ (store.summary?.attendance_today_trend ?? 0) > 0 ? '+' : ''
+                }}{{ store.summary?.attendance_today_trend ?? 0 }}%
               </span>
               <span>today</span>
             </div>
@@ -312,15 +380,20 @@ onBeforeUnmount(() => {
         <section class="filter-panel">
           <label class="filter-field search-field">
             <span>Search member, email or invoice</span>
-            <input v-model="store.search" type="search" placeholder="Search..." @keyup.enter="applyFilters" />
+            <input
+              v-model="store.search"
+              type="search"
+              placeholder="Search..."
+              @keyup.enter="applyFilters"
+            />
           </label>
 
           <label class="filter-field">
             <span>Classification</span>
             <select v-model="store.attendanceType" @change="applyFilters">
               <option value="">All Classifications</option>
-              <option value="member_check_in">Member Check-In</option>
-              <option value="trainer_check_in">Trainer Check-In</option>
+              <option value="member_checkin">Member Check-In</option>
+              <option value="trainer_checkin">Trainer Check-In</option>
               <option value="class_attendance">Class Attendance</option>
             </select>
           </label>
@@ -380,7 +453,9 @@ onBeforeUnmount(() => {
                     <p class="user-email">{{ row.user?.email || '-' }}</p>
                   </td>
                   <td>
-                    <span :class="categoryClass(row.user?.membership_package?.name || row.payment_type)">
+                    <span
+                      :class="categoryClass(row.user?.membership_package?.name || row.payment_type)"
+                    >
                       {{ row.user?.membership_package?.name || formatTypeLabel(row.payment_type) }}
                     </span>
                   </td>
@@ -388,7 +463,11 @@ onBeforeUnmount(() => {
                   <td class="col-date">{{ formatDate(row.user?.membership_expires_at) }}</td>
                   <td>
                     <span class="duration-pill">
-                      {{ row.user?.membership_expires_at ? `${getRemainingDays(row.user.membership_expires_at)} days` : '-' }}
+                      {{
+                        row.user?.membership_expires_at
+                          ? `${getRemainingDays(row.user.membership_expires_at)} days`
+                          : '-'
+                      }}
                     </span>
                   </td>
                   <td>
@@ -401,7 +480,9 @@ onBeforeUnmount(() => {
                   <td colspan="6" class="empty-row">Updating subscription records...</td>
                 </tr>
                 <tr v-else-if="!store.payments.length">
-                  <td colspan="6" class="empty-row">No member subscription records match the current filters.</td>
+                  <td colspan="6" class="empty-row">
+                    No member subscription records match the current filters.
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -410,18 +491,35 @@ onBeforeUnmount(() => {
           <div class="pager-bar">
             <p>Page {{ store.paymentsPage }} of {{ store.paymentsLastPage }}</p>
             <div class="pagination">
-              <button type="button" class="pagination-arrow" :disabled="store.paymentsPage <= 1" @click="goToPaymentsPage(store.paymentsPage - 1)">‹</button>
+              <button
+                type="button"
+                class="pagination-arrow"
+                :disabled="store.paymentsPage <= 1"
+                @click="goToPaymentsPage(store.paymentsPage - 1)"
+              >
+                ‹
+              </button>
               <button
                 v-for="page in visiblePaymentsPages"
                 :key="page"
-                :class="{ active: Number(page) === Number(store.paymentsPage), disabled: page === '...' }"
+                :class="{
+                  active: Number(page) === Number(store.paymentsPage),
+                  disabled: page === '...',
+                }"
                 :disabled="page === '...'"
                 type="button"
                 @click="goToPaymentsPage(page)"
               >
                 {{ page }}
               </button>
-              <button type="button" class="pagination-arrow" :disabled="store.paymentsPage >= store.paymentsLastPage" @click="goToPaymentsPage(store.paymentsPage + 1)">›</button>
+              <button
+                type="button"
+                class="pagination-arrow"
+                :disabled="store.paymentsPage >= store.paymentsLastPage"
+                @click="goToPaymentsPage(store.paymentsPage + 1)"
+              >
+                ›
+              </button>
             </div>
           </div>
         </section>
@@ -454,13 +552,29 @@ onBeforeUnmount(() => {
                     <p class="user-name">{{ row.user?.full_name || '-' }}</p>
                     <p class="user-email">{{ row.user?.email || '-' }}</p>
                   </td>
-                  <td><span :class="typeClass(row.attendance_type)">{{ formatTypeLabel(row.attendance_type) }}</span></td>
+                  <td>
+                    <span :class="typeClass(row.attendance_type)">{{
+                      formatTypeLabel(row.attendance_type)
+                    }}</span>
+                  </td>
                   <td>{{ formatDateTime(row.check_in_time) }}</td>
                   <td>{{ formatDateTime(row.check_out_time) }}</td>
-                  <td><span class="duration-pill">{{ durationLabel(row.check_in_time, row.check_out_time) }}</span></td>
                   <td>
-                    <p class="booking-main">{{ row.booking ? `${row.booking.start_date || '-'} · ${row.booking.session_time || '-'}` : '-' }}</p>
-                    <p v-if="row.booking?.trainer?.full_name" class="booking-sub">{{ row.booking.trainer.full_name }}</p>
+                    <span class="duration-pill">{{
+                      durationLabel(row.check_in_time, row.check_out_time)
+                    }}</span>
+                  </td>
+                  <td>
+                    <p class="booking-main">
+                      {{
+                        row.booking
+                          ? `${row.booking.start_date || '-'} · ${row.booking.session_time || '-'}`
+                          : '-'
+                      }}
+                    </p>
+                    <p v-if="row.booking?.trainer?.full_name" class="booking-sub">
+                      {{ row.booking.trainer.full_name }}
+                    </p>
                   </td>
                 </tr>
                 <tr v-if="store.loadingAttendance && store.attendance.length">
@@ -476,18 +590,35 @@ onBeforeUnmount(() => {
           <div class="pager-bar">
             <p>Page {{ store.attendancePage }} of {{ store.attendanceLastPage }}</p>
             <div class="pagination">
-              <button type="button" class="pagination-arrow" :disabled="store.attendancePage <= 1" @click="goToAttendancePage(store.attendancePage - 1)">‹</button>
+              <button
+                type="button"
+                class="pagination-arrow"
+                :disabled="store.attendancePage <= 1"
+                @click="goToAttendancePage(store.attendancePage - 1)"
+              >
+                ‹
+              </button>
               <button
                 v-for="page in visibleAttendancePages"
                 :key="page"
-                :class="{ active: Number(page) === Number(store.attendancePage), disabled: page === '...' }"
+                :class="{
+                  active: Number(page) === Number(store.attendancePage),
+                  disabled: page === '...',
+                }"
                 :disabled="page === '...'"
                 type="button"
                 @click="goToAttendancePage(page)"
               >
                 {{ page }}
               </button>
-              <button type="button" class="pagination-arrow" :disabled="store.attendancePage >= store.attendanceLastPage" @click="goToAttendancePage(store.attendancePage + 1)">›</button>
+              <button
+                type="button"
+                class="pagination-arrow"
+                :disabled="store.attendancePage >= store.attendanceLastPage"
+                @click="goToAttendancePage(store.attendancePage + 1)"
+              >
+                ›
+              </button>
             </div>
           </div>
         </section>
@@ -535,6 +666,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 0.75rem;
   color: #fff;
+  cursor: pointer;
   display: inline-flex;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -657,7 +789,9 @@ onBeforeUnmount(() => {
 .filter-panel {
   display: grid;
   gap: 1rem;
-  grid-template-columns: minmax(12rem, 1.2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) minmax(8rem, 0.8fr) minmax(8rem, 0.8fr) auto;
+  grid-template-columns:
+    minmax(12rem, 1.2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) minmax(8rem, 0.8fr)
+    minmax(8rem, 0.8fr) auto;
   padding: 1.25rem;
   align-items: end;
 }
@@ -698,7 +832,10 @@ onBeforeUnmount(() => {
   font-weight: 800;
   min-height: 2.55rem;
   padding: 0 0.85rem;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .filter-actions {

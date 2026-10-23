@@ -1,5 +1,9 @@
 import { http } from '@/shared/api/http'
-import type { TrainerRentHistoryPage, TrainerRentSummary, TrainerIncomeBreakdown } from '@/features/RentHistory/types/trainerRentHistory'
+import type {
+  TrainerRentHistoryPage,
+  TrainerRentSummary,
+  TrainerIncomeBreakdown,
+} from '@/features/RentHistory/types/trainerRentHistory'
 import { toQueryString } from '@/shared/utils/queryString'
 
 export const trainerRentHistoryApi = {

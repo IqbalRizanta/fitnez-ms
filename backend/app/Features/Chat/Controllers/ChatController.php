@@ -2,10 +2,9 @@
 
 namespace App\Features\Chat\Controllers;
 
-use App\Http\Controllers\Controller;
-
 use App\Events\NewChatMessage;
 use App\Events\NewNotification;
+use App\Http\Controllers\Controller;
 use App\Models\ChatMessage;
 use App\Models\Notification;
 use App\Models\TrainerBooking;
@@ -28,7 +27,7 @@ class ChatController extends Controller
         $messagePartnerIds = ChatMessage::where('sender_id', $uid)->pluck('receiver_id')
             ->merge(ChatMessage::where('receiver_id', $uid)->pluck('sender_id'))
             ->unique()
-            ->filter(fn($id) => $id !== $uid);
+            ->filter(fn ($id) => $id !== $uid);
 
         // Users from active bookings (pending/confirmed)
         $bookingPartnerIds = TrainerBooking::active()
@@ -36,18 +35,18 @@ class ChatController extends Controller
                 $q->where('member_id', $uid)->orWhere('trainer_id', $uid);
             })
             ->get()
-            ->map(fn(TrainerBooking $b) => $b->member_id === $uid ? $b->trainer_id : $b->member_id)
-            ->filter(fn($id) => $id !== $uid);
+            ->map(fn (TrainerBooking $b) => $b->member_id === $uid ? $b->trainer_id : $b->member_id)
+            ->filter(fn ($id) => $id !== $uid);
 
         $contactIds = $messagePartnerIds->merge($bookingPartnerIds)->unique()->values();
 
         $contacts = User::whereIn('id', $contactIds)
             ->with('role:id,name')
             ->get()
-            ->map(fn(User $u) => [
-                'id'   => $u->id,
+            ->map(fn (User $u) => [
+                'id' => $u->id,
                 'name' => $u->full_name,
-                'img'  => $u->profile_picture_url,
+                'img' => $u->profile_picture_url,
                 'role' => $u->role?->name ?? 'member',
             ]);
 
@@ -60,6 +59,7 @@ class ChatController extends Controller
 
         $contacts = $contacts->map(function ($contact) use ($unreadCounts) {
             $contact['unread_count'] = $unreadCounts[$contact['id']] ?? 0;
+
             return $contact;
         });
 
@@ -74,18 +74,20 @@ class ChatController extends Controller
     {
         $request->validate([
             'contact_id' => 'required|integer|exists:users,id',
-            'before'     => 'nullable|integer|exists:chat_messages,id',
-            'limit'      => 'nullable|integer|min:1|max:200',
+            'before' => 'nullable|integer|exists:chat_messages,id',
+            'limit' => 'nullable|integer|min:1|max:200',
         ]);
 
         $uid = $request->user()->id;
         $contactId = $request->integer('contact_id');
         $limit = $request->integer('limit', 100);
 
-        $query = ChatMessage::where(function ($q) use ($uid, $contactId) {
-            $q->where('sender_id', $uid)->where('receiver_id', $contactId);
-        })->orWhere(function ($q) use ($uid, $contactId) {
-            $q->where('sender_id', $contactId)->where('receiver_id', $uid);
+        $query = ChatMessage::where(function ($outer) use ($uid, $contactId) {
+            $outer->where(function ($q) use ($uid, $contactId) {
+                $q->where('sender_id', $uid)->where('receiver_id', $contactId);
+            })->orWhere(function ($q) use ($uid, $contactId) {
+                $q->where('sender_id', $contactId)->where('receiver_id', $uid);
+            });
         });
 
         // Cursor pagination: load messages older than `before`
@@ -103,15 +105,15 @@ class ChatController extends Controller
         $messages = $messages->take($limit)->reverse()->values();
 
         $result = [
-            'data' => $messages->map(fn(ChatMessage $m) => [
-                'id'          => $m->id,
-                'sender_id'   => $m->sender_id,
+            'data' => $messages->map(fn (ChatMessage $m) => [
+                'id' => $m->id,
+                'sender_id' => $m->sender_id,
                 'receiver_id' => $m->receiver_id,
-                'message'     => $m->message,
-                'created_at'  => $m->created_at?->toISOString(),
+                'message' => $m->message,
+                'created_at' => $m->created_at?->toISOString(),
                 'sender_name' => $m->sender?->full_name ?? '',
-                'is_read'     => $m->is_read,
-                'isMe'        => $m->sender_id === $uid,
+                'is_read' => $m->is_read,
+                'isMe' => $m->sender_id === $uid,
             ]),
             'has_more' => $hasMore,
             'oldest_id' => $messages->first()?->id,
@@ -133,46 +135,74 @@ class ChatController extends Controller
     {
         $data = $request->validate([
             'receiver_id' => 'required|integer|exists:users,id',
-            'message'     => 'required|string|max:2000',
+            'message' => 'required|string|max:2000',
         ]);
 
+        $senderId = (int) $request->user()->id;
+        $receiverId = (int) $data['receiver_id'];
+
+        if ($senderId === $receiverId) {
+            return ApiResponse::error('You cannot send a message to yourself.', [], 422);
+        }
+
+        $hasRelationship = TrainerBooking::query()
+            ->where(function ($q) use ($senderId, $receiverId) {
+                $q->where('member_id', $senderId)->where('trainer_id', $receiverId);
+            })
+            ->orWhere(function ($q) use ($senderId, $receiverId) {
+                $q->where('member_id', $receiverId)->where('trainer_id', $senderId);
+            })
+            ->exists()
+            || ChatMessage::query()
+                ->where(function ($q) use ($senderId, $receiverId) {
+                    $q->where('sender_id', $senderId)->where('receiver_id', $receiverId);
+                })
+                ->orWhere(function ($q) use ($senderId, $receiverId) {
+                    $q->where('sender_id', $receiverId)->where('receiver_id', $senderId);
+                })
+                ->exists();
+
+        if (! $hasRelationship && $request->user()->roleName() !== 'admin') {
+            return ApiResponse::error('Chat is only available with your booking partner.', [], 403);
+        }
+
         $msg = ChatMessage::create([
-            'sender_id'   => $request->user()->id,
-            'receiver_id' => $data['receiver_id'],
-            'message'     => $data['message'],
+            'sender_id' => $senderId,
+            'receiver_id' => $receiverId,
+            'message' => $data['message'],
         ]);
 
         $senderName = $request->user()->full_name ?? 'User';
 
         // Also dispatch a notification to the receiver so they get a push/toast
         $notif = Notification::create([
-            'user_id'           => $data['receiver_id'],
-            'title'             => 'Pesan baru dari ' . $senderName,
-            'body'              => mb_substr($data['message'], 0, 120),
+            'user_id' => $receiverId,
+            'title' => 'Pesan baru dari '.$senderName,
+            'body' => mb_substr($data['message'], 0, 120),
             'notification_type' => 'chat_message',
-            'is_read'           => false,
+            'is_read' => false,
         ]);
 
         try {
-            broadcast(new NewChatMessage($msg));
+            event(new NewChatMessage($msg));
         } catch (\Throwable $e) {
-            logger()->warning('Broadcast failed: ' . $e->getMessage());
+            logger()->warning('Broadcast failed: '.$e->getMessage());
         }
 
         try {
-            broadcast(new NewNotification($notif));
+            event(new NewNotification($notif));
         } catch (\Throwable $e) {
-            logger()->warning('Broadcast NewNotification for chat failed: ' . $e->getMessage());
+            logger()->warning('Broadcast NewNotification for chat failed: '.$e->getMessage());
         }
 
         return ApiResponse::success('Message sent.', [
-            'id'          => $msg->id,
-            'sender_id'   => $msg->sender_id,
+            'id' => $msg->id,
+            'sender_id' => $msg->sender_id,
             'receiver_id' => $msg->receiver_id,
-            'message'     => $msg->message,
-            'created_at'  => $msg->created_at?->toISOString(),
-            'is_read'     => false,
-            'isMe'        => true,
+            'message' => $msg->message,
+            'created_at' => $msg->created_at?->toISOString(),
+            'is_read' => false,
+            'isMe' => true,
         ], 201);
     }
 

@@ -12,12 +12,26 @@ const store = useAdminUserStore()
 const { loading: initialLoading, run, shimmerStyle } = useDeferredLoading()
 const editing = ref<FitnezUser | null>(null)
 const showModal = ref(false)
-const form = ref({ full_name: '', email: '', phone: '', role: 'member', password: '', password_confirmation: '' })
+const form = ref({
+  full_name: '',
+  email: '',
+  phone: '',
+  role: 'member',
+  password: '',
+  password_confirmation: '',
+})
 const saving = ref(false)
 
 function openCreate() {
   editing.value = null
-  form.value = { full_name: '', email: '', phone: '', role: 'member', password: '', password_confirmation: '' }
+  form.value = {
+    full_name: '',
+    email: '',
+    phone: '',
+    role: 'member',
+    password: '',
+    password_confirmation: '',
+  }
   showModal.value = true
 }
 
@@ -72,19 +86,8 @@ async function confirmRemove(user: FitnezUser) {
   }
 }
 
-
-function getUserAvatar(name: string): string | null {
-  const clean = name.trim().toLowerCase()
-  if (clean.includes('budi santoso')) {
-    return 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120&h=120'
-  }
-  if (clean.includes('agus pratama')) {
-    return 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=120&h=120'
-  }
-  if (clean.includes('dina wati')) {
-    return 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=120&h=120'
-  }
-  return null
+function getUserAvatar(user: FitnezUser): string | null {
+  return (user as any).profile_picture_url || null
 }
 
 function getRandomAvatarBg(name: string): string {
@@ -100,7 +103,7 @@ function initials(name: string) {
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
-    .map(part => part[0]?.toUpperCase())
+    .map((part) => part[0]?.toUpperCase())
     .join('')
 }
 
@@ -109,7 +112,6 @@ function setStatusFilter(value: string) {
   store.page = 1
   store.load()
 }
-
 
 function goToPage(page: number | string) {
   if (typeof page === 'string') return
@@ -168,7 +170,12 @@ useAutoRefresh(refreshData, 10000)
         <div class="users-actions">
           <label class="search-box">
             <span class="material-symbols-outlined text-gray-400">search</span>
-            <input v-model="store.search" type="search" placeholder="Search users..." @input="store.setSearch(store.search)" />
+            <input
+              v-model="store.search"
+              type="search"
+              placeholder="Search users..."
+              @input="store.setSearch(store.search)"
+            />
           </label>
 
           <button class="add-user-button" type="button" @click="openCreate">
@@ -188,9 +195,25 @@ useAutoRefresh(refreshData, 10000)
           </div>
           <div class="summary-bottom">
             <strong>{{ (store.summary?.total_members ?? 0).toLocaleString('en-US') }}</strong>
-            <span :class="['trend', (store.summary?.total_members_trend ?? 0) > 0 ? 'trend-up' : (store.summary?.total_members_trend ?? 0) < 0 ? 'trend-down' : 'trend-neutral']">
-              <span class="material-symbols-outlined">{{ (store.summary?.total_members_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.total_members_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-              {{ (store.summary?.total_members_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.total_members_trend ?? 0 }}%
+            <span
+              :class="[
+                'trend',
+                (store.summary?.total_members_trend ?? 0) > 0
+                  ? 'trend-up'
+                  : (store.summary?.total_members_trend ?? 0) < 0
+                    ? 'trend-down'
+                    : 'trend-neutral',
+              ]"
+            >
+              <span class="material-symbols-outlined">{{
+                (store.summary?.total_members_trend ?? 0) > 0
+                  ? 'trending_up'
+                  : (store.summary?.total_members_trend ?? 0) < 0
+                    ? 'trending_down'
+                    : 'trending_flat'
+              }}</span>
+              {{ (store.summary?.total_members_trend ?? 0) > 0 ? '+' : ''
+              }}{{ store.summary?.total_members_trend ?? 0 }}%
             </span>
           </div>
         </article>
@@ -203,10 +226,28 @@ useAutoRefresh(refreshData, 10000)
             <h2>New Members<br />This Month</h2>
           </div>
           <div class="summary-bottom">
-            <strong>{{ (store.summary?.new_members_this_month ?? 0).toLocaleString('en-US') }}</strong>
-            <span :class="['trend', (store.summary?.new_members_this_month_trend ?? 0) > 0 ? 'trend-up' : (store.summary?.new_members_this_month_trend ?? 0) < 0 ? 'trend-down' : 'trend-neutral']">
-              <span class="material-symbols-outlined">{{ (store.summary?.new_members_this_month_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.new_members_this_month_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-              {{ (store.summary?.new_members_this_month_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.new_members_this_month_trend ?? 0 }}%
+            <strong>{{
+              (store.summary?.new_members_this_month ?? 0).toLocaleString('en-US')
+            }}</strong>
+            <span
+              :class="[
+                'trend',
+                (store.summary?.new_members_this_month_trend ?? 0) > 0
+                  ? 'trend-up'
+                  : (store.summary?.new_members_this_month_trend ?? 0) < 0
+                    ? 'trend-down'
+                    : 'trend-neutral',
+              ]"
+            >
+              <span class="material-symbols-outlined">{{
+                (store.summary?.new_members_this_month_trend ?? 0) > 0
+                  ? 'trending_up'
+                  : (store.summary?.new_members_this_month_trend ?? 0) < 0
+                    ? 'trending_down'
+                    : 'trending_flat'
+              }}</span>
+              {{ (store.summary?.new_members_this_month_trend ?? 0) > 0 ? '+' : ''
+              }}{{ store.summary?.new_members_this_month_trend ?? 0 }}%
             </span>
           </div>
         </article>
@@ -220,9 +261,25 @@ useAutoRefresh(refreshData, 10000)
           </div>
           <div class="summary-bottom">
             <strong>{{ (store.summary?.inactive_members ?? 0).toLocaleString('en-US') }}</strong>
-            <span :class="['trend', (store.summary?.inactive_members_trend ?? 0) > 0 ? 'trend-up' : (store.summary?.inactive_members_trend ?? 0) < 0 ? 'trend-down' : 'trend-neutral']">
-              <span class="material-symbols-outlined">{{ (store.summary?.inactive_members_trend ?? 0) > 0 ? 'trending_up' : (store.summary?.inactive_members_trend ?? 0) < 0 ? 'trending_down' : 'trending_flat' }}</span>
-              {{ (store.summary?.inactive_members_trend ?? 0) > 0 ? '+' : '' }}{{ store.summary?.inactive_members_trend ?? 0 }}%
+            <span
+              :class="[
+                'trend',
+                (store.summary?.inactive_members_trend ?? 0) > 0
+                  ? 'trend-up'
+                  : (store.summary?.inactive_members_trend ?? 0) < 0
+                    ? 'trend-down'
+                    : 'trend-neutral',
+              ]"
+            >
+              <span class="material-symbols-outlined">{{
+                (store.summary?.inactive_members_trend ?? 0) > 0
+                  ? 'trending_up'
+                  : (store.summary?.inactive_members_trend ?? 0) < 0
+                    ? 'trending_down'
+                    : 'trending_flat'
+              }}</span>
+              {{ (store.summary?.inactive_members_trend ?? 0) > 0 ? '+' : ''
+              }}{{ store.summary?.inactive_members_trend ?? 0 }}%
             </span>
           </div>
         </article>
@@ -232,13 +289,36 @@ useAutoRefresh(refreshData, 10000)
         <div class="filter-row">
           <span class="filter-label">FILTER:</span>
           <div class="filter-buttons">
-            <button :class="{ active: store.status === '' }" type="button" @click="setStatusFilter('')">All</button>
-            <button :class="{ active: store.status === 'active' }" type="button" @click="setStatusFilter('active')">Active</button>
-            <button :class="{ active: store.status === 'inactive' }" type="button" @click="setStatusFilter('inactive')">Inactive</button>
+            <button
+              :class="{ active: store.status === '' }"
+              type="button"
+              @click="setStatusFilter('')"
+            >
+              All
+            </button>
+            <button
+              :class="{ active: store.status === 'active' }"
+              type="button"
+              @click="setStatusFilter('active')"
+            >
+              Active
+            </button>
+            <button
+              :class="{ active: store.status === 'inactive' }"
+              type="button"
+              @click="setStatusFilter('inactive')"
+            >
+              Inactive
+            </button>
           </div>
         </div>
 
-        <SkeletonTable v-if="initialLoading && !store.items.length" :columns="4" :rows="8" :style="shimmerStyle" />
+        <SkeletonTable
+          v-if="initialLoading && !store.items.length"
+          :columns="4"
+          :rows="8"
+          :style="shimmerStyle"
+        />
 
         <div v-else class="responsive-table">
           <table>
@@ -254,19 +334,43 @@ useAutoRefresh(refreshData, 10000)
               <tr v-for="user in store.items" :key="user.id">
                 <td>
                   <div class="user-cell">
-                    <img v-if="getUserAvatar(user.full_name)" :src="getUserAvatar(user.full_name) || ''" alt="Avatar" class="avatar-img" />
-                    <span v-else :class="['avatar-initials', getRandomAvatarBg(user.full_name)]">{{ initials(user.full_name) }}</span>
+                    <img
+                      v-if="getUserAvatar(user)"
+                      :src="getUserAvatar(user) || ''"
+                      alt="Avatar"
+                      class="avatar-img"
+                    />
+                    <span v-else :class="['avatar-initials', getRandomAvatarBg(user.full_name)]">{{
+                      initials(user.full_name)
+                    }}</span>
                     <strong>{{ user.full_name }}</strong>
                   </div>
                 </td>
                 <td>{{ user.email }}</td>
-                <td><span :class="['status-badge', user.is_active ? 'status-active' : 'status-inactive']">{{ user.is_active ? 'Active' : 'Inactive' }}</span></td>
+                <td>
+                  <span
+                    :class="['status-badge', user.is_active ? 'status-active' : 'status-inactive']"
+                    >{{ user.is_active ? 'Active' : 'Inactive' }}</span
+                  >
+                </td>
                 <td>
                   <div class="action-buttons">
-                    <button type="button" aria-label="Edit user" title="Edit user" @click="openEdit(user)" class="edit-btn">
+                    <button
+                      type="button"
+                      aria-label="Edit user"
+                      title="Edit user"
+                      @click="openEdit(user)"
+                      class="edit-btn"
+                    >
                       <span class="material-symbols-outlined text-lg">edit</span>
                     </button>
-                    <button class="delete-btn" type="button" aria-label="Delete user" title="Delete user" @click="confirmRemove(user)">
+                    <button
+                      class="delete-btn"
+                      type="button"
+                      aria-label="Delete user"
+                      title="Delete user"
+                      @click="confirmRemove(user)"
+                    >
                       <span class="material-symbols-outlined text-lg">delete</span>
                     </button>
                   </div>
@@ -280,9 +384,20 @@ useAutoRefresh(refreshData, 10000)
         </div>
 
         <footer class="table-footer">
-          <span>Showing {{ firstItem }}-{{ lastItem }} of {{ store.total.toLocaleString('en-US') }}</span>
+          <span
+            >Showing {{ firstItem }}-{{ lastItem }} of
+            {{ store.total.toLocaleString('en-US') }}</span
+          >
           <div class="pagination">
-            <button :disabled="store.page <= 1" type="button" aria-label="Previous page" @click="goToPage(store.page - 1)" class="pagination-arrow">‹</button>
+            <button
+              :disabled="store.page <= 1"
+              type="button"
+              aria-label="Previous page"
+              @click="goToPage(store.page - 1)"
+              class="pagination-arrow"
+            >
+              ‹
+            </button>
             <button
               v-for="page in visiblePages"
               :key="page"
@@ -293,7 +408,15 @@ useAutoRefresh(refreshData, 10000)
             >
               {{ page }}
             </button>
-            <button :disabled="store.page >= store.lastPage" type="button" aria-label="Next page" @click="goToPage(store.page + 1)" class="pagination-arrow">›</button>
+            <button
+              :disabled="store.page >= store.lastPage"
+              type="button"
+              aria-label="Next page"
+              @click="goToPage(store.page + 1)"
+              class="pagination-arrow"
+            >
+              ›
+            </button>
           </div>
         </footer>
       </section>
@@ -306,7 +429,7 @@ useAutoRefresh(refreshData, 10000)
             <h3>{{ editing ? 'Edit User' : 'Add User' }}</h3>
             <button class="modal-close" @click="showModal = false">&times;</button>
           </div>
-          <div class="modal-body" style="display: grid; gap: 1rem;">
+          <div class="modal-body" style="display: grid; gap: 1rem">
             <div>
               <label class="label">Full Name</label>
               <input v-model="form.full_name" class="input" placeholder="Full name" />
@@ -326,17 +449,26 @@ useAutoRefresh(refreshData, 10000)
               </select>
             </div>
             <div>
-              <label class="label">Password{{ editing ? ' (leave blank if unchanged)' : '' }}</label>
+              <label class="label"
+                >Password{{ editing ? ' (leave blank if unchanged)' : '' }}</label
+              >
               <input v-model="form.password" class="input" type="password" placeholder="Password" />
             </div>
             <div v-if="form.password">
               <label class="label">Confirm Password</label>
-              <input v-model="form.password_confirmation" class="input" type="password" placeholder="Confirm password" />
+              <input
+                v-model="form.password_confirmation"
+                class="input"
+                type="password"
+                placeholder="Confirm password"
+              />
             </div>
           </div>
           <div class="modal-footer">
             <button class="button button-ghost" @click="showModal = false">Cancel</button>
-            <button class="button button-primary" :disabled="saving" @click="save">{{ saving ? 'Saving...' : 'Save' }}</button>
+            <button class="button button-primary" :disabled="saving" @click="save">
+              {{ saving ? 'Saving...' : 'Save' }}
+            </button>
           </div>
         </div>
       </div>
@@ -380,7 +512,9 @@ useAutoRefresh(refreshData, 10000)
   height: 48px;
   padding: 0 16px;
   width: 280px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
   cursor: text;
 }
 
@@ -419,7 +553,9 @@ useAutoRefresh(refreshData, 10000)
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: background 0.2s, transform 0.1s;
+  transition:
+    background 0.2s,
+    transform 0.1s;
 }
 
 .add-user-button:hover {
@@ -964,27 +1100,27 @@ tr:last-child td {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .users-actions {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .search-box {
     width: 100%;
   }
-  
+
   .filter-row {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .table-footer {
     flex-direction: column;
     align-items: stretch;
     text-align: center;
   }
-  
+
   .pagination {
     justify-content: center;
   }

@@ -13,7 +13,14 @@ const route = useRoute()
 
 type BookingFilter = 'all' | 'pending' | 'pending_payment' | 'confirmed' | 'completed' | 'cancelled'
 
-const filters: BookingFilter[] = ['all', 'pending', 'pending_payment', 'confirmed', 'completed', 'cancelled']
+const filters: BookingFilter[] = [
+  'all',
+  'pending',
+  'pending_payment',
+  'confirmed',
+  'completed',
+  'cancelled',
+]
 const filter = ref<BookingFilter>('all')
 const selectedDate = ref('')
 
@@ -40,22 +47,25 @@ const currentMonthYear = computed(() => {
 const filteredBookings = computed(() => {
   return store.bookings.filter((booking) => {
     const statusMatch = filter.value === 'all' || booking.status === filter.value
-    const dateMatch = !selectedDate.value || (booking.start_date || '').startsWith(selectedDate.value)
+    const dateMatch =
+      !selectedDate.value || (booking.start_date || '').startsWith(selectedDate.value)
     return statusMatch && dateMatch
   })
 })
 
-const pendingCount = computed(() => store.bookings.filter(b => b.status === 'pending').length)
-const pendingPaymentCount = computed(() => store.bookings.filter(b => b.status === 'pending_payment').length)
-const confirmedCount = computed(() => store.bookings.filter(b => b.status === 'confirmed').length)
-const completedCount = computed(() => store.bookings.filter(b => b.status === 'completed').length)
+const pendingCount = computed(() => store.bookings.filter((b) => b.status === 'pending').length)
+const pendingPaymentCount = computed(
+  () => store.bookings.filter((b) => b.status === 'pending_payment').length,
+)
+const confirmedCount = computed(() => store.bookings.filter((b) => b.status === 'confirmed').length)
+const completedCount = computed(() => store.bookings.filter((b) => b.status === 'completed').length)
 
 const pendingUploadBookingId = ref<number | null>(null)
 const uploadFile = ref<File | null>(null)
 const uploading = ref(false)
 const uploadError = ref('')
-const selectedUploadBooking = computed(() =>
-  store.bookings.find((booking) => booking.id === pendingUploadBookingId.value) || null,
+const selectedUploadBooking = computed(
+  () => store.bookings.find((booking) => booking.id === pendingUploadBookingId.value) || null,
 )
 
 function openUploadModal(bookingId: number) {
@@ -121,7 +131,8 @@ const calendarDays = computed(() => {
     days.push({
       day,
       dateStr,
-      isToday: day === today.getDate() && month === today.getMonth() && year === today.getFullYear(),
+      isToday:
+        day === today.getDate() && month === today.getMonth() && year === today.getFullYear(),
     })
   }
 
@@ -177,11 +188,13 @@ function selectDate(dateStr: string) {
 
 function getDayStatuses(dateStr: string) {
   if (!dateStr) return []
-  return [...new Set(
-    store.bookings
-      .filter(booking => (booking.start_date || '').startsWith(dateStr))
-      .map(booking => booking.status || 'pending_payment')
-  )].slice(0, 3)
+  return [
+    ...new Set(
+      store.bookings
+        .filter((booking) => (booking.start_date || '').startsWith(dateStr))
+        .map((booking) => booking.status || 'pending_payment'),
+    ),
+  ].slice(0, 3)
 }
 
 function formatDate(date: string) {
@@ -244,7 +257,11 @@ useAutoRefresh(() => store.loadBookings(), 8000)
           <small>Upload your payment receipt to proceed.</small>
         </div>
       </div>
-      <div v-else-if="pendingPaymentCount > 0" class="schedule-alert" style="background: #eff6ff; border-color: #93c5fd;">
+      <div
+        v-else-if="pendingPaymentCount > 0"
+        class="schedule-alert"
+        style="background: #eff6ff; border-color: #93c5fd"
+      >
         <span class="material-symbols-outlined">hourglass_top</span>
         <div>
           <p>{{ pendingPaymentCount }} booking(s) waiting for admin confirmation</p>
@@ -271,7 +288,8 @@ useAutoRefresh(() => store.loadBookings(), 8000)
             </div>
 
             <div class="weekday-grid">
-              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
+              ><span>Fri</span><span>Sat</span>
             </div>
 
             <div class="calendar-grid">
@@ -361,7 +379,11 @@ useAutoRefresh(() => store.loadBookings(), 8000)
           <div v-else-if="filteredBookings.length === 0" class="empty-schedule-card">
             <span class="material-symbols-outlined">calendar_today</span>
             <p>
-              {{ filter === 'all' ? 'No bookings yet.' : `No bookings with status "${filterLabels[filter]}".` }}
+              {{
+                filter === 'all'
+                  ? 'No bookings yet.'
+                  : `No bookings with status "${filterLabels[filter]}".`
+              }}
             </p>
             <router-link to="/member/hire-trainer" class="button button-primary">
               Hire a Trainer Now
@@ -384,7 +406,10 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                     <div>
                       <span class="status-chip">{{ statusLabel(booking.status) }}</span>
                       <h4>{{ booking.trainer?.full_name ?? 'Trainer' }}</h4>
-                      <p>{{ booking.sessions_per_week }}×/week · {{ booking.session_time }} · {{ booking.session_days?.join(', ') || '-' }}</p>
+                      <p>
+                        {{ booking.sessions_per_week }}×/week · {{ booking.session_time }} ·
+                        {{ booking.session_days?.join(', ') || '-' }}
+                      </p>
                     </div>
                     <StatusBadge :status="booking.status || 'pending_payment'" />
                   </div>
@@ -396,7 +421,11 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                     </div>
                     <div>
                       <span>Sessions</span>
-                      <strong>{{ booking.total_sessions }} total ({{ booking.sessions_per_week }}/week)</strong>
+                      <strong
+                        >{{ booking.total_sessions }} total ({{
+                          booking.sessions_per_week
+                        }}/week)</strong
+                      >
                     </div>
                     <div>
                       <span>Period</span>
@@ -405,14 +434,20 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                   </div>
 
                   <p v-if="booking.member_notes" class="session-note">{{ booking.member_notes }}</p>
-                  <p v-if="booking.status === 'pending'" class="status-note pending">Upload payment proof to proceed.</p>
-                  <p v-else-if="booking.status === 'pending_payment'" class="status-note pending">Awaiting admin payment verification.</p>
-                  <p v-else-if="booking.status === 'confirmed'" class="status-note confirmed">Booking active. Coordinate with your trainer via Chat.</p>
+                  <p v-if="booking.status === 'pending'" class="status-note pending">
+                    Upload payment proof to proceed.
+                  </p>
+                  <p v-else-if="booking.status === 'pending_payment'" class="status-note pending">
+                    Awaiting admin payment verification.
+                  </p>
+                  <p v-else-if="booking.status === 'confirmed'" class="status-note confirmed">
+                    Booking active. Coordinate with your trainer via Chat.
+                  </p>
 
                   <button
                     v-if="booking.status === 'confirmed'"
                     class="button button-ghost button-small"
-                    style="margin-top: 0.5rem;"
+                    style="margin-top: 0.5rem"
                     @click="toggleSessions(booking.id)"
                   >
                     {{ expandedSessions.has(booking.id) ? 'Hide' : 'Show' }} Session Dates
@@ -424,29 +459,47 @@ useAutoRefresh(() => store.loadBookings(), 8000)
                     </div>
                     <div
                       v-else
-                      v-for="date in (sessionDatesMap.get(booking.id) || [])"
+                      v-for="date in sessionDatesMap.get(booking.id) || []"
                       :key="date"
                       class="session-date-item"
                     >
                       <span class="material-symbols-outlined">fitness_center</span>
                       <span>{{ formatDate(date) }}</span>
-                      <span class="session-time-badge">{{ sessionTimesMap.get(booking.id) || booking.session_time }}</span>
+                      <span class="session-time-badge">{{
+                        sessionTimesMap.get(booking.id) || booking.session_time
+                      }}</span>
                     </div>
                   </div>
 
-                  <div v-if="booking.status !== 'completed' && booking.status !== 'cancelled'" class="session-actions" style="flex-wrap: wrap;">
+                  <div
+                    v-if="booking.status !== 'completed' && booking.status !== 'cancelled'"
+                    class="session-actions"
+                    style="flex-wrap: wrap"
+                  >
                     <button
                       v-if="booking.status === 'pending' || booking.status === 'pending_payment'"
                       class="button button-primary button-small"
                       type="button"
                       @click="openUploadModal(booking.id)"
                     >
-                      {{ booking.status === 'pending_payment' ? 'Replace Payment Proof' : 'Upload Payment Proof' }}
+                      {{
+                        booking.status === 'pending_payment'
+                          ? 'Replace Payment Proof'
+                          : 'Upload Payment Proof'
+                      }}
                     </button>
-                    <router-link v-if="booking.status === 'confirmed'" :to="`/member/chat?contact=${booking.trainer_id}`" class="button button-primary button-small">
+                    <router-link
+                      v-if="booking.status === 'confirmed'"
+                      :to="`/member/chat?contact=${booking.trainer_id}`"
+                      class="button button-primary button-small"
+                    >
                       Chat Trainer
                     </router-link>
-                    <button class="button button-danger-ghost button-small" type="button" @click="cancelBooking(booking.id)">
+                    <button
+                      class="button button-danger-ghost button-small"
+                      type="button"
+                      @click="cancelBooking(booking.id)"
+                    >
                       Cancel
                     </button>
                   </div>
@@ -467,8 +520,14 @@ useAutoRefresh(() => store.loadBookings(), 8000)
               <span class="material-symbols-outlined">cloud_upload</span>
             </div>
             <div>
-              <p class="eyebrow" style="margin: 0; font-size: 0.7rem;">Payment Proof</p>
-              <h2 class="title-md" style="margin: 0; font-size: 1.15rem;">{{ selectedUploadBooking?.payment_proof_url ? 'Replace Transfer Receipt' : 'Upload Transfer Receipt' }}</h2>
+              <p class="eyebrow" style="margin: 0; font-size: 0.7rem">Payment Proof</p>
+              <h2 class="title-md" style="margin: 0; font-size: 1.15rem">
+                {{
+                  selectedUploadBooking?.payment_proof_url
+                    ? 'Replace Transfer Receipt'
+                    : 'Upload Transfer Receipt'
+                }}
+              </h2>
             </div>
           </div>
 
@@ -477,12 +536,32 @@ useAutoRefresh(() => store.loadBookings(), 8000)
               <span class="material-symbols-outlined">receipt_long</span>
               <div>
                 <strong>Current proof already uploaded.</strong>
-                <a :href="selectedUploadBooking.payment_proof_url" target="_blank" rel="noopener">Open current proof</a>
+                <a :href="selectedUploadBooking.payment_proof_url" target="_blank" rel="noopener"
+                  >Open current proof</a
+                >
               </div>
             </div>
             <label class="form-label">Screenshot / Photo of Payment</label>
-            <div class="upload-zone" :class="{ 'has-file': uploadFile }" @click="($refs.uf as HTMLInputElement)?.click()">
-              <input ref="uf" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden @change="(e: any) => { const f = e.target?.files?.[0]; if (f) { uploadFile = f; uploadError = '' } }" />
+            <div
+              class="upload-zone"
+              :class="{ 'has-file': uploadFile }"
+              @click="($refs.uf as HTMLInputElement)?.click()"
+            >
+              <input
+                ref="uf"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                hidden
+                @change="
+                  (e: any) => {
+                    const f = e.target?.files?.[0]
+                    if (f) {
+                      uploadFile = f
+                      uploadError = ''
+                    }
+                  }
+                "
+              />
               <template v-if="!uploadFile">
                 <span class="material-symbols-outlined upload-icon">cloud_upload</span>
                 <p>Tap to select screenshot</p>
@@ -501,8 +580,19 @@ useAutoRefresh(() => store.loadBookings(), 8000)
             <button type="button" class="button button-ghost" @click="closeUploadModal">
               Cancel
             </button>
-            <button type="button" class="button button-primary" :disabled="!uploadFile || uploading" @click="submitPaymentProof">
-              {{ uploading ? 'Uploading...' : selectedUploadBooking?.payment_proof_url ? 'Replace Proof' : 'Submit Proof' }}
+            <button
+              type="button"
+              class="button button-primary"
+              :disabled="!uploadFile || uploading"
+              @click="submitPaymentProof"
+            >
+              {{
+                uploading
+                  ? 'Uploading...'
+                  : selectedUploadBooking?.payment_proof_url
+                    ? 'Replace Proof'
+                    : 'Submit Proof'
+              }}
             </button>
           </div>
         </div>
@@ -554,8 +644,8 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   background: white;
   border-radius: 1.25rem;
   padding: 1.25rem;
-  border: 1px solid rgba(0,0,0,0.06);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .calendar-header {
@@ -633,10 +723,18 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   border-radius: 50%;
 }
 
-.dot-pending_payment { background: #f59e0b; }
-.dot-confirmed { background: #22c55e; }
-.dot-completed { background: #64748b; }
-.dot-cancelled { background: #ef4444; }
+.dot-pending_payment {
+  background: #f59e0b;
+}
+.dot-confirmed {
+  background: #22c55e;
+}
+.dot-completed {
+  background: #64748b;
+}
+.dot-cancelled {
+  background: #ef4444;
+}
 
 .clear-date {
   width: 100%;
@@ -753,7 +851,7 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   background: #f8fafc;
   border-radius: 1rem;
   padding: 1rem;
-  border: 1px solid rgba(0,0,0,0.06);
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .session-body {
@@ -828,9 +926,15 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   font-weight: 600;
 }
 
-.status-note.pending { color: #d97706; }
-.status-note.confirmed { color: #16a34a; }
-.status-note.rejected { color: #dc2626; }
+.status-note.pending {
+  color: #d97706;
+}
+.status-note.confirmed {
+  color: #16a34a;
+}
+.status-note.rejected {
+  color: #dc2626;
+}
 
 .session-actions {
   display: flex;
@@ -909,7 +1013,7 @@ useAutoRefresh(() => store.loadBookings(), 8000)
   display: flex;
   gap: 1rem;
   align-items: center;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 1rem;
 }
 
@@ -1018,8 +1122,12 @@ useAutoRefresh(() => store.loadBookings(), 8000)
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .button {

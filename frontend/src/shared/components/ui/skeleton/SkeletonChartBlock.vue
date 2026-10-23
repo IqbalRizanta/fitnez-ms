@@ -1,5 +1,4 @@
-<script setup lang="ts">
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <div
@@ -12,7 +11,10 @@
       minHeight: '280px',
     }"
   >
-    <div class="skeleton-block skeleton-shimmer" style="height: 0.75rem; width: 35%; margin-bottom: 1.25rem"></div>
+    <div
+      class="skeleton-block skeleton-shimmer"
+      style="height: 0.75rem; width: 35%; margin-bottom: 1.25rem"
+    ></div>
     <div style="display: flex; align-items: flex-end; gap: 0.75rem; height: 200px">
       <div
         v-for="i in 7"

@@ -1,7 +1,8 @@
 import { ref } from 'vue'
 import { http } from '@/shared/api/http'
 
-const VAPID_PUBLIC_KEY = 'BGeB0H7x8E0oJQmNv_wWBMEqUM3HzsiQYmfBg4qIeILP4-KJhtufhFPPFTSEcFNX2RwPTFHVl93q4F2JkG1Z-d8'
+const VAPID_PUBLIC_KEY =
+  'BGeB0H7x8E0oJQmNv_wWBMEqUM3HzsiQYmfBg4qIeILP4-KJhtufhFPPFTSEcFNX2RwPTFHVl93q4F2JkG1Z-d8'
 
 export function usePushNotifications() {
   const supported = ref('serviceWorker' in navigator && 'PushManager' in window)
@@ -14,7 +15,11 @@ export function usePushNotifications() {
     permissionState.value = Notification.permission
 
     if (Notification.permission === 'granted') {
-      const reg = await navigator.serviceWorker.ready
+      const reg = await navigator.serviceWorker.getRegistration('/sw.js')
+      if (!reg) {
+        subscribed.value = false
+        return
+      }
       const sub = await reg.pushManager.getSubscription()
       subscribed.value = !!sub
     }
@@ -54,14 +59,21 @@ export function usePushNotifications() {
   async function unsubscribe() {
     if (!supported.value) return
 
-    const reg = await navigator.serviceWorker.ready
+    const reg = await navigator.serviceWorker.getRegistration('/sw.js')
+    if (!reg) return
+
     const sub = await reg.pushManager.getSubscription()
     if (!sub) return
 
-    await http.request('/push/unsubscribe', {
-      method: 'DELETE',
-      body: JSON.stringify({ endpoint: sub.endpoint }),
-    })
+    try {
+      await http.request('/push/unsubscribe', {
+        method: 'DELETE',
+        body: JSON.stringify({ endpoint: sub.endpoint }),
+      })
+    } catch {
+      // Ignore network/auth error on unsubscribe so local push subscription is still cleaned up
+    }
+
     await sub.unsubscribe()
     subscribed.value = false
   }

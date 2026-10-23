@@ -60,12 +60,16 @@ onUnmounted(() => {
     id="navbar"
     :class="[
       'landing-public-nav fixed top-0 w-full z-[100] transition-all duration-300',
-      variant === 'static' ? 'nav-scrolled py-2' : 'bg-transparent py-4'
+      variant === 'static' ? 'nav-scrolled py-2' : 'bg-transparent py-4',
     ]"
   >
-    <div class="flex min-w-0 justify-between items-center gap-3 px-gutter max-w-container-max mx-auto">
+    <div
+      class="flex min-w-0 justify-between items-center gap-3 px-gutter max-w-container-max mx-auto"
+    >
       <RouterLink to="/" class="flex min-w-0 items-center gap-2" @click="closeMobile">
-        <span class="truncate font-headline-lg text-headline-lg font-extrabold text-on-background">Fitnez Gym</span>
+        <span class="truncate font-headline-lg text-headline-lg font-extrabold text-on-background"
+          >Fitnez Gym</span
+        >
       </RouterLink>
 
       <div class="hidden md:flex gap-stack-lg items-center">
@@ -74,47 +78,56 @@ onUnmounted(() => {
             class="nav-link text-on-surface-variant hover:text-primary transition-colors font-label-bold text-label-bold"
             href="#features"
             @click="onAnchorClick($event, 'features')"
-          >Features</a>
+            >Features</a
+          >
           <a
             class="nav-link text-on-surface-variant hover:text-primary transition-colors font-label-bold text-label-bold"
             href="#packages"
             @click="onAnchorClick($event, 'packages')"
-          >Packages</a>
+            >Packages</a
+          >
           <a
             class="nav-link text-on-surface-variant hover:text-primary transition-colors font-label-bold text-label-bold"
             href="#how-it-works"
             @click="onAnchorClick($event, 'how-it-works')"
-          >How it Works</a>
+            >How it Works</a
+          >
         </template>
         <template v-else>
           <RouterLink
             class="nav-link text-on-surface-variant hover:text-primary transition-colors font-label-bold text-label-bold"
             to="/#features"
-          >Features</RouterLink>
+            >Features</RouterLink
+          >
           <RouterLink
             class="nav-link text-on-surface-variant hover:text-primary transition-colors font-label-bold text-label-bold"
             to="/#packages"
-          >Packages</RouterLink>
+            >Packages</RouterLink
+          >
           <RouterLink
             class="nav-link text-on-surface-variant hover:text-primary transition-colors font-label-bold text-label-bold"
             to="/#how-it-works"
-          >How it Works</RouterLink>
+            >How it Works</RouterLink
+          >
         </template>
         <RouterLink
           class="nav-link text-on-surface-variant hover:text-primary transition-colors font-label-bold text-label-bold"
           to="/faq"
-        >FAQ</RouterLink>
+          >FAQ</RouterLink
+        >
       </div>
 
       <div class="hidden md:flex gap-4">
         <RouterLink
           to="/login/member"
           class="text-primary font-label-bold text-label-bold hover:bg-primary-container/10 px-4 py-2 rounded-lg transition-all text-center"
-        >Login</RouterLink>
+          >Login</RouterLink
+        >
         <RouterLink
           to="/register"
           class="bg-primary text-on-primary font-label-bold text-label-bold px-6 py-2.5 rounded-full hover:shadow-lg hover:scale-105 active:scale-95 transition-all text-center"
-        >Join Now</RouterLink>
+          >Join Now</RouterLink
+        >
       </div>
 
       <button
@@ -130,19 +143,44 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <div v-if="mobileOpen" class="landing-mobile-drawer md:hidden" role="dialog" aria-modal="true" aria-label="Site navigation">
-      <button class="landing-mobile-overlay" type="button" aria-label="Close navigation" @click="closeMobile"></button>
+    <div
+      v-if="mobileOpen"
+      class="landing-mobile-drawer md:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site navigation"
+    >
+      <button
+        class="landing-mobile-overlay"
+        type="button"
+        aria-label="Close navigation"
+        @click="closeMobile"
+      ></button>
       <div class="landing-mobile-panel">
         <div class="landing-mobile-header">
-          <RouterLink to="/" class="font-headline-lg text-headline-lg font-extrabold text-on-background" @click="closeMobile">Fitnez Gym</RouterLink>
-          <button class="landing-mobile-close" type="button" aria-label="Close navigation" @click="closeMobile">x</button>
+          <RouterLink
+            to="/"
+            class="font-headline-lg text-headline-lg font-extrabold text-on-background"
+            @click="closeMobile"
+            >Fitnez Gym</RouterLink
+          >
+          <button
+            class="landing-mobile-close"
+            type="button"
+            aria-label="Close navigation"
+            @click="closeMobile"
+          >
+            x
+          </button>
         </div>
 
         <div class="landing-mobile-links">
           <template v-if="variant === 'landing'">
             <a href="#features" @click="onMobileAnchorClick($event, 'features')">Features</a>
             <a href="#packages" @click="onMobileAnchorClick($event, 'packages')">Packages</a>
-            <a href="#how-it-works" @click="onMobileAnchorClick($event, 'how-it-works')">How it Works</a>
+            <a href="#how-it-works" @click="onMobileAnchorClick($event, 'how-it-works')"
+              >How it Works</a
+            >
           </template>
           <template v-else>
             <RouterLink to="/#features" @click="closeMobile">Features</RouterLink>
@@ -153,8 +191,12 @@ onUnmounted(() => {
         </div>
 
         <div class="landing-mobile-actions">
-          <RouterLink to="/login/member" class="landing-mobile-login" @click="closeMobile">Login</RouterLink>
-          <RouterLink to="/register" class="landing-mobile-join" @click="closeMobile">Join Now</RouterLink>
+          <RouterLink to="/login/member" class="landing-mobile-login" @click="closeMobile"
+            >Login</RouterLink
+          >
+          <RouterLink to="/register" class="landing-mobile-join" @click="closeMobile"
+            >Join Now</RouterLink
+          >
         </div>
       </div>
     </div>
@@ -216,7 +258,8 @@ onUnmounted(() => {
   margin-left: auto;
   max-width: min(22rem, calc(100vw - 2rem));
   overflow-y: auto;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) 1rem;
   position: relative;
   width: 86vw;
 }

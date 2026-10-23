@@ -52,6 +52,17 @@ export const chatApi = {
 }
 
 export function chatAttachmentUrl(fileUrl: string): string {
+  if (!fileUrl) return ''
+
+  // Never append bearer token to external origins
+  const isRelative = fileUrl.startsWith('/')
+  const isSameOrigin = typeof window !== 'undefined' && fileUrl.startsWith(window.location.origin)
+  const isApiBase = http.baseUrl.startsWith('http') && fileUrl.startsWith(http.baseUrl)
+
+  if (!isRelative && !isSameOrigin && !isApiBase) {
+    return fileUrl
+  }
+
   const token = http.token()
   const separator = fileUrl.includes('?') ? '&' : '?'
 

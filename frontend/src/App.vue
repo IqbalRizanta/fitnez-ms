@@ -13,7 +13,12 @@ function labelResponsiveTables(root: ParentNode = document) {
 
     const headers = Array.from(table.querySelectorAll('thead th')).map((header, index) => {
       const label = header.textContent?.replace(/\s+/g, ' ').trim()
-      return label || (index === table.querySelectorAll('thead th').length - 1 ? 'Actions' : `Column ${index + 1}`)
+      return (
+        label ||
+        (index === table.querySelectorAll('thead th').length - 1
+          ? 'Actions'
+          : `Column ${index + 1}`)
+      )
     })
 
     table.querySelectorAll('tbody tr').forEach((row) => {

@@ -3,14 +3,13 @@
 namespace App\Features\Dashboard\Controllers;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\TrainerBooking;
 use App\Models\TrainerDetail;
 use App\Models\User;
-use App\Support\ApiResponse;
 use App\Shared\Support\TrendCalculator;
+use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -25,7 +24,11 @@ class DashboardController extends Controller
     public function stream(Request $request): StreamedResponse
     {
         return response()->stream(function () {
-            for ($i = 0; $i < 60; $i++) {
+            for ($i = 0; $i < 12; $i++) {
+                if (connection_aborted()) {
+                    break;
+                }
+
                 echo "event: dashboard\n";
                 echo 'data: '.json_encode($this->summaryPayload())."\n\n";
 

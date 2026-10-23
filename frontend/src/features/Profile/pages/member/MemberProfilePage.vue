@@ -4,7 +4,10 @@ import { useRouter } from 'vue-router'
 import WorkspaceLayout from '@/shared/components/layout/WorkspaceLayout.vue'
 import { memberSidebarItems } from '@/shared/components/layout/sidebarItems'
 import FitnezButton from '@/shared/components/ui/FitnezButton.vue'
-import { trainerApplicationApi, type TrainerApplicationStatusResult } from '@/features/HireTrainer/api/trainerApplicationApi'
+import {
+  trainerApplicationApi,
+  type TrainerApplicationStatusResult,
+} from '@/features/HireTrainer/api/trainerApplicationApi'
 import { memberMembershipApi } from '@/features/Payments/api/memberMembershipApi'
 import { useAuthStore } from '@/features/Auth/stores/authStore'
 
@@ -19,10 +22,16 @@ const deletingAccount = ref(false)
 
 const user = computed(() => auth.user)
 const membership = computed(() => user.value?.membership_package)
-const accountStatus = computed(() => user.value?.is_active ? 'Active' : 'Inactive')
-const trainerStatus = computed(() => status.value?.status || user.value?.trainer_status || 'not_submitted')
-const memberInitial = computed(() => (user.value?.full_name || user.value?.email || 'M').trim().charAt(0).toUpperCase())
-const freeClassAccess = computed(() => Boolean(user.value?.free_class_access || membership.value?.free_class_access))
+const accountStatus = computed(() => (user.value?.is_active ? 'Active' : 'Inactive'))
+const trainerStatus = computed(
+  () => status.value?.status || user.value?.trainer_status || 'not_submitted',
+)
+const memberInitial = computed(() =>
+  (user.value?.full_name || user.value?.email || 'M').trim().charAt(0).toUpperCase(),
+)
+const freeClassAccess = computed(() =>
+  Boolean(user.value?.free_class_access || membership.value?.free_class_access),
+)
 const membershipStatus = computed(() => {
   if (!user.value?.is_active) return 'Inactive'
   if (!user.value?.membership_expires_at) return membership.value ? 'Active' : 'No Package Yet'
@@ -37,7 +46,9 @@ const membershipBenefits = computed(() => {
   const benefits = membership.value?.benefits
   if (Array.isArray(benefits) && benefits.length) return benefits
   return [
-    freeClassAccess.value ? 'Class access available according to package' : 'Gym access according to active package duration',
+    freeClassAccess.value
+      ? 'Class access available according to package'
+      : 'Gym access according to active package duration',
     'Monitor workout plan, meal plan, payments, and schedule from member workspace',
   ]
 })
@@ -133,12 +144,20 @@ watch(user, syncProfileForm, { immediate: true })
 
 function formatDate(value?: string | null) {
   if (!value) return '-'
-  return new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
+  return new Intl.DateTimeFormat('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(value))
 }
 
 function formatCurrency(value?: number | null) {
   if (!value) return 'IDR 0'
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(value)
 }
 
 async function loadTrainerStatus() {
@@ -207,7 +226,11 @@ onMounted(loadTrainerStatus)
         <aside class="profile-side">
           <article class="surface-card identity-card">
             <div class="avatar-wrap">
-              <img v-if="user?.profile_picture_url" :src="user.profile_picture_url" alt="Member profile picture" />
+              <img
+                v-if="user?.profile_picture_url"
+                :src="user.profile_picture_url"
+                alt="Member profile picture"
+              />
               <span v-else>{{ memberInitial }}</span>
             </div>
             <h2>{{ user?.full_name || 'Fitnez Member' }}</h2>
@@ -253,7 +276,12 @@ onMounted(loadTrainerStatus)
                 <p>Member Profile</p>
                 <h2>Personal Information</h2>
               </div>
-              <button v-if="!profileEditing" class="profile-edit-button" type="button" @click="startEditProfile">
+              <button
+                v-if="!profileEditing"
+                class="profile-edit-button"
+                type="button"
+                @click="startEditProfile"
+              >
                 Edit Profile
               </button>
             </div>
@@ -289,7 +317,13 @@ onMounted(loadTrainerStatus)
                 </label>
                 <label class="form-field">
                   <span>Age</span>
-                  <input v-model="profileForm.age" type="number" min="1" max="120" inputmode="numeric" />
+                  <input
+                    v-model="profileForm.age"
+                    type="number"
+                    min="1"
+                    max="120"
+                    inputmode="numeric"
+                  />
                 </label>
                 <label class="form-field">
                   <span>Phone Number</span>
@@ -299,8 +333,17 @@ onMounted(loadTrainerStatus)
               <p v-if="profileError" class="alert alert-error">{{ profileError }}</p>
               <p v-if="profileMessage" class="alert alert-info">{{ profileMessage }}</p>
               <div class="action-row">
-                <button class="safe-button" type="button" :disabled="profileSaving" @click="cancelEditProfile">Cancel</button>
-                <button class="profile-save-button" type="submit" :disabled="profileSaving">{{ profileSaving ? 'Saving...' : 'Save Profile' }}</button>
+                <button
+                  class="safe-button"
+                  type="button"
+                  :disabled="profileSaving"
+                  @click="cancelEditProfile"
+                >
+                  Cancel
+                </button>
+                <button class="profile-save-button" type="submit" :disabled="profileSaving">
+                  {{ profileSaving ? 'Saving...' : 'Save Profile' }}
+                </button>
               </div>
             </form>
             <p v-else-if="profileMessage" class="alert alert-info">{{ profileMessage }}</p>
@@ -312,13 +355,19 @@ onMounted(loadTrainerStatus)
                 <p>Membership Details</p>
                 <h2>{{ membership?.name || 'No Active Package' }}</h2>
               </div>
-              <span :class="['membership-status', membershipStatus.toLowerCase()]">{{ membershipStatus }}</span>
+              <span :class="['membership-status', membershipStatus.toLowerCase()]">{{
+                membershipStatus
+              }}</span>
             </div>
 
             <div class="membership-body">
               <div class="membership-copy">
                 <p>
-                  {{ membership ? `${membership.duration_months} month(s) of Fitnez access at a cost of ${formatCurrency(membership.price)}.` : 'Membership package will appear after registration or payment is approved by admin.' }}
+                  {{
+                    membership
+                      ? `${membership.duration_months} month(s) of Fitnez access at a cost of ${formatCurrency(membership.price)}.`
+                      : 'Membership package will appear after registration or payment is approved by admin.'
+                  }}
                 </p>
                 <div class="membership-meta">
                   <div>
@@ -358,9 +407,12 @@ onMounted(loadTrainerStatus)
             </div>
 
             <p class="trainer-copy">
-              Submit CV and certificate to be verified by admin. Once approved, trainer access will be active from this member profile.
+              Submit CV and certificate to be verified by admin. Once approved, trainer access will
+              be active from this member profile.
             </p>
-            <p v-if="status?.application?.admin_notes" class="note">Admin notes: {{ status.application.admin_notes }}</p>
+            <p v-if="status?.application?.admin_notes" class="note">
+              Admin notes: {{ status.application.admin_notes }}
+            </p>
             <p v-if="error" class="alert alert-error">{{ error }}</p>
             <p v-if="message" class="alert alert-info">{{ message }}</p>
 
@@ -371,9 +423,16 @@ onMounted(loadTrainerStatus)
                 :disabled="loading || trainerStatus === 'pending'"
                 @click="goToTrainerRegistration"
               >
-                {{ trainerStatus === 'pending' ? 'Waiting for Admin Review' : 'Apply to be a Trainer' }}
+                {{
+                  trainerStatus === 'pending' ? 'Waiting for Admin Review' : 'Apply to be a Trainer'
+                }}
               </FitnezButton>
-              <FitnezButton v-if="status?.can_access_trainer_workspace || user?.can_access_trainer_workspace" type="button" :disabled="loading" @click="enterTrainerWorkspace">
+              <FitnezButton
+                v-if="status?.can_access_trainer_workspace || user?.can_access_trainer_workspace"
+                type="button"
+                :disabled="loading"
+                @click="enterTrainerWorkspace"
+              >
                 Enter Trainer Workspace
               </FitnezButton>
             </div>
@@ -386,15 +445,34 @@ onMounted(loadTrainerStatus)
                 <h2>Delete Account</h2>
               </div>
             </div>
-            <p class="trainer-copy">Delete your current member account from Fitnez. This action returns you to the landing page.</p>
+            <p class="trainer-copy">
+              Delete your current member account from Fitnez. This action returns you to the landing
+              page.
+            </p>
             <div v-if="!showDeleteConfirm" class="action-row">
-              <button class="danger-button" type="button" @click="showDeleteConfirm = true">Delete Account</button>
+              <button class="danger-button" type="button" @click="showDeleteConfirm = true">
+                Delete Account
+              </button>
             </div>
             <div v-else class="confirm-box">
               <p>Are you sure you want to delete your account?</p>
               <div class="action-row">
-                <button class="safe-button" type="button" :disabled="deletingAccount" @click="showDeleteConfirm = false">Back</button>
-                <button class="danger-button" type="button" :disabled="deletingAccount" @click="deleteAccount">{{ deletingAccount ? 'Deleting...' : 'Yes, Delete Account' }}</button>
+                <button
+                  class="safe-button"
+                  type="button"
+                  :disabled="deletingAccount"
+                  @click="showDeleteConfirm = false"
+                >
+                  Back
+                </button>
+                <button
+                  class="danger-button"
+                  type="button"
+                  :disabled="deletingAccount"
+                  @click="deleteAccount"
+                >
+                  {{ deletingAccount ? 'Deleting...' : 'Yes, Delete Account' }}
+                </button>
               </div>
             </div>
           </article>

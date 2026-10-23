@@ -1,5 +1,10 @@
 import { defineStore } from 'pinia'
-import { chatApi, type ChatContact, type ChatMsg, type ChatMessagesResponse } from '@/features/Chat/api/chatApi'
+import {
+  chatApi,
+  type ChatContact,
+  type ChatMsg,
+  type ChatMessagesResponse,
+} from '@/features/Chat/api/chatApi'
 import { connectSocket, getSocket } from '@/shared/services/socket'
 import { useAuthStore } from '@/features/Auth/stores/authStore'
 
@@ -31,7 +36,8 @@ export const useChatStore = defineStore('chat', {
   }),
 
   getters: {
-    activeContact: (state) => state.contacts.find(contact => contact.id === state.activeContactId) ?? null,
+    activeContact: (state) =>
+      state.contacts.find((contact) => contact.id === state.activeContactId) ?? null,
   },
 
   actions: {
@@ -47,6 +53,7 @@ export const useChatStore = defineStore('chat', {
     },
 
     async loadMessages(contactId: number) {
+      const previousContactId = this.activeContactId
       this.activeContactId = contactId
       this.messagesLoading = true
       this.hasMoreMessages = false
@@ -54,12 +61,15 @@ export const useChatStore = defineStore('chat', {
 
       try {
         const response = await chatApi.messages(contactId)
+        if (this.activeContactId !== contactId) return
         this.applyMessagePage(response.data, false)
       } finally {
-        this.messagesLoading = false
+        if (this.activeContactId === contactId) {
+          this.messagesLoading = false
+        }
       }
 
-      this.connectSocketIo(contactId)
+      this.connectSocketIo(contactId, previousContactId)
       this.startPolling(contactId)
       this.startContactsRefresh()
     },
@@ -67,12 +77,16 @@ export const useChatStore = defineStore('chat', {
     async loadMoreMessages() {
       if (!this.activeContactId || !this.hasMoreMessages || !this.oldestMessageId) return
 
+      const contactId = this.activeContactId
       this.messagesLoading = true
       try {
-        const response = await chatApi.messages(this.activeContactId, this.oldestMessageId)
+        const response = await chatApi.messages(contactId, this.oldestMessageId)
+        if (this.activeContactId !== contactId) return
         this.applyMessagePage(response.data, true)
       } finally {
-        this.messagesLoading = false
+        if (this.activeContactId === contactId) {
+          this.messagesLoading = false
+        }
       }
     },
 
@@ -84,8 +98,9 @@ export const useChatStore = defineStore('chat', {
 
     appendSocketMessage(event: SocketMessage) {
       if (!this.activeContactId) return
-      if (event.sender_id !== this.activeContactId && event.receiver_id !== this.activeContactId) return
-      if (this.messages.some(message => message.id === event.id)) return
+      if (event.sender_id !== this.activeContactId && event.receiver_id !== this.activeContactId)
+        return
+      if (this.messages.some((message) => message.id === event.id)) return
 
       this.messages.push({
         id: event.id,
@@ -102,7 +117,7 @@ export const useChatStore = defineStore('chat', {
       })
     },
 
-    connectSocketIo(contactId: number) {
+    connectSocketIo(contactId: number, previousContactId?: number | null) {
       const token = localStorage.getItem('fitnez_access_token')
       if (!token) return
 
@@ -111,9 +126,14 @@ export const useChatStore = defineStore('chat', {
         this.socketConnected = true
 
         socket.off('new-message')
+        if (previousContactId && previousContactId !== contactId) {
+          socket.off(`chat-${previousContactId}-new-message`)
+        }
         socket.off(`chat-${contactId}-new-message`)
         socket.on('new-message', (event: SocketMessage) => this.appendSocketMessage(event))
-        socket.on(`chat-${contactId}-new-message`, (event: SocketMessage) => this.appendSocketMessage(event))
+        socket.on(`chat-${contactId}-new-message`, (event: SocketMessage) =>
+          this.appendSocketMessage(event),
+        )
       } catch {
         this.socketConnected = false
       }
@@ -131,10 +151,12 @@ export const useChatStore = defineStore('chat', {
     startPolling(contactId: number) {
       this.stopPolling()
       this.pollingInterval = setInterval(async () => {
+        if (this.activeContactId !== contactId) return
         try {
           const response = await chatApi.messages(contactId)
-          const existingIds = new Set(this.messages.map(message => message.id))
-          const newMessages = response.data.data.filter(message => !existingIds.has(message.id))
+          if (this.activeContactId !== contactId) return
+          const existingIds = new Set(this.messages.map((message) => message.id))
+          const newMessages = response.data.data.filter((message) => !existingIds.has(message.id))
           if (newMessages.length) this.messages = [...this.messages, ...newMessages]
           this.hasMoreMessages = response.data.has_more
           this.oldestMessageId = response.data.oldest_id
@@ -173,7 +195,9 @@ export const useChatStore = defineStore('chat', {
 
       try {
         const response = await chatApi.send(this.activeContactId, message, file)
-        this.messages.push(response.data)
+        if (!this.messages.some((m) => m.id === response.data.id)) {
+          this.messages.push(response.data)
+        }
       } catch {
         window.showFitnezToast('Failed to send message. Please try again.', 'error')
       }

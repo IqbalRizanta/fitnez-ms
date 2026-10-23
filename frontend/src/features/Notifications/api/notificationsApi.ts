@@ -16,4 +16,3 @@ export const notificationsApi = {
     return http.patch<null>('/notifications/read-all')
   },
 }
-

@@ -14,7 +14,7 @@ type GlobalRequestLoadingState = {
 const state = reactive<GlobalRequestLoadingState>({
   activeRequests: 0,
   visible: false,
-  minVisibleMs: 900,
+  minVisibleMs: 180,
   shimmerMs: 1100,
   profile: 'balanced',
   startedAt: 0,
@@ -46,47 +46,47 @@ export function getLoadingProfile(): LoadingProfile {
   const deviceMemory = nav.deviceMemory || 4
   const cpuCount = nav.hardwareConcurrency || 4
 
-  let minVisibleMs = 780
+  let minVisibleMs = 150
   let shimmerMs = 1050
   let profile: NetworkProfile = 'fast'
 
   if (effectiveType === 'slow-2g' || effectiveType === '2g') {
-    minVisibleMs = 1700
+    minVisibleMs = 280
     shimmerMs = 1700
     profile = 'steady'
   } else if (effectiveType === '3g') {
-    minVisibleMs = 1300
+    minVisibleMs = 220
     shimmerMs = 1450
     profile = 'steady'
   } else {
-    minVisibleMs = 2400
+    minVisibleMs = 150
     shimmerMs = 1120
     profile = 'balanced'
   }
 
   if (deviceMemory <= 2) {
-    minVisibleMs += 220
+    minVisibleMs += 40
     shimmerMs += 180
     profile = 'steady'
   } else if (deviceMemory <= 4) {
-    minVisibleMs += 100
+    minVisibleMs += 20
     shimmerMs += 80
   }
 
   if (cpuCount <= 4) {
-    minVisibleMs += 140
+    minVisibleMs += 20
     shimmerMs += 100
     profile = 'steady'
   }
 
   if (saveData) {
-    minVisibleMs += 180
+    minVisibleMs += 30
     shimmerMs += 120
     profile = 'steady'
   }
 
   return {
-    minVisibleMs: Math.min(4000, Math.max(2200, minVisibleMs)),
+    minVisibleMs: Math.min(350, Math.max(120, minVisibleMs)),
     shimmerMs: Math.min(1900, Math.max(980, shimmerMs)),
     profile,
   }

@@ -2,16 +2,18 @@
 
 namespace App\Features\HireTrainer\Controllers\Admin;
 
+use App\Events\NewNotification;
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
+use App\Models\Role;
+use App\Models\TrainerApplication;
+use App\Models\TrainerDetail;
 use App\Shared\Requests\Admin\ApproveTrainerApplicationRequest;
 use App\Shared\Requests\Admin\IndexTableRequest;
 use App\Shared\Requests\Admin\RejectTrainerApplicationRequest;
-use App\Events\NewNotification;
-use App\Models\Notification;
-use App\Models\TrainerApplication;
-use App\Models\TrainerDetail;
 use App\Support\ApiResponse;
 use App\Support\SearchTerm;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class TrainerApplicationReviewController extends Controller
@@ -45,42 +47,44 @@ class TrainerApplicationReviewController extends Controller
             return ApiResponse::error('This trainer application has already been approved.', [], 422);
         }
 
-        $application->forceFill([
-            'status' => 'approved',
-            'reviewed_at' => now(),
-            'reviewed_by_admin_id' => $request->user()->id,
-            'admin_notes' => $data['admin_notes'] ?? null,
-        ])->save();
+        $notif = DB::transaction(function () use ($application, $request, $data) {
+            $application->forceFill([
+                'status' => 'approved',
+                'reviewed_at' => now(),
+                'reviewed_by_admin_id' => $request->user()->id,
+                'admin_notes' => $data['admin_notes'] ?? null,
+            ])->save();
 
-        TrainerDetail::query()->updateOrCreate(
-            ['user_id' => $application->user_id],
-            [
-                'specialization' => $data['specialization'] ?? 'General Fitness',
-                'biography' => $data['biography'] ?? 'Approved Fitnez trainer.',
-                'experience_years' => $data['experience_years'] ?? 0,
-                'hourly_rate' => $data['hourly_rate'] ?? 0,
-                'base_price' => $data['hourly_rate'] ?? 0,
-                'avg_rating' => 0,
-            ]
-        );
+            TrainerDetail::query()->updateOrCreate(
+                ['user_id' => $application->user_id],
+                [
+                    'specialization' => $data['specialization'] ?? 'General Fitness',
+                    'biography' => $data['biography'] ?? 'Approved Fitnez trainer.',
+                    'experience_years' => $data['experience_years'] ?? 0,
+                    'hourly_rate' => $data['hourly_rate'] ?? 0,
+                    'base_price' => $data['hourly_rate'] ?? 0,
+                    'avg_rating' => 0,
+                ]
+            );
 
-        $trainerRoleId = \App\Models\Role::query()->where('name', 'trainer')->value('id');
-        if ($trainerRoleId && $application->user) {
-            $application->user->update(['role_id' => $trainerRoleId]);
-        }
+            $trainerRoleId = Role::query()->where('name', 'trainer')->value('id');
+            if ($trainerRoleId && $application->user) {
+                $application->user->update(['role_id' => $trainerRoleId]);
+            }
 
-        $notif = Notification::create([
-            'user_id' => $application->user_id,
-            'title' => 'Trainer Application Approved',
-            'body' => 'Congratulations! Your trainer application has been approved. You can now access the Trainer Workspace.',
-            'notification_type' => 'trainer_application',
-            'is_read' => false,
-        ]);
+            return Notification::create([
+                'user_id' => $application->user_id,
+                'title' => 'Trainer Application Approved',
+                'body' => 'Congratulations! Your trainer application has been approved. You can now access the Trainer Workspace.',
+                'notification_type' => 'trainer_application',
+                'is_read' => false,
+            ]);
+        });
 
         try {
-            broadcast(new NewNotification($notif));
+            event(new NewNotification($notif));
         } catch (\Throwable $e) {
-            logger()->warning('Broadcast NewNotification failed: ' . $e->getMessage());
+            logger()->warning('Broadcast NewNotification failed: '.$e->getMessage());
         }
 
         return ApiResponse::success('Trainer application approved.', $application->fresh(['user.role', 'reviewer']));
@@ -110,9 +114,9 @@ class TrainerApplicationReviewController extends Controller
         ]);
 
         try {
-            broadcast(new NewNotification($notif));
+            event(new NewNotification($notif));
         } catch (\Throwable $e) {
-            logger()->warning('Broadcast NewNotification failed: ' . $e->getMessage());
+            logger()->warning('Broadcast NewNotification failed: '.$e->getMessage());
         }
 
         return ApiResponse::success('Trainer application rejected.', $application->fresh(['user.role', 'reviewer']));

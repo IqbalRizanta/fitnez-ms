@@ -4,11 +4,12 @@ namespace App\Features\HireTrainer\Controllers\Admin;
 
 use App\Features\Auth\Actions\CreateMemberFromApprovedRegistrationAction;
 use App\Http\Controllers\Controller;
+use App\Models\ProspectiveMemberRegistration;
 use App\Shared\Requests\Admin\IndexTableRequest;
 use App\Shared\Requests\Admin\RejectProspectiveMemberRequest;
-use App\Models\ProspectiveMemberRegistration;
 use App\Support\ApiResponse;
 use App\Support\SearchTerm;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -45,13 +46,17 @@ class ProspectiveMemberReviewController extends Controller
             return ApiResponse::error('Payment proof is missing.', [], 422);
         }
 
-        $user = $action->handle($registration);
+        $user = DB::transaction(function () use ($registration, $action) {
+            $user = $action->handle($registration);
 
-        $registration->update([
-            'status' => 'approved',
-            'admin_id' => request()->user()?->id,
-            'approved_at' => now(),
-        ]);
+            $registration->update([
+                'status' => 'approved',
+                'admin_id' => request()->user()?->id,
+                'approved_at' => now(),
+            ]);
+
+            return $user;
+        });
 
         $registration->refresh()->load(['package', 'paymentMethod', 'user']);
 
@@ -69,11 +74,13 @@ class ProspectiveMemberReviewController extends Controller
             return ApiResponse::error('This registration cannot be rejected in its current status.', [], 422);
         }
 
+        $reason = $request->validated('rejection_reason') ?? $request->validated('reason') ?? 'Payment proof could not be verified.';
+
         $registration->update([
             'status' => 'rejected',
             'admin_id' => request()->user()?->id,
             'rejected_at' => now(),
-            'rejection_reason' => $request->validated('reason'),
+            'rejection_reason' => $reason,
         ]);
 
         $registration->refresh()->load(['package', 'paymentMethod']);
@@ -85,16 +92,16 @@ class ProspectiveMemberReviewController extends Controller
 
     private function notifyApplicantApproved(ProspectiveMemberRegistration $registration): void
     {
-        $loginUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/') . '/login/member';
+        $loginUrl = rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/login/member';
 
         $body = "Hello {$registration->full_name},\n\n"
-            . "Your Fitnez registration has been approved.\n"
-            . "Your member account is now active.\n\n"
-            . "Package: {$registration->package?->name}\n"
-            . "Amount: Rp " . number_format((int) $registration->amount, 0, ',', '.') . "\n"
-            . "Registration Code: {$registration->registration_code}\n\n"
-            . "You can login here:\n{$loginUrl}\n\n"
-            . "Thank you.";
+            ."Your Fitnez registration has been approved.\n"
+            ."Your member account is now active.\n\n"
+            ."Package: {$registration->package?->name}\n"
+            .'Amount: Rp '.number_format((int) $registration->amount, 0, ',', '.')."\n"
+            ."Registration Code: {$registration->registration_code}\n\n"
+            ."You can login here:\n{$loginUrl}\n\n"
+            .'Thank you.';
 
         try {
             Mail::raw($body, function ($message) use ($registration) {
@@ -117,14 +124,14 @@ class ProspectiveMemberReviewController extends Controller
 
     private function notifyApplicantRejected(ProspectiveMemberRegistration $registration): void
     {
-        $statusUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/') . '/registration-status';
+        $statusUrl = rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/registration-status';
 
         $body = "Hello {$registration->full_name},\n\n"
-            . "Your Fitnez registration was rejected.\n\n"
-            . "Reason:\n{$registration->rejection_reason}\n\n"
-            . "Registration Code: {$registration->registration_code}\n"
-            . "You can check your status here:\n{$statusUrl}\n\n"
-            . "Please contact admin if you need help.";
+            ."Your Fitnez registration was rejected.\n\n"
+            ."Reason:\n{$registration->rejection_reason}\n\n"
+            ."Registration Code: {$registration->registration_code}\n"
+            ."You can check your status here:\n{$statusUrl}\n\n"
+            .'Please contact admin if you need help.';
 
         try {
             Mail::raw($body, function ($message) use ($registration) {

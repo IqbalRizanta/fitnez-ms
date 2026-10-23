@@ -105,7 +105,9 @@ onMounted(() => run(loadMembers))
         <button
           class="button button-ghost"
           type="button"
-          @click="http.downloadBlob('/admin/export/nutrition-monitoring', 'nutrition-monitoring.xlsx')"
+          @click="
+            http.downloadBlob('/admin/export/nutrition-monitoring', 'nutrition-monitoring.xlsx')
+          "
         >
           Export Excel
         </button>
@@ -120,15 +122,19 @@ onMounted(() => run(loadMembers))
         </FitnezCard>
         <FitnezCard>
           <p class="eyebrow">Exceeded Limit</p>
-          <h2 class="title-md" style="color: #dc2626;">
-            {{ members.filter(member => member.total_calories >= member.daily_limit && member.daily_limit > 0).length }}
+          <h2 class="title-md" style="color: #dc2626">
+            {{
+              members.filter(
+                (member) => member.total_calories >= member.daily_limit && member.daily_limit > 0,
+              ).length
+            }}
           </h2>
           <p class="text-muted">Members exceeding calorie limit today</p>
         </FitnezCard>
         <FitnezCard>
           <p class="eyebrow">No Limit Set</p>
-          <h2 class="title-md" style="color: #d97706;">
-            {{ members.filter(member => member.daily_limit <= 0).length }}
+          <h2 class="title-md" style="color: #d97706">
+            {{ members.filter((member) => member.daily_limit <= 0).length }}
           </h2>
           <p class="text-muted">Members who have not set a daily limit</p>
         </FitnezCard>
@@ -137,7 +143,7 @@ onMounted(() => run(loadMembers))
       <FitnezCard>
         <h2 class="title-md">Member Calorie Consumption Data</h2>
 
-        <div v-if="error" class="alert alert-error" style="margin-top: 1rem;">
+        <div v-if="error" class="alert alert-error" style="margin-top: 1rem">
           {{ error }}
         </div>
 
@@ -162,22 +168,36 @@ onMounted(() => run(loadMembers))
                   <p class="member-name">{{ member.name }}</p>
                   <p class="member-email">{{ member.email }}</p>
                 </td>
-                <td>{{ member.daily_limit > 0 ? `${member.daily_limit.toLocaleString('en-US')} kcal` : '-' }}</td>
+                <td>
+                  {{
+                    member.daily_limit > 0
+                      ? `${member.daily_limit.toLocaleString('en-US')} kcal`
+                      : '-'
+                  }}
+                </td>
                 <td>{{ member.total_calories.toLocaleString('en-US') }} kcal</td>
-                <td style="min-width: 150px;">
+                <td style="min-width: 150px">
                   <div class="progress-track">
                     <div
                       class="progress-fill"
                       :style="{
                         width: `${getPercentage(member.total_calories, member.daily_limit)}%`,
-                        background: getPercentage(member.total_calories, member.daily_limit) >= 100 ? '#dc2626' : '#f97316',
+                        background:
+                          getPercentage(member.total_calories, member.daily_limit) >= 100
+                            ? '#dc2626'
+                            : '#f97316',
                       }"
                     />
                   </div>
-                  <p class="progress-label">{{ getPercentage(member.total_calories, member.daily_limit) }}%</p>
+                  <p class="progress-label">
+                    {{ getPercentage(member.total_calories, member.daily_limit) }}%
+                  </p>
                 </td>
                 <td>
-                  <span class="status-label" :style="{ color: getStatus(member.total_calories, member.daily_limit).color }">
+                  <span
+                    class="status-label"
+                    :style="{ color: getStatus(member.total_calories, member.daily_limit).color }"
+                  >
                     {{ getStatus(member.total_calories, member.daily_limit).label }}
                   </span>
                 </td>
@@ -189,7 +209,14 @@ onMounted(() => run(loadMembers))
         <div v-if="members.length" class="pager-bar">
           <p>Page {{ currentPage }} of {{ lastPage }}</p>
           <div class="pagination">
-            <button type="button" class="pagination-arrow" :disabled="currentPage <= 1" @click="goToPage(currentPage - 1)">‹</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="currentPage <= 1"
+              @click="goToPage(currentPage - 1)"
+            >
+              ‹
+            </button>
             <button
               v-for="p in visiblePages"
               :key="p"
@@ -200,7 +227,14 @@ onMounted(() => run(loadMembers))
             >
               {{ p }}
             </button>
-            <button type="button" class="pagination-arrow" :disabled="currentPage >= lastPage" @click="goToPage(currentPage + 1)">›</button>
+            <button
+              type="button"
+              class="pagination-arrow"
+              :disabled="currentPage >= lastPage"
+              @click="goToPage(currentPage + 1)"
+            >
+              ›
+            </button>
           </div>
         </div>
       </FitnezCard>
@@ -296,7 +330,7 @@ onMounted(() => run(loadMembers))
 
 .pager-bar {
   align-items: center;
-  border-top: 1px solid rgba(0, 0, 0, 0.10);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: space-between;
   padding: 0.9rem 1.25rem;

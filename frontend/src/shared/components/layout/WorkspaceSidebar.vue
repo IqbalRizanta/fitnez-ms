@@ -64,8 +64,8 @@ function handleSubmenuClick(item: MenuItem) {
   router.push(item.submenu[0].to)
 }
 
-function logout() {
-  auth.logout()
+async function logout() {
+  await auth.logout()
   close()
   window.location.href = '/'
 }
@@ -80,6 +80,15 @@ watch(
   },
   { immediate: true },
 )
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
 
 function getAdminIcon(label: string, fallback = '.') {
   const cleanLabel = label.toLowerCase().trim()
@@ -96,6 +105,12 @@ function getAdminIcon(label: string, fallback = '.') {
     case 'pengguna':
     case 'members':
       return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2m11-10a4 4 0 10-8 0 4 4 0 008 0zm7 10v-2a4 4 0 00-3-3.87m-2-8.26a4 4 0 010 7.75" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>`
+    case 'trainers':
+    case 'pelatih':
+      return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m11-10a4 4 0 10-8 0 4 4 0 008 0zm6 2l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>`
+    case 'packages':
+    case 'paket':
+      return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>`
     case 'payments':
     case 'pembayaran':
     case 'trainer reports':
@@ -138,6 +153,7 @@ function getAdminIcon(label: string, fallback = '.') {
     case 'register as trainer':
       return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>`
     case 'schedule':
+    case 'schedules':
     case 'jadwal':
       return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3M5 11h14M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>`
     case 'attendance':
@@ -154,11 +170,14 @@ function getAdminIcon(label: string, fallback = '.') {
     case 'profile':
     case 'profil':
       return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm7 9a7 7 0 00-14 0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>`
+    case 'settings':
+    case 'pengaturan':
+      return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>`
     case 'notifications':
     case 'notifikasi':
       return `<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>`
     default:
-      return `<span class="sidebar-icon">${fallback}</span>`
+      return `<span class="sidebar-icon">${escapeHtml(fallback)}</span>`
   }
 }
 </script>

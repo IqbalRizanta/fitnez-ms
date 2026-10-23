@@ -25,8 +25,20 @@ const classes = ref<ClassItem[]>([])
 const { loading, run, shimmerStyle } = useDeferredLoading()
 
 const dayNames: Record<string, string> = {
-  '1': 'Monday', '2': 'Tuesday', '3': 'Wednesday', '4': 'Thursday', '5': 'Friday', '6': 'Saturday', '7': 'Sunday',
-  Monday: 'Monday', Tuesday: 'Tuesday', Wednesday: 'Wednesday', Thursday: 'Thursday', Friday: 'Friday', Saturday: 'Saturday', Sunday: 'Sunday',
+  '1': 'Monday',
+  '2': 'Tuesday',
+  '3': 'Wednesday',
+  '4': 'Thursday',
+  '5': 'Friday',
+  '6': 'Saturday',
+  '7': 'Sunday',
+  Monday: 'Monday',
+  Tuesday: 'Tuesday',
+  Wednesday: 'Wednesday',
+  Thursday: 'Thursday',
+  Friday: 'Friday',
+  Saturday: 'Saturday',
+  Sunday: 'Sunday',
 }
 
 async function loadClasses() {
@@ -49,32 +61,58 @@ onMounted(() => run(loadClasses))
     subtitle="List of active gym fitness classes and programs."
     :sidebar-items="trainerSidebarItems"
   >
-    <div v-if="loading && !classes.length" :style="shimmerStyle" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+    <div
+      v-if="loading && !classes.length"
+      :style="shimmerStyle"
+      style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))"
+    >
       <SkeletonCard v-for="n in 4" :key="n" heading :lines="2" actions />
     </div>
 
-    <div v-else-if="!classes.length" class="panel" style="background: var(--color-cream); text-align: center; padding: 3rem 2rem;">
-      <p style="font-weight: 700;">No classes available yet</p>
-      <p class="text-muted" style="margin-top: 0.25rem;">Please check back later or contact admin.</p>
+    <div
+      v-else-if="!classes.length"
+      class="panel"
+      style="background: var(--color-cream); text-align: center; padding: 3rem 2rem"
+    >
+      <p style="font-weight: 700">No classes available yet</p>
+      <p class="text-muted" style="margin-top: 0.25rem">
+        Please check back later or contact admin.
+      </p>
     </div>
 
-    <div v-else style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
-      <FitnezCard v-for="cls in classes" :key="cls.id" style="display: flex; flex-direction: column;">
-        <div style="flex: 1;">
-          <span style="font-size: 0.75rem; font-weight: 700; color: var(--color-primary); text-transform: uppercase;">{{ dayNames[cls.day_of_week] || cls.day_of_week }}</span>
-          <h3 style="font-size: 1.1rem; font-weight: 900; margin: 0.25rem 0;">{{ cls.name }}</h3>
-          <p class="text-muted" style="font-size: 0.9rem; line-height: 1.5;">{{ cls.description || '-' }}</p>
-          <div style="margin-top: 0.75rem; display: grid; gap: 0.25rem; font-size: 0.85rem;">
+    <div
+      v-else
+      style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))"
+    >
+      <FitnezCard
+        v-for="cls in classes"
+        :key="cls.id"
+        style="display: flex; flex-direction: column"
+      >
+        <div style="flex: 1">
+          <span
+            style="
+              font-size: 0.75rem;
+              font-weight: 700;
+              color: var(--color-primary);
+              text-transform: uppercase;
+            "
+            >{{ dayNames[cls.day_of_week] || cls.day_of_week }}</span
+          >
+          <h3 style="font-size: 1.1rem; font-weight: 900; margin: 0.25rem 0">{{ cls.name }}</h3>
+          <p class="text-muted" style="font-size: 0.9rem; line-height: 1.5">
+            {{ cls.description || '-' }}
+          </p>
+          <div style="margin-top: 0.75rem; display: grid; gap: 0.25rem; font-size: 0.85rem">
             <p><strong>Trainer:</strong> {{ cls.trainer_name }}</p>
             <p><strong>Time:</strong> {{ cls.start_time }} - {{ cls.end_time }}</p>
-            <p><strong>Participants:</strong> {{ cls.current_participants }} / {{ cls.max_participants }}</p>
+            <p>
+              <strong>Participants:</strong> {{ cls.current_participants }} /
+              {{ cls.max_participants }}
+            </p>
           </div>
         </div>
-        <button
-          class="button button-primary"
-          style="margin-top: 1rem; width: 100%;"
-          disabled
-        >
+        <button class="button button-primary" style="margin-top: 1rem; width: 100%" disabled>
           Class Program Active
         </button>
       </FitnezCard>

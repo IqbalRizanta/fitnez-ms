@@ -158,8 +158,18 @@ async function deleteFood(id: number) {
           </div>
 
           <form class="calculator-form" @submit.prevent="calculate">
-            <FitnezInput v-model="form.weight" label="Body Weight (kg)" type="number" placeholder="70" />
-            <FitnezInput v-model="form.height" label="Body Height (cm)" type="number" placeholder="170" />
+            <FitnezInput
+              v-model="form.weight"
+              label="Body Weight (kg)"
+              type="number"
+              placeholder="70"
+            />
+            <FitnezInput
+              v-model="form.height"
+              label="Body Height (cm)"
+              type="number"
+              placeholder="170"
+            />
             <FitnezInput v-model="form.age" label="Age" type="number" placeholder="25" />
             <label class="select-field">
               <span>Gender</span>
@@ -194,9 +204,15 @@ async function deleteFood(id: number) {
           </form>
 
           <div v-if="result" class="result-strip">
-            <div><span>BMR</span><strong>{{ result.bmr.toLocaleString('en-US') }}</strong></div>
-            <div><span>TDEE</span><strong>{{ result.tdee.toLocaleString('en-US') }}</strong></div>
-            <div><span>Goal</span><strong>{{ result.targetCal.toLocaleString('en-US') }}</strong></div>
+            <div>
+              <span>BMR</span><strong>{{ result.bmr.toLocaleString('en-US') }}</strong>
+            </div>
+            <div>
+              <span>TDEE</span><strong>{{ result.tdee.toLocaleString('en-US') }}</strong>
+            </div>
+            <div>
+              <span>Goal</span><strong>{{ result.targetCal.toLocaleString('en-US') }}</strong>
+            </div>
             <button type="button" @click="useAsLimit">Use as Daily Limit</button>
           </div>
           <p v-if="saveSuccess" class="save-success">{{ saveSuccess }}</p>
@@ -220,7 +236,12 @@ async function deleteFood(id: number) {
 
             <form class="meal-add-card" @submit.prevent="addFood">
               <FitnezInput v-model="newFood.name" label="Food Name" placeholder="e.g. Oatmeal" />
-              <FitnezInput v-model="newFood.calories" label="Calories" type="number" placeholder="350" />
+              <FitnezInput
+                v-model="newFood.calories"
+                label="Calories"
+                type="number"
+                placeholder="350"
+              />
               <p v-if="foodError" class="form-error">{{ foodError }}</p>
               <button type="submit">
                 <span class="material-symbols-outlined">add_circle</span>

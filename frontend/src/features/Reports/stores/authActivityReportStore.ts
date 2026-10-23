@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { adminAuthActivityReportApi } from '@/features/Reports/api/adminAuthActivityReportApi'
-import type { AuthActivitySummary, SystemLog } from '@/features/Reports/types/adminAuthActivityReport'
+import type {
+  AuthActivitySummary,
+  SystemLog,
+} from '@/features/Reports/types/adminAuthActivityReport'
 import type { FitnezUser } from '@/features/Auth/types/auth'
 
 export const useAuthActivityReportStore = defineStore('authActivityReport', {

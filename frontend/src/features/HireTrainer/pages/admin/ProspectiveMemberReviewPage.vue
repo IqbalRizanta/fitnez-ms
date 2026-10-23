@@ -33,7 +33,7 @@ const rejectionReasonOptions = [
   'The transferred amount does not match the package price',
   'The transfer was sent to the wrong account or destination',
   'The transfer proof is fake or has already been used',
-  'Other'
+  'Other',
 ]
 
 async function loadPendingRenewals() {
@@ -134,9 +134,10 @@ function closeRejectModal() {
 
 async function submitRejection() {
   if (!selectedRegistrationId.value) return
-  const finalReason = rejectionReasonOption.value === 'Other'
-    ? customRejectionReason.value.trim()
-    : rejectionReasonOption.value
+  const finalReason =
+    rejectionReasonOption.value === 'Other'
+      ? customRejectionReason.value.trim()
+      : rejectionReasonOption.value
 
   if (!finalReason) {
     alert('Please enter or select a rejection reason.')
@@ -169,23 +170,47 @@ async function approveRenewal(id: number) {
 </script>
 
 <template>
-  <WorkspaceLayout role="admin" sidebar-title="Admin" title="Payment Review" subtitle="Approve or reject payments." :sidebar-items="adminSidebarItems">
-    <div v-if="loading && activeTab === 'registrations' && !store.items.length" :style="shimmerStyle">
+  <WorkspaceLayout
+    role="admin"
+    sidebar-title="Admin"
+    title="Payment Review"
+    subtitle="Approve or reject payments."
+    :sidebar-items="adminSidebarItems"
+  >
+    <div
+      v-if="loading && activeTab === 'registrations' && !store.items.length"
+      :style="shimmerStyle"
+    >
       <SkeletonTable :columns="6" :rows="8" />
     </div>
-    <div v-else-if="loading && activeTab === 'bookings' && !bookingStore.pendingBookings.length" :style="shimmerStyle">
+    <div
+      v-else-if="loading && activeTab === 'bookings' && !bookingStore.pendingBookings.length"
+      :style="shimmerStyle"
+    >
       <SkeletonTable :columns="8" :rows="8" />
     </div>
-    <div v-else-if="loading && activeTab === 'renewals' && !pendingRenewalsList.length" :style="shimmerStyle">
+    <div
+      v-else-if="loading && activeTab === 'renewals' && !pendingRenewalsList.length"
+      :style="shimmerStyle"
+    >
       <SkeletonTable :columns="7" :rows="8" />
     </div>
     <FitnezCard v-else>
       <!-- Tab Toggles -->
-      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 0.75rem;">
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          margin-bottom: 1.5rem;
+          border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+          padding-bottom: 0.75rem;
+        "
+      >
         <button
           type="button"
           :class="['button', activeTab === 'registrations' ? 'button-primary' : 'button-ghost']"
-          style="min-height: 2.25rem; padding: 0.4rem 1rem;"
+          style="min-height: 2.25rem; padding: 0.4rem 1rem"
           @click="switchTab('registrations')"
         >
           New Registrations
@@ -193,7 +218,7 @@ async function approveRenewal(id: number) {
         <button
           type="button"
           :class="['button', activeTab === 'bookings' ? 'button-primary' : 'button-ghost']"
-          style="min-height: 2.25rem; padding: 0.4rem 1rem;"
+          style="min-height: 2.25rem; padding: 0.4rem 1rem"
           @click="switchTab('bookings')"
         >
           Trainer Bookings
@@ -201,22 +226,45 @@ async function approveRenewal(id: number) {
         <button
           type="button"
           :class="['button', activeTab === 'renewals' ? 'button-primary' : 'button-ghost']"
-          style="min-height: 2.25rem; padding: 0.4rem 1rem;"
+          style="min-height: 2.25rem; padding: 0.4rem 1rem"
           @click="switchTab('renewals')"
         >
           Membership Renewals
         </button>
       </div>
 
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; margin-bottom: 1.25rem;">
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: 1rem;
+          align-items: center;
+          margin-bottom: 1.25rem;
+        "
+      >
         <div>
           <h2 class="title-md">
-            {{ activeTab === 'registrations' ? 'Registration queue' : activeTab === 'bookings' ? 'Trainer Booking queue' : 'Membership Renewal queue' }}
+            {{
+              activeTab === 'registrations'
+                ? 'Registration queue'
+                : activeTab === 'bookings'
+                  ? 'Trainer Booking queue'
+                  : 'Membership Renewal queue'
+            }}
           </h2>
-          <p class="text-muted">Verify amount, payment method, and proof screenshot before approval.</p>
+          <p class="text-muted">
+            Verify amount, payment method, and proof screenshot before approval.
+          </p>
         </div>
 
-        <select v-if="activeTab === 'registrations'" v-model="store.status" class="form-input" style="width: auto; min-width: 220px;" @change="store.load()">
+        <select
+          v-if="activeTab === 'registrations'"
+          v-model="store.status"
+          class="form-input"
+          style="width: auto; min-width: 220px"
+          @change="store.load()"
+        >
           <option value="awaiting_admin_review">Awaiting Review</option>
           <option value="awaiting_payment">Awaiting Payment</option>
           <option value="approved">Approved</option>
@@ -235,33 +283,60 @@ async function approveRenewal(id: number) {
               <th>Amount</th>
               <th>Status</th>
               <th>Proof</th>
-              <th style="text-align: right;">Actions</th>
+              <th style="text-align: right">Actions</th>
             </tr>
           </thead>
 
           <tbody>
             <tr v-for="row in store.items" :key="row.id">
-              <td style="max-width: 240px; word-break: break-word; font-weight: 900;">{{ row.registration_code }}</td>
-              <td>
-                <p style="font-weight: 900;">{{ row.full_name }}</p>
-                <p class="text-muted" style="font-size: 0.75rem;">{{ row.email }}</p>
+              <td style="max-width: 240px; word-break: break-word; font-weight: 900">
+                {{ row.registration_code }}
               </td>
-              <td style="font-weight: 800;">Rp {{ Number(row.amount).toLocaleString('en-US') }}</td>
+              <td>
+                <p style="font-weight: 900">{{ row.full_name }}</p>
+                <p class="text-muted" style="font-size: 0.75rem">{{ row.email }}</p>
+              </td>
+              <td style="font-weight: 800">Rp {{ Number(row.amount).toLocaleString('en-US') }}</td>
               <td><StatusBadge :status="row.status" /></td>
               <td>
-                <a v-if="row.payment_proof_url" :href="row.payment_proof_url" target="_blank" style="color: var(--color-blue-dark); font-weight: 900; text-decoration: underline;">Open Proof</a>
+                <a
+                  v-if="row.payment_proof_url"
+                  :href="row.payment_proof_url"
+                  target="_blank"
+                  style="
+                    color: var(--color-blue-dark);
+                    font-weight: 900;
+                    text-decoration: underline;
+                  "
+                  >Open Proof</a
+                >
                 <span v-else class="text-muted">No proof</span>
               </td>
               <td>
-                <div style="display: flex; justify-content: end; gap: 0.5rem;">
-                  <FitnezButton size="sm" variant="secondary" @click="store.approve(row.id)">Approve</FitnezButton>
-                  <FitnezButton size="sm" variant="danger" @click="openRejectModal(row.id, 'registration')">Reject</FitnezButton>
+                <div style="display: flex; justify-content: end; gap: 0.5rem">
+                  <FitnezButton size="sm" variant="secondary" @click="store.approve(row.id)"
+                    >Approve</FitnezButton
+                  >
+                  <FitnezButton
+                    size="sm"
+                    variant="danger"
+                    @click="openRejectModal(row.id, 'registration')"
+                    >Reject</FitnezButton
+                  >
                 </div>
               </td>
             </tr>
 
             <tr v-if="!store.items.length">
-              <td colspan="6" style="padding-block: 4rem; text-align: center; font-weight: 800; color: var(--color-muted);">
+              <td
+                colspan="6"
+                style="
+                  padding-block: 4rem;
+                  text-align: center;
+                  font-weight: 800;
+                  color: var(--color-muted);
+                "
+              >
                 <div class="text-4xl mb-4">📂</div>
                 No registration data found.
               </td>
@@ -282,35 +357,65 @@ async function approveRenewal(id: number) {
               <th>Sessions</th>
               <th>Status</th>
               <th>Proof</th>
-              <th style="text-align: right;">Actions</th>
+              <th style="text-align: right">Actions</th>
             </tr>
           </thead>
 
           <tbody>
             <tr v-for="row in bookingStore.pendingBookings" :key="row.id">
-              <td style="font-weight: 950;">#{{ row.id }}</td>
+              <td style="font-weight: 950">#{{ row.id }}</td>
               <td>
-                <p style="font-weight: 900;">{{ row.member?.full_name || 'Unknown' }}</p>
-                <p class="text-muted" style="font-size: 0.75rem;">{{ row.member?.email }}</p>
+                <p style="font-weight: 900">{{ row.member?.full_name || 'Unknown' }}</p>
+                <p class="text-muted" style="font-size: 0.75rem">{{ row.member?.email }}</p>
               </td>
-              <td style="font-weight: 800;">{{ row.trainer?.full_name || 'Unknown' }}</td>
-              <td style="font-weight: 800;">Rp {{ Number(row.total_member_price).toLocaleString('en-US') }}</td>
+              <td style="font-weight: 800">{{ row.trainer?.full_name || 'Unknown' }}</td>
+              <td style="font-weight: 800">
+                Rp {{ Number(row.total_member_price).toLocaleString('en-US') }}
+              </td>
               <td>{{ row.sessions_per_week }}x/wk ({{ row.total_sessions }} total)</td>
               <td><StatusBadge :status="row.status || 'pending'" /></td>
               <td>
-                <a v-if="row.payment_proof_url" :href="row.payment_proof_url" target="_blank" style="color: var(--color-blue-dark); font-weight: 900; text-decoration: underline;">Open Proof</a>
+                <a
+                  v-if="row.payment_proof_url"
+                  :href="row.payment_proof_url"
+                  target="_blank"
+                  style="
+                    color: var(--color-blue-dark);
+                    font-weight: 900;
+                    text-decoration: underline;
+                  "
+                  >Open Proof</a
+                >
                 <span v-else class="text-muted">No proof</span>
               </td>
               <td>
-                <div style="display: flex; justify-content: end; gap: 0.5rem;">
-                  <FitnezButton size="sm" variant="secondary" @click="bookingStore.confirmPayment(row.id)">Approve</FitnezButton>
-                  <FitnezButton size="sm" variant="danger" @click="openRejectModal(row.id, 'booking')">Reject</FitnezButton>
+                <div style="display: flex; justify-content: end; gap: 0.5rem">
+                  <FitnezButton
+                    size="sm"
+                    variant="secondary"
+                    @click="bookingStore.confirmPayment(row.id)"
+                    >Approve</FitnezButton
+                  >
+                  <FitnezButton
+                    size="sm"
+                    variant="danger"
+                    @click="openRejectModal(row.id, 'booking')"
+                    >Reject</FitnezButton
+                  >
                 </div>
               </td>
             </tr>
 
             <tr v-if="!bookingStore.pendingBookings.length">
-              <td colspan="8" style="padding-block: 4rem; text-align: center; font-weight: 800; color: var(--color-muted);">
+              <td
+                colspan="8"
+                style="
+                  padding-block: 4rem;
+                  text-align: center;
+                  font-weight: 800;
+                  color: var(--color-muted);
+                "
+              >
                 <div class="text-4xl mb-4">📂</div>
                 No trainer bookings waiting review.
               </td>
@@ -330,34 +435,59 @@ async function approveRenewal(id: number) {
               <th>Amount</th>
               <th>Status</th>
               <th>Proof</th>
-              <th style="text-align: right;">Actions</th>
+              <th style="text-align: right">Actions</th>
             </tr>
           </thead>
 
           <tbody>
             <tr v-for="row in pendingRenewalsList" :key="row.id">
-              <td style="font-weight: 900;">{{ row.invoice_number }}</td>
+              <td style="font-weight: 900">{{ row.invoice_number }}</td>
               <td>
-                <p style="font-weight: 900;">{{ row.user?.full_name || 'Unknown' }}</p>
-                <p class="text-muted" style="font-size: 0.75rem;">{{ row.user?.email }}</p>
+                <p style="font-weight: 900">{{ row.user?.full_name || 'Unknown' }}</p>
+                <p class="text-muted" style="font-size: 0.75rem">{{ row.user?.email }}</p>
               </td>
-              <td style="font-weight: 800;">{{ row.membership_package?.name || 'Unknown' }}</td>
-              <td style="font-weight: 800;">Rp {{ Number(row.amount).toLocaleString('en-US') }}</td>
+              <td style="font-weight: 800">{{ row.membership_package?.name || 'Unknown' }}</td>
+              <td style="font-weight: 800">Rp {{ Number(row.amount).toLocaleString('en-US') }}</td>
               <td><StatusBadge :status="row.payment_status" /></td>
               <td>
-                <a v-if="row.payment_proof_url" :href="row.payment_proof_url" target="_blank" style="color: var(--color-blue-dark); font-weight: 900; text-decoration: underline;">Open Proof</a>
+                <a
+                  v-if="row.payment_proof_url"
+                  :href="row.payment_proof_url"
+                  target="_blank"
+                  style="
+                    color: var(--color-blue-dark);
+                    font-weight: 900;
+                    text-decoration: underline;
+                  "
+                  >Open Proof</a
+                >
                 <span v-else class="text-muted">No proof</span>
               </td>
               <td>
-                <div style="display: flex; justify-content: end; gap: 0.5rem;">
-                  <FitnezButton size="sm" variant="secondary" @click="approveRenewal(row.id)">Approve</FitnezButton>
-                  <FitnezButton size="sm" variant="danger" @click="openRejectModal(row.id, 'renewal')">Reject</FitnezButton>
+                <div style="display: flex; justify-content: end; gap: 0.5rem">
+                  <FitnezButton size="sm" variant="secondary" @click="approveRenewal(row.id)"
+                    >Approve</FitnezButton
+                  >
+                  <FitnezButton
+                    size="sm"
+                    variant="danger"
+                    @click="openRejectModal(row.id, 'renewal')"
+                    >Reject</FitnezButton
+                  >
                 </div>
               </td>
             </tr>
 
             <tr v-if="!pendingRenewalsList.length">
-              <td colspan="7" style="padding-block: 4rem; text-align: center; font-weight: 800; color: var(--color-muted);">
+              <td
+                colspan="7"
+                style="
+                  padding-block: 4rem;
+                  text-align: center;
+                  font-weight: 800;
+                  color: var(--color-muted);
+                "
+              >
                 <div class="text-4xl mb-4">📂</div>
                 No membership renewals waiting review.
               </td>
@@ -367,34 +497,110 @@ async function approveRenewal(id: number) {
       </div>
 
       <div class="pager-bar">
-        <p>Page {{ activeTab === 'registrations' ? store.page : activeTab === 'bookings' ? bookingStore.page : renewalsPage }} of {{ activeTab === 'registrations' ? store.lastPage : activeTab === 'bookings' ? bookingStore.lastPage : renewalsLastPage }}</p>
+        <p>
+          Page
+          {{
+            activeTab === 'registrations'
+              ? store.page
+              : activeTab === 'bookings'
+                ? bookingStore.page
+                : renewalsPage
+          }}
+          of
+          {{
+            activeTab === 'registrations'
+              ? store.lastPage
+              : activeTab === 'bookings'
+                ? bookingStore.lastPage
+                : renewalsLastPage
+          }}
+        </p>
         <div class="pagination">
-          <button type="button" class="pagination-arrow" :disabled="activeTab === 'registrations' ? store.page <= 1 : activeTab === 'bookings' ? bookingStore.page <= 1 : renewalsPage <= 1" @click="goToPage((activeTab === 'registrations' ? store.page : activeTab === 'bookings' ? bookingStore.page : renewalsPage) - 1)">‹</button>
+          <button
+            type="button"
+            class="pagination-arrow"
+            :disabled="
+              activeTab === 'registrations'
+                ? store.page <= 1
+                : activeTab === 'bookings'
+                  ? bookingStore.page <= 1
+                  : renewalsPage <= 1
+            "
+            @click="
+              goToPage(
+                (activeTab === 'registrations'
+                  ? store.page
+                  : activeTab === 'bookings'
+                    ? bookingStore.page
+                    : renewalsPage) - 1,
+              )
+            "
+          >
+            ‹
+          </button>
           <button
             v-for="p in visiblePages"
             :key="p"
-            :class="{ active: Number(p) === Number(activeTab === 'registrations' ? store.page : activeTab === 'bookings' ? bookingStore.page : renewalsPage), disabled: p === '...' }"
+            :class="{
+              active:
+                Number(p) ===
+                Number(
+                  activeTab === 'registrations'
+                    ? store.page
+                    : activeTab === 'bookings'
+                      ? bookingStore.page
+                      : renewalsPage,
+                ),
+              disabled: p === '...',
+            }"
             :disabled="p === '...'"
             type="button"
             @click="goToPage(p)"
           >
             {{ p }}
           </button>
-          <button type="button" class="pagination-arrow" :disabled="activeTab === 'registrations' ? store.page >= store.lastPage : activeTab === 'bookings' ? bookingStore.page >= bookingStore.lastPage : renewalsPage >= renewalsLastPage" @click="goToPage((activeTab === 'registrations' ? store.page : activeTab === 'bookings' ? bookingStore.page : renewalsPage) + 1)">›</button>
+          <button
+            type="button"
+            class="pagination-arrow"
+            :disabled="
+              activeTab === 'registrations'
+                ? store.page >= store.lastPage
+                : activeTab === 'bookings'
+                  ? bookingStore.page >= bookingStore.lastPage
+                  : renewalsPage >= renewalsLastPage
+            "
+            @click="
+              goToPage(
+                (activeTab === 'registrations'
+                  ? store.page
+                  : activeTab === 'bookings'
+                    ? bookingStore.page
+                    : renewalsPage) + 1,
+              )
+            "
+          >
+            ›
+          </button>
         </div>
       </div>
     </FitnezCard>
 
     <!-- Rejection Modal -->
-    <div v-if="showRejectModal && selectedRegistrationId" class="modal-overlay" @click.self="closeRejectModal">
+    <div
+      v-if="showRejectModal && selectedRegistrationId"
+      class="modal-overlay"
+      @click.self="closeRejectModal"
+    >
       <div class="modal-card">
         <div class="modal-header">
           <div class="warning-icon-wrapper">
             <span class="material-symbols-outlined">gavel</span>
           </div>
           <div>
-            <h3 class="title-md" style="margin: 0; font-size: 1.25rem;">Reject Payment</h3>
-            <p class="text-muted text-xs" style="margin-top: 0.25rem; font-size: 0.75rem;">Choose the rejection reason for the manual payment.</p>
+            <h3 class="title-md" style="margin: 0; font-size: 1.25rem">Reject Payment</h3>
+            <p class="text-muted text-xs" style="margin-top: 0.25rem; font-size: 0.75rem">
+              Choose the rejection reason for the manual payment.
+            </p>
           </div>
         </div>
 
@@ -402,19 +608,34 @@ async function approveRenewal(id: number) {
           <div class="form-field">
             <label class="form-label">Rejection Reason</label>
             <select v-model="rejectionReasonOption" class="form-input custom-select">
-              <option v-for="opt in rejectionReasonOptions" :key="opt" :value="opt">{{ opt }}</option>
+              <option v-for="opt in rejectionReasonOptions" :key="opt" :value="opt">
+                {{ opt }}
+              </option>
             </select>
           </div>
 
           <div v-if="rejectionReasonOption === 'Other'" class="form-field animate-slide-down">
             <label class="form-label">Write Another Reason</label>
-            <textarea v-model="customRejectionReason" class="form-input custom-textarea" placeholder="Write a specific rejection reason..." rows="3" required />
+            <textarea
+              v-model="customRejectionReason"
+              class="form-input custom-textarea"
+              placeholder="Write a specific rejection reason..."
+              rows="3"
+              required
+            />
           </div>
         </div>
 
         <div class="form-actions">
-          <button class="button button-ghost" type="button" @click="closeRejectModal">Cancel</button>
-          <button class="button button-danger" type="button" @click="submitRejection" :disabled="rejectionReasonOption === 'Other' && !customRejectionReason.trim()">
+          <button class="button button-ghost" type="button" @click="closeRejectModal">
+            Cancel
+          </button>
+          <button
+            class="button button-danger"
+            type="button"
+            @click="submitRejection"
+            :disabled="rejectionReasonOption === 'Other' && !customRejectionReason.trim()"
+          >
             Reject Payment
           </button>
         </div>
@@ -452,7 +673,7 @@ async function approveRenewal(id: number) {
   gap: 1rem;
   align-items: center;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 1rem;
 }
 
@@ -555,13 +776,23 @@ async function approveRenewal(id: number) {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes scaleUp {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .animate-slide-down {
@@ -569,13 +800,19 @@ async function approveRenewal(id: number) {
 }
 
 @keyframes slideDown {
-  from { transform: translateY(-10px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .pager-bar {
   align-items: center;
-  border-top: 1px solid rgba(0, 0, 0, 0.10);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: space-between;
   padding: 0.9rem 1.25rem;
